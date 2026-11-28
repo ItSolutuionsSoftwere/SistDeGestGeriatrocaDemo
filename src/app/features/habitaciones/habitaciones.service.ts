@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
+import { confirmarResidencia } from '../../core/firestore/propiedad';
 import { Cama, DatosCama, DatosHabitacion, Habitacion } from './habitacion.model';
 
 @Injectable({ providedIn: 'root' })
@@ -48,7 +49,11 @@ export class HabitacionesService {
   }
 
   async actualizar(id: string, cambios: Partial<DatosHabitacion>): Promise<void> {
-    await updateDoc(doc(db, 'habitaciones', id), {
+    const ref = doc(db, 'habitaciones', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'la habitación');
+
+    await updateDoc(ref, {
       ...cambios,
       capacidad: Number(cambios.capacidad),
       updatedBy: this.auth.usuario()?.uid ?? '',
@@ -73,6 +78,9 @@ export class HabitacionesService {
   }
 
   async crearCama(habitacionId: string, datos: DatosCama): Promise<void> {
+    const habitacion = await getDoc(doc(db, 'habitaciones', habitacionId));
+    confirmarResidencia(habitacion.data(), this.residenciaId, 'la habitación');
+
     await addDoc(collection(db, 'camas'), {
       ...datos,
       habitacionId,
@@ -83,7 +91,10 @@ export class HabitacionesService {
   }
 
   async actualizarCama(id: string, cambios: Partial<DatosCama>): Promise<void> {
-    await updateDoc(doc(db, 'camas', id), cambios);
+    const ref = doc(db, 'camas', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'la cama');
+    await updateDoc(ref, cambios);
   }
 
   /** Asigna la cama y actualiza al residente en la misma transacción. */
@@ -94,10 +105,17 @@ export class HabitacionesService {
       throw new Error('La cama no pertenece a tu residencia.');
     }
     const cama = snap.data();
+    const residente = await getDoc(doc(db, 'residentes', residenteId));
+    confirmarResidencia(residente.data(), this.residenciaId, 'el residente');
+
     const batch = writeBatch(db);
 
     if (cama['residenteId']) {
-      batch.update(doc(db, 'residentes', String(cama['residenteId'])), { habitacionId: '' });
+      const anterior = await getDoc(doc(db, 'residentes', String(cama['residenteId'])));
+      if (anterior.exists()) {
+        confirmarResidencia(anterior.data(), this.residenciaId, 'el residente');
+        batch.update(doc(db, 'residentes', String(cama['residenteId'])), { habitacionId: '' });
+      }
     }
 
     batch.update(ref, {
@@ -124,7 +142,11 @@ export class HabitacionesService {
 
     batch.update(ref, { residenteId: '', estado: 'Libre', fechaAsignacion: '' });
     if (cama['residenteId']) {
-      batch.update(doc(db, 'residentes', String(cama['residenteId'])), { habitacionId: '' });
+      const anterior = await getDoc(doc(db, 'residentes', String(cama['residenteId'])));
+      if (anterior.exists()) {
+        confirmarResidencia(anterior.data(), this.residenciaId, 'el residente');
+        batch.update(doc(db, 'residentes', String(cama['residenteId'])), { habitacionId: '' });
+      }
     }
 
     await batch.commit();

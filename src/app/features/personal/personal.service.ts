@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
+import { confirmarResidencia } from '../../core/firestore/propiedad';
 import {
   DatosLicencia,
   DatosPersonal,
@@ -54,7 +55,11 @@ export class PersonalService {
   }
 
   async actualizar(id: string, cambios: Partial<DatosPersonal>): Promise<void> {
-    await updateDoc(doc(db, 'personal', id), {
+    const ref = doc(db, 'personal', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'el personal');
+
+    await updateDoc(ref, {
       ...cambios,
       updatedBy: this.auth.usuario()?.uid ?? '',
     });
@@ -70,7 +75,13 @@ export class PersonalService {
     return items.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.horaInicio.localeCompare(b.horaInicio));
   }
 
+  private async verificarPersonal(personalId: string): Promise<void> {
+    const snap = await getDoc(doc(db, 'personal', personalId));
+    confirmarResidencia(snap.data(), this.residenciaId, 'el personal');
+  }
+
   async crearTurno(personalId: string, datos: DatosTurno): Promise<void> {
+    await this.verificarPersonal(personalId);
     await addDoc(this.ruta(personalId, 'turnos'), {
       ...datos,
       personalId,
@@ -79,7 +90,11 @@ export class PersonalService {
   }
 
   async eliminarTurno(personalId: string, id: string): Promise<void> {
-    await deleteDoc(doc(db, 'personal', personalId, 'turnos', id));
+    await this.verificarPersonal(personalId);
+    const ref = doc(db, 'personal', personalId, 'turnos', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'el turno');
+    await deleteDoc(ref);
   }
 
   async listarLicencias(personalId: string): Promise<Licencia[]> {
@@ -89,6 +104,7 @@ export class PersonalService {
   }
 
   async crearLicencia(personalId: string, datos: DatosLicencia): Promise<void> {
+    await this.verificarPersonal(personalId);
     await addDoc(this.ruta(personalId, 'licencias'), {
       ...datos,
       estado: 'Solicitada',
@@ -98,6 +114,10 @@ export class PersonalService {
   }
 
   async cambiarEstadoLicencia(personalId: string, id: string, estado: Licencia['estado']): Promise<void> {
-    await updateDoc(doc(db, 'personal', personalId, 'licencias', id), { estado });
+    await this.verificarPersonal(personalId);
+    const ref = doc(db, 'personal', personalId, 'licencias', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'la licencia');
+    await updateDoc(ref, { estado });
   }
 }

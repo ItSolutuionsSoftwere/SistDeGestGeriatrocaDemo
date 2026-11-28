@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { addDoc, collection, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
+import { confirmarResidencia } from '../../core/firestore/propiedad';
 import {
   AdministracionMedicacion,
   DatosAdministracion,
@@ -42,7 +43,11 @@ export class MedicamentosService {
 
   /** Baja lógica: no se reescribe la indicación clínica, solo se marca como inactiva. */
   async desactivarIndicacion(id: string): Promise<void> {
-    await updateDoc(doc(db, 'indicacionesMedicacion', id), {
+    const ref = doc(db, 'indicacionesMedicacion', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'la indicación');
+
+    await updateDoc(ref, {
       activa: false,
       updatedBy: this.auth.usuario()?.uid ?? '',
       updatedAt: new Date().toISOString(),

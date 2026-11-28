@@ -31,6 +31,7 @@
           <p>Ingresa tus credenciales para acceder a tu panel.</p>
         </div>
 
+        <ng-container *ngIf="!modoRecuperacion">
         <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
 
           <!-- Usuario -->
@@ -78,7 +79,7 @@
               <input type="checkbox" formControlName="recordar">
               <span>Recordar credenciales</span>
             </label>
-            <a href="#" class="forgot-link" (click)="$event.preventDefault()">¿Olvidaste tu contraseña?</a>
+            <button type="button" class="forgot-link" (click)="activarRecuperacion()">¿Olvidaste tu contraseña?</button>
           </div>
 
           <!-- Error general -->
@@ -93,6 +94,36 @@
             <span class="material-symbols-outlined btn-arrow" *ngIf="!loading">arrow_forward</span>
           </button>
 
+        </form>
+        </ng-container>
+
+        <form *ngIf="modoRecuperacion" class="login-form" (ngSubmit)="enviarRecuperacion()">
+          <div class="login-heading">
+            <h2>Recuperar acceso</h2>
+            <p>Te enviaremos un correo para restablecer la contraseña.</p>
+          </div>
+
+          <div class="form-field">
+            <label for="correoRecuperacion">Correo electrónico</label>
+            <div class="input-wrapper">
+              <span class="material-symbols-outlined input-icon">mail</span>
+              <input
+                id="correoRecuperacion"
+                type="email"
+                name="correoRecuperacion"
+                [value]="correoRecuperacion"
+                (input)="correoRecuperacion = $any($event.target).value"
+                placeholder="nombre@correo.com"
+                autocomplete="email">
+            </div>
+            <span class="field-error" *ngIf="errorRecuperacion">{{ errorRecuperacion }}</span>
+            <span class="field-error" style="color:#bbf7d0" *ngIf="mensajeRecuperacion">{{ mensajeRecuperacion }}</span>
+          </div>
+
+          <button type="submit" class="btn-login" [disabled]="enviandoRecuperacion">
+            {{ enviandoRecuperacion ? 'Enviando...' : 'Enviar correo' }}
+          </button>
+          <button type="button" class="forgot-link" style="align-self:flex-start" (click)="volverAlIngreso()">Volver al ingreso</button>
         </form>
 
         <div class="login-register">

@@ -9,7 +9,7 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - TypeScript 6.0, Node 24.17, npm 11.13
 - CSS propio (sin CoreUI)
 
-## Estado actual — Etapa 1 (base) + Módulos 1 y 2 del MVP
+## Estado actual — MVP completo (módulos 1 a 8) + auditoría de seguridad (PROMPT 4)
 
 - Login copiado y adaptado a Firebase Authentication
 - Guard de sesión y guard por permiso, layout responsive con sidebar/header y logout
@@ -82,14 +82,21 @@ src/app/
   app.routes.ts
 ```
 
-## Pendiente (próximas entregas del plan)
+## Auditoría y pruebas
 
-- Alta/edición de usuarios y claims desde Cloud Functions
-- Residentes y contactos; habitaciones y camas; personal
-- Cuidados y controles; indicaciones y administración de medicamentos
-- Cargos, pagos y recibos
-- Dashboard con datos reales, informes básicos, auditoría, pruebas de aislamiento entre residencias y manual de usuario
+Ver `docs/AUDITORIA_SEGURIDAD.md` para la matriz **prueba / resultado / evidencia / error / corrección**, los riesgos pendientes y el procedimiento de separación entre dos residencias ficticias.
+
+- `npm test -- --watch=false`: 54 pruebas automatizadas
+- `npm run build`: compilación de producción sin errores
+- `npm audit --audit-level=high`: 0 vulnerabilidades
+
+## Pendiente (PROMPT 5 y entorno)
+
+- Configuración real de Firebase de desarrollo/pruebas (los valores `REEMPLAZAR_*` siguen activos)
+- Validación de reglas en emulador y prueba runtime con dos residencias ficticias
+- Índices, backups/restauración, manual breve y checklist de publicación controlada
+- Repositorio GitHub remoto privado y datos de la residencia piloto
 
 ## Seguridad
 
-Datos personales y de salud: acceso restringido, auditoría y reglas en servidor. El sistema no reemplaza el criterio profesional sanitario.
+Datos personales y de salud: acceso restringido por `residenciaId`, reglas en servidor, claims válidos en cada sesión y auditoría parcial de usuarios. El sistema no reemplaza el criterio profesional sanitario.

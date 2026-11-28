@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
+import { confirmarResidencia } from '../../core/firestore/propiedad';
 import {
   Contacto,
   DatosContacto,
@@ -53,7 +54,11 @@ export class ResidentesService {
   }
 
   async actualizar(id: string, cambios: Partial<DatosResidente>): Promise<void> {
-    await updateDoc(doc(db, 'residentes', id), {
+    const ref = doc(db, 'residentes', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'el residente');
+
+    await updateDoc(ref, {
       ...cambios,
       updatedBy: this.auth.usuario()?.uid ?? '',
       updatedAt: new Date().toISOString(),
@@ -79,11 +84,17 @@ export class ResidentesService {
   }
 
   async actualizarContacto(id: string, cambios: Partial<DatosContacto>): Promise<void> {
-    await updateDoc(doc(db, 'contactos', id), cambios);
+    const ref = doc(db, 'contactos', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'el contacto');
+    await updateDoc(ref, cambios);
   }
 
   /** Solo para corregir un alta equivocada; las bajas de residentes se hacen cambiando el estado. */
   async eliminarContacto(id: string): Promise<void> {
-    await deleteDoc(doc(db, 'contactos', id));
+    const ref = doc(db, 'contactos', id);
+    const snap = await getDoc(ref);
+    confirmarResidencia(snap.data(), this.residenciaId, 'el contacto');
+    await deleteDoc(ref);
   }
 }

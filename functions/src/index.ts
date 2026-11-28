@@ -7,6 +7,19 @@ const db = admin.firestore();
 const ROLES = ['Administrador', 'Profesional', 'Cuidador', 'Administrativo'] as const;
 type Rol = (typeof ROLES)[number];
 
+const PERMISOS_VALIDOS = [
+  'dashboard.ver',
+  'residentes.ver', 'residentes.editar',
+  'habitaciones.ver', 'habitaciones.editar',
+  'personal.ver', 'personal.editar',
+  'cuidados.ver', 'cuidados.editar',
+  'medicamentos.ver', 'medicamentos.editar', 'medicamentos.administrar',
+  'administracion.ver', 'administracion.editar',
+  'reportes.ver',
+  'configuracion.ver', 'configuracion.editar',
+  'usuarios.ver', 'usuarios.editar',
+] as const;
+
 interface Contexto {
   uid: string;
   residenciaId: string;
@@ -45,6 +58,18 @@ function rolValido(valor: unknown): Rol {
   return valor as Rol;
 }
 
+function permisosValidos(valor: unknown): string[] {
+  if (valor === undefined) return [];
+  if (!Array.isArray(valor)) {
+    throw new HttpsError('invalid-argument', 'Permisos no válidos.');
+  }
+  const lista = valor as unknown[];
+  if (lista.some((p) => typeof p !== 'string' || !PERMISOS_VALIDOS.includes(p as never))) {
+    throw new HttpsError('invalid-argument', 'Permisos no válidos.');
+  }
+  return lista as string[];
+}
+
 /** Alta de usuario: la residencia SIEMPRE se toma del claim del administrador que llama. */
 export const crearUsuario = onCall(async (request) => {
   const ctx = contexto(request);
@@ -54,7 +79,7 @@ export const crearUsuario = onCall(async (request) => {
   const email = texto(request.data?.['email'], 'Email').toLowerCase();
   const password = texto(request.data?.['password'], 'Contraseña');
   const rol = rolValido(request.data?.['rol']);
-  const permisos = Array.isArray(request.data?.['permisos']) ? request.data['permisos'] : [];
+  const permisos = permisosValidos(request.data?.['permisos']);
 
   if (password.length < 8) {
     throw new HttpsError('invalid-argument', 'La contraseña debe tener al menos 8 caracteres.');
@@ -105,10 +130,13 @@ export const actualizarUsuario = onCall(async (request) => {
   const uid = texto(request.data?.['uid'], 'UID');
   const rol = rolValido(request.data?.['rol']);
   const activo = request.data?.['activo'] === true;
-  const permisos = Array.isArray(request.data?.['permisos']) ? request.data['permisos'] : [];
+  const permisos = permisosValidos(request.data?.['permisos']);
 
   if (uid === ctx.uid && !activo) {
     throw new HttpsError('failed-precondition', 'No podés desactivar tu propio usuario.');
+  }
+  if (uid === ctx.uid && rol !== 'Administrador') {
+    throw new HttpsError('failed-precondition', 'No podés quitarte el rol de administrador.');
   }
 
   const destino = await admin.auth().getUser(uid);

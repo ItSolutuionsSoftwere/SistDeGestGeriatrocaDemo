@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
+import { confirmarResidencia } from '../../core/firestore/propiedad';
 import { DatosCargo, DatosPago, MovimientoEconomico } from './movimiento.model';
 
 @Injectable({ providedIn: 'root' })
@@ -32,6 +33,8 @@ export class AdministracionService {
   }
 
   async crearCargo(datos: DatosCargo, residenteNombre: string): Promise<void> {
+    const residente = await getDoc(doc(db, 'residentes', datos.residenteId));
+    confirmarResidencia(residente.data(), this.residenciaId, 'el residente');
     const usuario = this.auth.usuario();
     await addDoc(collection(db, 'cargosYPagos'), {
       ...datos,

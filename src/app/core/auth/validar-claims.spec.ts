@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { sesionDesdeClaims } from './validar-claims';
+
+const base = {
+  uid: 'uid-1',
+  email: 'usuario@prueba.test',
+  nombre: 'Usuario de prueba',
+  claims: {
+    activo: true,
+    residenciaId: 'residencia-a',
+    rol: 'Cuidador',
+  },
+};
+
+describe('sesión construida desde custom claims', () => {
+  it('acepta claims válidos e infiere permisos del rol', () => {
+    const sesion = sesionDesdeClaims(base);
+
+    expect(sesion.residenciaId).toBe('residencia-a');
+    expect(sesion.rol).toBe('Cuidador');
+    expect(sesion.permisos).toContain('medicamentos.administrar');
+    expect(sesion.permisos).not.toContain('medicamentos.editar');
+  });
+
+  it('respeta permisos explícitos y descarta valores desconocidos', () => {
+    const sesion = sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, permisos: ['cuidados.ver', 'permiso-inexistente'] },
+    });
+
+    expect(sesion.permisos).toEqual(['cuidados.ver']);
+  });
+
+  it('rechaza usuario inactivo', () => {
+    expect(() => sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, activo: false },
+    })).toThrow(/residencia\/rol/);
+  });
+
+  it('rechaza falta de residencia o rol inválido', () => {
+    expect(() => sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, residenciaId: '' },
+    })).toThrow(/residencia\/rol/);
+
+    expect(() => sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, rol: 'SuperUsuario' },
+    })).toThrow(/residencia\/rol/);
+  });
+});

@@ -12,8 +12,13 @@ service firebase.storage {
       }
 
       allow read: if esDeMiResidencia();
+      // Subir/reemplazar: cualquier miembro activo de la residencia.
+      // Borrar: solo administrador, y nunca se permite sobreescribir otra residencia porque la ruta la fija el claim.
       allow write: if esDeMiResidencia()
-                   && request.resource.size < 5 * 1024 * 1024;
+                   && (
+                     (request.resource != null && request.resource.size < 5 * 1024 * 1024)
+                     || (request.resource == null && request.auth.token.rol == 'Administrador')
+                   );
     }
   }
 }

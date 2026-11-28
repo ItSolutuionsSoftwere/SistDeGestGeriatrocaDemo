@@ -1,6 +1,10 @@
 import { Injectable, computed, signal } from '@angular/core';
 import {
+  browserLocalPersistence,
+  browserSessionPersistence,
   onAuthStateChanged,
+  sendPasswordResetEmail,
+  setPersistence,
   signInWithEmailAndPassword,
   signOut,
   User,
@@ -8,7 +12,8 @@ import {
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfigured } from '../../firebase';
 import { UsuarioSesion } from '../models/usuario.model';
-import { Permiso, permisosPorRol } from '../permissions/permisos';
+import { Permiso } from '../permissions/permisos';
+import { sesionDesdeClaims } from './validar-claims';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -38,12 +43,13 @@ export class AuthService {
     });
   }
 
-  async login(usuario: string, password: string): Promise<void> {
+  async login(usuario: string, password: string, recordar = false): Promise<void> {
     if (!firebaseConfigured) {
       throw new Error('Firebase no está configurado. Completá src/environments/environment.ts.');
     }
 
     try {
+      await setPersistence(auth, recordar ? browserLocalPersistence : browserSessionPersistence);
       const credencial = await signInWithEmailAndPassword(auth, usuario.trim(), password);
       await this.perfilDe(credencial.user);
     } catch (error: unknown) {
@@ -60,6 +66,25 @@ export class AuthService {
     this.sesion.set(null);
   }
 
+  /** Recuperación de acceso con el proveedor de correo/contraseña de Firebase. */
+  async recuperarAcceso(correo: string): Promise<void> {
+    if (!firebaseConfigured) {
+      throw new Error('Firebase no está configurado. Completá src/environments/environment.ts.');
+    }
+    if (!correo.trim()) {
+      throw new Error('Ingresá el correo con el que fuiste dado de alta.');
+    }
+    try {
+      await sendPasswordResetEmail(auth, correo.trim());
+    } catch (error: unknown) {
+      const code = (error as { code?: string })?.code ?? '';
+      if (code.startsWith('auth/')) {
+        throw new Error('No se pudo enviar el correo. Verificá la dirección e intentá de nuevo.');
+      }
+      throw error;
+    }
+  }
+
   tienePermiso(permiso: Permiso): boolean {
     return this.sesion()?.permisos.includes(permiso) ?? false;
   }
@@ -67,28 +92,22 @@ export class AuthService {
   private async perfilDe(user: User): Promise<UsuarioSesion> {
     // Los claims son la fuente de autoridad que validan también las reglas de Firestore.
     const token = await user.getIdTokenResult(true);
-    const residenciaId = token.claims['residenciaId'] as string | undefined;
-    const rol = (token.claims['rol'] as UsuarioSesion['rol']) ?? 'Administrativo';
 
-    if (!residenciaId) {
+    try {
+      const snap = await getDoc(doc(db, 'usuarios', user.uid));
+      const nombre = snap.exists()
+        ? String(snap.data()['nombre'] ?? user.email ?? '')
+        : (user.email ?? '');
+
+      return sesionDesdeClaims({
+        uid: user.uid,
+        email: user.email ?? '',
+        nombre,
+        claims: token.claims,
+      });
+    } catch (error) {
       await signOut(auth);
-      throw new Error('El usuario no tiene una residencia asignada. Contacte al administrador.');
+      throw error;
     }
-
-    const snap = await getDoc(doc(db, 'usuarios', user.uid));
-    const nombre = snap.exists()
-      ? String(snap.data()['nombre'] ?? user.email ?? '')
-      : (user.email ?? '');
-
-    const permisosClaim = token.claims['permisos'] as Permiso[] | undefined;
-
-    return {
-      uid: user.uid,
-      nombre,
-      email: user.email ?? '',
-      residenciaId,
-      rol,
-      permisos: Array.isArray(permisosClaim) ? permisosClaim : permisosPorRol(rol),
-    };
   }
 }

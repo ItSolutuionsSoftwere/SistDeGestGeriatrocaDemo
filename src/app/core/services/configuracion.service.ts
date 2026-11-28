@@ -20,6 +20,9 @@ export class ConfiguracionService {
     if (!id) throw new Error('No hay una residencia asociada a la sesión.');
 
     const snap = await getDoc(doc(db, 'residencias', id));
+    if (snap.exists() && snap.data()['residenciaId'] !== id) {
+      throw new Error('La configuración no pertenece a tu residencia.');
+    }
     const datos = snap.data() ?? {};
 
     return {
@@ -39,6 +42,7 @@ export class ConfiguracionService {
       doc(db, 'residencias', id),
       {
         ...config,
+        residenciaId: id,
         updatedAt: serverTimestamp(),
         updatedBy: this.auth.usuario()?.uid ?? '',
       },

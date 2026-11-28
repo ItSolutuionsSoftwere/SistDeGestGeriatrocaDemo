@@ -222,13 +222,14 @@
   font-weight: 600;
   color: #fff;
   text-decoration: underline;
-  text-underline-offset: 3px;
   opacity: .85;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
 }
-
 .forgot-link:hover { opacity: 1; }
-
-/* ── Error general ─────────────────────────────────────── */
 .login-error {
   display: flex;
   align-items: center;
