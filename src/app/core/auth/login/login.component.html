@@ -12,8 +12,15 @@
         <div class="login-mark" aria-hidden="true">
           <span class="material-symbols-outlined">favorite</span>
         </div>
-        <h1 class="login-title">Gestión Geriátrica</h1>
-        <p class="login-subtitle">Cuidado, orden y tranquilidad en un solo lugar.</p>
+        <h1 class="login-title">Solutions Software</h1>
+        <p class="login-subtitle">Soluciones Integrales en Informática</p>
+        <p class="login-detalle">Productos de software a medida</p>
+
+        <div class="login-sistema">
+          <h2>Gestión Geriátrica</h2>
+          <p>Sistema de gestión para residencias geriátricas</p>
+          <p>Gestión integral del cuidado</p>
+        </div>
 
         <ul class="login-features">
           <li>
@@ -31,7 +38,9 @@
         </ul>
       </div>
 
+      <p class="login-frase">Cuidado, orden y tranquilidad en un solo lugar.</p>
       <p class="login-dev">Desarrollado por IT Solutions Software</p>
+      <p class="login-firma">Paez Orellana Jorge Leonardo · Desarrollos de software a medida · 3517889788</p>
       <span class="forma forma-uno" aria-hidden="true"></span>
       <span class="forma forma-dos" aria-hidden="true"></span>
     </section>
@@ -41,8 +50,8 @@
       <div class="login-form-wrapper">
 
         <div class="login-heading">
-          <h2>Iniciar sesión</h2>
-          <p>Ingresá tus credenciales para continuar.</p>
+          <h2>Bienvenido</h2>
+          <p>Ingresá a tu cuenta para continuar.</p>
         </div>
 
         <ng-container *ngIf="!modoRecuperacion">
@@ -56,7 +65,7 @@
                   id="usuario"
                   type="text"
                   formControlName="usuario"
-                  placeholder="Nombre de usuario"
+                  placeholder="Ingresá tu usuario"
                   autocomplete="username"
                   [class.input-error]="f['usuario'].invalid && f['usuario'].touched">
               </div>
@@ -73,7 +82,7 @@
                   id="password"
                   [type]="showPassword ? 'text' : 'password'"
                   formControlName="password"
-                  placeholder="••••••••"
+                  placeholder="Ingresá tu contraseña"
                   autocomplete="current-password"
                   [class.input-error]="f['password'].invalid && f['password'].touched">
                 <button type="button" class="eye-btn" (click)="showPassword = !showPassword" tabindex="-1"
@@ -89,7 +98,7 @@
             <div class="form-options">
               <label class="remember-label">
                 <input type="checkbox" formControlName="recordar">
-                <span>Recordar credenciales</span>
+                <span>Recordarme</span>
               </label>
               <button type="button" class="forgot-link" (click)="activarRecuperacion()">¿Olvidaste tu contraseña?</button>
             </div>
@@ -101,7 +110,7 @@
 
             <button type="submit" class="btn-login" [disabled]="loading">
               <span *ngIf="loading" class="material-symbols-outlined spin" aria-hidden="true">refresh</span>
-              <span>{{ loading ? 'Ingresando...' : 'Iniciar Sesión' }}</span>
+              <span>{{ loading ? 'Ingresando...' : 'Iniciar sesión' }}</span>
               <span class="material-symbols-outlined btn-arrow" *ngIf="!loading" aria-hidden="true">arrow_forward</span>
             </button>
 
@@ -137,9 +146,7 @@
           <button type="button" class="forgot-link volver" (click)="volverAlIngreso()">Volver al ingreso</button>
         </form>
 
-        <div class="login-register">
-          <p>¿No tenés una cuenta? <a href="#" (click)="$event.preventDefault()">Solicitá acceso</a></p>
-        </div>
+        <p class="login-acceso">Acceso seguro para usuarios autorizados</p>
 
       </div>
     </section>
