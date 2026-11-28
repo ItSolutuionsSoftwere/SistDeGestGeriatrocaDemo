@@ -3,11 +3,12 @@ import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { db, storage } from '../../firebase';
 import { AuthService } from '../auth/auth.service';
-import { BrandingService } from './branding.service';
+import { BrandingService, NOMBRE_SISTEMA_DEFECTO } from './branding.service';
 
 export interface ConfiguracionResidencia {
   id: string;
   nombre: string;
+  nombreSistema: string;
   subtitulo: string;
   telefono: string;
   email: string;
@@ -38,6 +39,7 @@ export class ConfiguracionService {
     const config: ConfiguracionResidencia = {
       id,
       nombre: String(datos['nombre'] ?? ''),
+      nombreSistema: String(datos['nombreSistema'] ?? NOMBRE_SISTEMA_DEFECTO),
       subtitulo: String(datos['subtitulo'] ?? ''),
       telefono: String(datos['telefono'] ?? ''),
       email: String(datos['email'] ?? ''),

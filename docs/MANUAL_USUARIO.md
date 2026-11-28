@@ -69,12 +69,14 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 
 ## Dashboard e informes
 
+- El dashboard muestra la hora actual en tiempo real y un saludo (*Buenos días*, *Buenas tardes* o *Buenas noches*) con el nombre del sistema y el nombre del usuario.
+- El nombre del sistema se cambia desde **Configuración → Nombre del sistema** y se refleja en el saludo sin recargar.
 - El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.
 - En Informes podés filtrar listados y exportar CSV (BOM UTF-8, separador `;`). La exportación respeta los permisos y la residencia de la sesión.
 
 ## Configuración
 
-- El Administrador puede cargar nombre, subtítulo, teléfono, email, dirección y logo (archivo de imagen de hasta 5 MB o URL).
+- El Administrador puede cargar nombre del sistema (saludo del dashboard), nombre de la residencia, subtítulo, teléfono, email, dirección y logo (archivo de imagen de hasta 5 MB o URL).
 - Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.
 - `public/branding.json` solo aporta un valor inicial que se reemplaza con los datos de Firestore al iniciar sesión; el login no muestra ninguno de los dos.
 - El documento pertenece siempre a la residencia del claim; no se puede “cambiar” de residencia desde la pantalla.

@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, computed, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandingService } from '../../core/services/branding.service';
+import { saludoPorHora } from './saludo';
 import { AdministracionService } from '../administracion/administracion.service';
 import { MovimientoEconomico } from '../administracion/movimiento.model';
 import { CuidadosService } from '../cuidados/cuidados.service';
@@ -20,7 +21,7 @@ import { ResidentesService } from '../residentes/residentes.service';
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard implements OnInit {
+export class Dashboard implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly residentesService = inject(ResidentesService);
   private readonly habitacionesService = inject(HabitacionesService);
@@ -31,6 +32,14 @@ export class Dashboard implements OnInit {
 
   readonly usuario = this.auth.usuario;
   readonly nombreResidencia = computed(() => this.branding.datos().nombre);
+  readonly nombreSistema = computed(() => this.branding.datos().nombreSistema);
+  readonly ahora = signal(new Date());
+  private reloj?: ReturnType<typeof setInterval>;
+  readonly hora = computed(() =>
+    this.ahora().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  readonly fecha = computed(() =>
+    this.ahora().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  readonly saludo = computed(() => saludoPorHora(this.ahora().getHours()));
   readonly verResidentes = computed(() => this.auth.tienePermiso('residentes.ver'));
   readonly verHabitaciones = computed(() => this.auth.tienePermiso('habitaciones.ver'));
   readonly verAdministracion = computed(() => this.auth.tienePermiso('administracion.ver'));
@@ -66,6 +75,11 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     void this.cargar();
+    this.reloj = setInterval(() => this.ahora.set(new Date()), 1000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.reloj) clearInterval(this.reloj);
   }
 
   async cargar(): Promise<void> {

@@ -96,6 +96,8 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
   {
     titulo: 'Dashboard e informes',
     parrafos: [
+      'El dashboard muestra la hora en tiempo real y un saludo (Buenos días, Buenas tardes o Buenas noches) con tu nombre y el nombre del sistema.',
+      'El nombre del sistema se edita en Configuración → Nombre del sistema y se actualiza en el saludo sin recargar.',
       'El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.',
       'En Informes podés filtrar listados y exportar CSV con BOM UTF-8 y separador «;». La exportación respeta permisos y residencia.',
     ],
@@ -103,7 +105,7 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
   {
     titulo: 'Configuración',
     parrafos: [
-      'El Administrador puede cargar nombre, subtítulo, teléfono, email, dirección y logo (imagen de hasta 5 MB o URL).',
+      'El Administrador puede cargar el nombre del sistema, nombre de la residencia, subtítulo, teléfono, email, dirección y logo (imagen de hasta 5 MB o URL).',
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
       'En la pestaña Usuarios y permisos se dan de alta, editan y desactivan los usuarios de la residencia. Solo aparece si tu perfil tiene el permiso usuarios.ver.',
@@ -126,6 +128,15 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
 ];
 
 export const NOVEDADES: readonly Novedad[] = [
+  {
+    version: '1.6.0',
+    fecha: '2026-11',
+    titulo: 'Saludo y hora en el dashboard',
+    cambios: [
+      'El dashboard muestra la hora en tiempo real y un saludo según el momento del día con el nombre del sistema.',
+      'El nombre del sistema se puede cambiar desde Configuración y se refleja en el saludo.',
+    ],
+  },
   {
     version: '1.5.0',
     fecha: '2026-11',

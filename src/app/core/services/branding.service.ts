@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 
 export interface BrandingResidencia {
   nombre: string;
+  nombreSistema: string;
   subtitulo: string;
   logoUrl: string;
   telefono: string;
@@ -11,8 +12,11 @@ export interface BrandingResidencia {
 
 const LOGO_POR_DEFECTO = 'branding/logo.svg';
 
+export const NOMBRE_SISTEMA_DEFECTO = 'Sistema de gestión y administración para residencias geriátricas';
+
 const BRANDING_LOCAL: BrandingResidencia = {
   nombre: 'Residencia Geriátrica',
+  nombreSistema: NOMBRE_SISTEMA_DEFECTO,
   subtitulo: 'Gestión integral del cuidado',
   logoUrl: LOGO_POR_DEFECTO,
   telefono: '',

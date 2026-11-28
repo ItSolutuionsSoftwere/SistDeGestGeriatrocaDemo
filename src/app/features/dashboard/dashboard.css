@@ -1,5 +1,41 @@
 .titulo { font-size: 26px; margin: 0 0 6px; color: var(--primario-oscuro); }
-.bienvenida { margin: 0 0 24px; color: var(--texto-suave); font-size: 14px; }
+.bienvenida-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 0 24px;
+  padding: 18px 22px;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--primario);
+  border-radius: 12px;
+  background: linear-gradient(120deg, var(--superficie), var(--superficie-clara));
+}
+.bienvenida-texto { min-width: 0; }
+.saludo { margin: 0 0 4px; color: var(--texto-suave); font-size: 15px; }
+.nombre-sistema {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--primario-oscuro);
+}
+.detalle { margin: 6px 0 0; color: var(--texto-suave); font-size: 12px; text-transform: capitalize; }
+.reloj {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-left: 18px;
+  border-left: 1px solid var(--borde);
+}
+.reloj .material-symbols-outlined { color: var(--primario); font-size: 20px; }
+.reloj strong { color: var(--primario-oscuro); font-size: 24px; font-variant-numeric: tabular-nums; }
+.reloj small { color: var(--texto-muy-suave); font-size: 11px; }
+@media (max-width: 600px) {
+  .bienvenida-panel { flex-direction: column; align-items: flex-start; }
+  .reloj { align-items: flex-start; padding-left: 0; border-left: 0; }
+}
 .estado { color: var(--texto-suave); font-size: 14px; }
 .error { color: #b03a2e; font-size: 14px; }
 

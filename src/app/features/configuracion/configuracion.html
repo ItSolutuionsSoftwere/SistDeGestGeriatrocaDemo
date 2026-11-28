@@ -37,6 +37,16 @@
       }
 
       <label>
+        Nombre del sistema
+        <input type="text" formControlName="nombreSistema"
+               placeholder="Nombre que se muestra en el saludo del Dashboard">
+        <small>Podés cambiarlo cuando quieras: aparece en el saludo de la pantalla principal.</small>
+      </label>
+      @if (f['nombreSistema'].invalid && f['nombreSistema'].touched) {
+        <span class="error-campo">El nombre del sistema es requerido.</span>
+      }
+
+      <label>
         Subtítulo o lema
         <input type="text" formControlName="subtitulo" placeholder="Ej.: Gestión integral del cuidado">
       </label>

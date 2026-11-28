@@ -1,5 +1,16 @@
 <h1 class="titulo">Dashboard</h1>
-<p class="bienvenida">Hola, {{ usuario()?.nombre }}. Resumen operativo de {{ nombreResidencia() }}.</p>
+<section class="bienvenida-panel" aria-label="Saludo y hora actual">
+  <div class="bienvenida-texto">
+    <p class="saludo">{{ saludo() }}, {{ usuario()?.nombre }}.</p>
+    <strong class="nombre-sistema">{{ nombreSistema() }}</strong>
+    <p class="detalle">Resumen operativo de {{ nombreResidencia() }} · {{ fecha() }}</p>
+  </div>
+  <div class="reloj">
+    <span class="material-symbols-outlined">schedule</span>
+    <strong>{{ hora() }}</strong>
+    <small>Hora actual</small>
+  </div>
+</section>
 
 @if (cargando()) {
   <p class="estado">Cargando resumen…</p>

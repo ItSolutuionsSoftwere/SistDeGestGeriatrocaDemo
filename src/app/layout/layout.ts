@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { BrandingService } from '../core/services/branding.service';
+import { ConfiguracionService } from '../core/services/configuracion.service';
 import { WhatsappIcon } from '../shared/components/whatsapp-icon/whatsapp-icon';
 
 @Component({
@@ -11,9 +12,10 @@ import { WhatsappIcon } from '../shared/components/whatsapp-icon/whatsapp-icon';
   templateUrl: './layout.html',
   styleUrl: './layout.css',
 })
-export class Layout {
+export class Layout implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly branding = inject(BrandingService);
+  private readonly configService = inject(ConfiguracionService);
   private readonly router = inject(Router);
   readonly usuario = this.auth.usuario;
   readonly menuAbierto = signal(false);
@@ -21,6 +23,12 @@ export class Layout {
   readonly subtituloResidencia = computed(() => this.branding.datos().subtitulo || 'Gestión geriátrica');
   readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
   readonly logoUrl = computed(() => this.branding.urlLogo);
+
+  ngOnInit(): void {
+    // Aplica la configuración guardada en Firestore apenas se abre el sistema.
+    void this.configService.obtener().catch(() => {});
+  }
+
   toggleMenu(): void {
     this.menuAbierto.update((abierto) => !abierto);
   }
