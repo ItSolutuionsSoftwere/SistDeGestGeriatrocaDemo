@@ -147,6 +147,22 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
     ],
   },
   {
+    titulo: 'Licencia demo y activación final',
+    parrafos: [
+      'El sistema puede funcionar en modalidad demo por un período limitado. IT Solutions configura la duración (30 días por defecto) desde Configuración → Control interno → Licencia de uso.',
+      'Vencido el período, se bloquean las escrituras de la residencia, pero los datos cargados siguen guardados en Firestore y se pueden consultar.',
+      'Para pasar a la versión final, el administrador de la residencia ingresa en Configuración → Datos de la residencia la credencial de usuario y contraseña entregada por IT Solutions y presiona *Activar versión final*.',
+    ],
+    items: [
+      '1. La activación no borra ni reemplaza residentes, cuidados, medicamentos, administración ni registros de horas: solo cambia la modalidad de la licencia.',
+      '2. Las credenciales las crea IT Solutions en *Control interno*; la contraseña se guarda hasheada y se valida en una Cloud Function.',
+      '3. Una credencial solo se puede usar una vez y puede restringirse a una residencia concreta.',
+      '4. El estado de la licencia se lee desde Firestore: no depende del navegador ni de la fecha del equipo.',
+      '5. En versión final no hay vencimiento; en demo se muestra un aviso con los días restantes.',
+      '6. Si la demo vence, contactá a IT Solutions para recibir la credencial de activación; no hace falta volver a cargar los datos.',
+    ],
+  },
+  {
     titulo: 'Reglas rápidas de seguridad',
     parrafos: [
       'Nunca compartas tu contraseña ni dejes la sesión abierta en un equipo compartido.',
@@ -164,6 +180,7 @@ export const NOVEDADES: readonly Novedad[] = [
       'Nueva sección *Configuración → Control interno → Registro de horas de desarrollo*, de uso exclusivo de IT Solutions.',
       'Carga manual, cronómetro persistente, historial con filtros, resúmenes y valor económico estimativo informativo.',
       'Informes PDF con el detalle de actividades, totales y la aclaración de uso interno.',
+      'Modalidad demo con vencimiento y activación de versión final mediante credencial de usuario y contraseña, sin perder los datos del cliente.',
     ],
   },
   {

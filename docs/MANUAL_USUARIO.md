@@ -104,6 +104,15 @@ Ubicación: **Configuración → Control interno → Registro de horas de desarr
 
 > Advertencia: esta herramienta permite conocer el tiempo invertido en cada desarrollo de software y calcular un valor económico estimativo. Los datos registrados son exclusivamente informativos y no generan operaciones comerciales ni afectan la administración del sistema.
 
+## Licencia demo y activación final
+
+- El sistema arranca en **modalidad demo**. IT Solutions configura la duración desde **Configuración → Control interno → Licencia de uso** (30 días por defecto).
+- Mientras la demo está vigente se muestra un aviso con los días restantes. Al vencerse se bloquean las escrituras, pero la información ya cargada permanece en Firestore y puede consultarse.
+- Para contratar la versión final, IT Solutions entrega al cliente una credencial de **usuario y contraseña**. El administrador la ingresa en **Configuración → Datos de la residencia → Activar versión final**.
+- La activación solo cambia la modalidad de la licencia: **no borra ni reemplaza ningún dato** de la residencia.
+- Las credenciales se guardan hasheadas, se validan en una Cloud Function y solo pueden usarse una vez; opcionalmente se restringen a una residencia.
+- En versión final no hay vencimiento. El estado de la licencia se lee siempre desde Firestore, nunca del navegador.
+
 ## Reglas rápidas de seguridad
 
 - Nunca compartas tu contraseña ni dejes la sesión abierta en un equipo compartido.

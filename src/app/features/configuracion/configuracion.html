@@ -71,6 +71,27 @@
         <strong>{{ versionSistema }}</strong>
       </div>
 
+      <div class="estado-licencia" aria-live="polite">
+        Licencia: {{ licencia().modalidad === 'final' ? 'Versión final' : 'Versión demo' }}
+        @if (licencia().modalidad !== 'final' && diasLicencia() !== null) {
+          · quedan {{ diasLicencia() }} días
+        }
+        @if (licenciaVencida()) { · vencida }
+      </div>
+
+      @if (licencia().modalidad !== 'final' && puedeEditar()) {
+        <div class="activar-licencia">
+          <strong>Activar versión final</strong>
+          <small>Ingresá la credencial entregada por IT Solutions. No se modifican los datos cargados.</small>
+          <input #licUsuario type="text" placeholder="Usuario de activación" aria-label="Usuario de activación">
+          <input #licPassword type="password" placeholder="Contraseña de activación" aria-label="Contraseña de activación">
+          <button type="button" class="secundario" [disabled]="activandoLicencia()"
+                  (click)="activarLicenciaFinal(licUsuario.value, licPassword.value)">
+            {{ activandoLicencia() ? 'Activando…' : 'Activar versión final' }}
+          </button>
+        </div>
+      }
+
       <label>
         Nombre de la institución
         <input type="text" formControlName="nombre" autocomplete="organization"
@@ -193,6 +214,38 @@
 @if (seccion() === 'control-interno') {
   <section class="control-interno-embed">
     @if (puedeVerControlInterno()) {
+      <section class="panel-licencia" aria-label="Licencia de uso">
+        <h2>Licencia de uso</h2>
+        <p class="subtitulo">Gestión interna de la modalidad demo y de las credenciales de activación final.</p>
+        <div class="licencia-acciones">
+          <label>
+            Días de demo
+            <input #diasDemo type="number" min="1" max="365" value="30" aria-label="Días de demo">
+          </label>
+          <button type="button" class="secundario" (click)="renovarDemo(+diasDemo.value)">
+            Iniciar o renovar demo
+          </button>
+        </div>
+        <div class="licencia-acciones">
+          <label>
+            Usuario de activación
+            <input #credUsuario type="text" placeholder="Ej.: cliente-demo" aria-label="Usuario de activación">
+          </label>
+          <label>
+            Contraseña
+            <input #credPassword type="password" placeholder="Mínimo 8 caracteres" aria-label="Contraseña de activación">
+          </label>
+          <label>
+            Residencia (opcional)
+            <input #credResidencia type="text" placeholder="residenciaId" aria-label="Residencia de la credencial">
+          </label>
+          <button type="button" class="secundario"
+                  (click)="crearCredencial(credUsuario.value, credPassword.value, credResidencia.value)">
+            Crear credencial
+          </button>
+        </div>
+      </section>
+
       <app-horas-desarrollo></app-horas-desarrollo>
     } @else {
       <p class="aviso">Esta sección es de uso exclusivo de IT Solutions.</p>

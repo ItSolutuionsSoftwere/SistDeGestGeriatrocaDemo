@@ -49,6 +49,8 @@ Todas las colecciones llevan `residenciaId` excepto `residencias`, cuyo document
 | `auditoria/{id}` | Usuario, acción, entidad, fecha, referencia | Solo lectura de administrador; eventos de usuarios vía Functions |
 | `horasDesarrollo/{id}` | Proyecto, fecha, horarios, módulo, actividad, descripción, horas/minutos, estado, autor | Solo personal IT (`itSolutions: true`); `residenciaId` y `autorUid` del claim; borrado permitido solo a IT |
 | `configuracionDesarrollo/referencia` | Valor de referencia por hora, moneda, auditoría | Lectura/escritura exclusiva de personal IT |
+| `licencias/{residenciaId}` | Modalidad demo/final, fechas de demo, activación | Lectura del cliente; creación/renovación solo IT; la activación final la hace una Cloud Function |
+| `credencialesLicencia/{usuario}` | Usuario, salt, hash, estado y residencia permitida | Lectura/escritura exclusiva de personal IT; password hasheada con scrypt |
 
 ## Claims y permisos
 
@@ -64,6 +66,7 @@ El módulo `features/control-interno` vive dentro de Configuración como tercera
 - `borradoPropio()` exige propiedad del documento existente.
 - Helpers de integridad: `residenteDeMiResidencia()`, `habitacionDeMiResidencia()`, `personalDeMiResidencia()`, `indicacionValidaParaAdministrar()`, `cargoReferenciadoValido()`.
 - `residentes` valida `habitacionId` también en `create`, no solo en `update`, para impedir referencias cruzadas entre residencias.
+- `licenciaPermiteEscritura()` lee `licencias/{residenciaId}`: permite si no hay documento, si la modalidad es `final`, si no hay `demoHasta` o si `request.time < demoHasta`. Las escrituras del cliente quedan bloqueadas al vencer la demo; la lectura y las colecciones internas de IT no se afectan.
 - Storage: ruta `residencias/{residenciaId}/{...}` debe coincidir con el claim; altas requieren `request.resource != null`, `size > 0`, `contentType` de imagen y tamaño < 5 MB; borrado solo `Administrador`.
 
 Las reglas están cubiertas por pruebas estáticas (`reglas.spec.ts`) y fueron compiladas y ejercidas en los emuladores locales (incluido el rechazo 403 a un administrador de cliente que intenta leer `horasDesarrollo`).
@@ -76,6 +79,8 @@ Las reglas están cubiertas por pruebas estáticas (`reglas.spec.ts`) y fueron c
 - Validan rol contra catálogo y permisos contra `PERMISOS_VALIDOS`.
 - Impiden auto-desactivación y auto-democión de administrador.
 - Tras cambiar claims llaman a `revokeRefreshTokens(uid)` para que la baja o el cambio de rol surta efecto inmediato, y conservan el claim interno `itSolutions` sin permitir que la UI lo otorgue.
+- `crearCredencialLicencia` (solo IT) guarda usuario, salt y hash `scrypt` de la contraseña; nunca guarda la contraseña en claro.
+- `activarLicencia` valida la credencial con `timingSafeEqual`, marca la credencial como usada y escribe `licencias/{residenciaId}` en modalidad `final` dentro de una transacción, sin tocar las colecciones del cliente.
 - Escriben evento en `auditoria`.
 
 Pendiente conocido: `crearUsuario` crea el usuario en Auth antes de escribir el perfil; si falla la escritura posterior podría quedar un usuario sin perfil. No se agregó borrado automático para evitar operaciones destructivas no autorizadas.

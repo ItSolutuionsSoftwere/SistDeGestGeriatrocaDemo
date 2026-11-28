@@ -161,6 +161,9 @@
 .menu-btn { display: none; }
 .sidebar-backdrop { display: none; }
 
+.aviso-licencia { padding: 8px 24px; background: var(--aviso-fondo); color: var(--aviso-texto); border-bottom: 1px solid var(--borde); font-size: 12px; }
+.aviso-licencia.vencida { background: #b03a2e; color: #fff; border-bottom-color: #b03a2e; }
+
 .main { padding: 24px; flex: 1; }
 
 @media (max-width: 900px) {

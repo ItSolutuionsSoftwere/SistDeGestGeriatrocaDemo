@@ -101,6 +101,18 @@
       </button>
     </header>
 
+    @if (!licencia().modalidad || licencia().modalidad === 'demo') {
+      <div class="aviso-licencia" [class.vencida]="licenciaVencida()" role="status">
+        @if (licenciaVencida()) {
+          Período demo finalizado. Contacte a IT Solutions para activar la versión final; sus datos se conservan.
+        } @else if (diasDemo() !== null) {
+          Versión demo · quedan {{ diasDemo() }} días. La activación final conserva toda la información cargada.
+        } @else {
+          Versión demo. La activación final conserva toda la información cargada.
+        }
+      </div>
+    }
+
     <main class="main">
       <router-outlet />
     </main>

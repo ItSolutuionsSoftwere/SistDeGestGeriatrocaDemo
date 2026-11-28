@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { FECHA_VERSION_SISTEMA, VERSION_SISTEMA } from '../../core/version';
 import { BrandingService } from '../../core/services/branding.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
+import { LicenciaService } from '../../core/licencia/licencia.service';
 import { Usuarios } from '../usuarios/usuarios';
 import { HorasDesarrollo } from '../control-interno/horas-desarrollo';
 
@@ -19,6 +20,7 @@ export class Configuracion implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly configService = inject(ConfiguracionService);
+  private readonly licenciaService = inject(LicenciaService);
   private readonly branding = inject(BrandingService);
   private readonly route = inject(ActivatedRoute);
   form!: FormGroup;
@@ -29,6 +31,11 @@ export class Configuracion implements OnInit {
   error = signal('');
   previsualizacion = signal(this.branding.urlLogo);
 
+  readonly licencia = this.licenciaService.licencia;
+  readonly licenciaVencida = this.licenciaService.vencida;
+  readonly diasLicencia = this.licenciaService.diasRestantes;
+  readonly activandoLicencia = signal(false);
+  readonly diasDemoNuevos = signal(30);
   readonly versionSistema = VERSION_SISTEMA;
   readonly fechaVersionSistema = FECHA_VERSION_SISTEMA;
   readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
@@ -107,6 +114,42 @@ export class Configuracion implements OnInit {
     this.form.patchValue({ logoUrl: '', logoPath: '' });
     this.previsualizacion.set('');
     this.mensaje.set('Se usará la marca por defecto. Recordá guardar la configuración.');
+  }
+
+  async activarLicenciaFinal(usuario: string, password: string): Promise<void> {
+    this.mensaje.set('');
+    this.error.set('');
+    this.activandoLicencia.set(true);
+    try {
+      await this.licenciaService.activarFinal(usuario, password);
+      this.mensaje.set('Versión final activada. Los datos de la residencia se conservaron.');
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.activandoLicencia.set(false);
+    }
+  }
+
+  async renovarDemo(dias: number): Promise<void> {
+    this.mensaje.set('');
+    this.error.set('');
+    try {
+      await this.licenciaService.iniciarDemo(dias);
+      this.mensaje.set(`Demo configurada por ${dias} días a partir de hoy.`);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    }
+  }
+
+  async crearCredencial(usuario: string, password: string, residenciaId: string): Promise<void> {
+    this.mensaje.set('');
+    this.error.set('');
+    try {
+      await this.licenciaService.crearCredencial(usuario, password, residenciaId);
+      this.mensaje.set(`Credencial ${usuario} creada. Entregala al cliente para activar la versión final.`);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    }
   }
 
   guardar(): void {

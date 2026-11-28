@@ -196,6 +196,15 @@ body .login-page .login-form-wrapper { margin: auto 0; }
 .logo-texto .marca-it { font-size: 18px; font-weight: 800; color: var(--primario); }
 .logo-texto .marca-rest { margin-top: 2px; font-size: 7.5px; font-weight: 800; color: var(--primario-oscuro); white-space: nowrap; }
 
+/* Licencia demo / versión final */
+.estado-licencia { margin: -10px 0 16px; font-size: 12px; color: var(--texto-suave); }
+.activar-licencia { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie-clara); }
+.activar-licencia small { font-size: 11px; color: var(--texto-suave); }
+.activar-licencia input { max-width: 280px; width: 100%; padding: 9px 10px; border: 1px solid var(--borde-control); border-radius: 8px; font: inherit; font-size: 13px; }
+.panel-licencia { margin-bottom: 18px; padding: 18px 20px; background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; }
+.panel-licencia h2 { margin: 0 0 4px; font-size: 17px; color: var(--primario-oscuro); }
+.licencia-acciones { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 12px; }
+
 @media (max-width: 820px) {
   body .login-page .login-card { grid-template-columns: 1fr; min-height: auto; }
   body .login-page .login-left { padding: 32px 28px; border-right: 0; }
