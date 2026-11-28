@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { AccesoITService } from '../../core/auth/acceso-it.service';
 import { FECHA_VERSION_SISTEMA, VERSION_SISTEMA } from '../../core/version';
 import { BrandingService } from '../../core/services/branding.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
@@ -21,6 +22,7 @@ export class Configuracion implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly configService = inject(ConfiguracionService);
   private readonly licenciaService = inject(LicenciaService);
+  private readonly accesoIT = inject(AccesoITService);
   private readonly branding = inject(BrandingService);
   private readonly route = inject(ActivatedRoute);
   form!: FormGroup;
@@ -41,6 +43,7 @@ export class Configuracion implements OnInit {
   readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
   readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
   readonly puedeVerControlInterno = computed(() => this.auth.esPersonalITs());
+  readonly esDesarrollador = computed(() => this.auth.esDesarrollador());
   readonly seccion = signal<'datos' | 'usuarios' | 'control-interno'>('datos');
   readonly nombreResidencia = computed(() => this.branding.datos().nombre);
   readonly razonSocial = computed(() => this.branding.datos().razonSocial);
@@ -114,6 +117,17 @@ export class Configuracion implements OnInit {
     this.form.patchValue({ logoUrl: '', logoPath: '' });
     this.previsualizacion.set('');
     this.mensaje.set('Se usará la marca por defecto. Recordá guardar la configuración.');
+  }
+
+  async crearUsuarioIT(nombre: string, email: string, password: string): Promise<void> {
+    this.mensaje.set('');
+    this.error.set('');
+    try {
+      const uid = await this.accesoIT.crearUsuarioIT(nombre, email, password);
+      this.mensaje.set(`Usuario IT ${email} creado (${uid}). Usalo para acceder a Control interno.`);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    }
   }
 
   async activarLicenciaFinal(usuario: string, password: string): Promise<void> {

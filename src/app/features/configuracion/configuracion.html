@@ -246,7 +246,34 @@
         </div>
       </section>
 
-      <app-horas-desarrollo></app-horas-desarrollo>
+      <section class="panel-licencia" aria-label="Acceso IT propio">
+        <h2>Acceso IT propio</h2>
+        <p class="subtitulo">Creá tu usuario con tu email y contraseña. Solo un usuario IT puede hacerlo.</p>
+        <div class="licencia-acciones">
+          <label>
+            Nombre
+            <input #itNombre type="text" placeholder="Tu nombre" aria-label="Nombre del usuario IT">
+          </label>
+          <label>
+            Email
+            <input #itEmail type="email" placeholder="tu@email.com" aria-label="Email del usuario IT">
+          </label>
+          <label>
+            Contraseña
+            <input #itPassword type="password" placeholder="Mínimo 8 caracteres" aria-label="Contraseña del usuario IT">
+          </label>
+          <button type="button" class="secundario"
+                  (click)="crearUsuarioIT(itNombre.value, itEmail.value, itPassword.value)">
+            Crear usuario IT
+          </button>
+        </div>
+      </section>
+
+      @if (esDesarrollador()) {
+        <app-horas-desarrollo></app-horas-desarrollo>
+      } @else {
+        <p class="aviso">El registro de horas es exclusivo del desarrollador del sistema.</p>
+      }
     } @else {
       <p class="aviso">Esta sección es de uso exclusivo de IT Solutions.</p>
     }

@@ -6,6 +6,31 @@
   <button type="button" class="primario" (click)="descargarInforme()">Generar informe PDF</button>
 </section>
 
+<section class="panel activacion-final" aria-label="Activación final del producto">
+  <h2>Activación final del producto</h2>
+  @if (esLicenciaFinal()) {
+    <p class="ok">El producto está en versión final. Los registros de horas siguen disponibles.</p>
+  } @else {
+    <p class="estado">Ingresá la credencial de activación para pasar a versión final sin perder los datos.</p>
+    <div class="campos">
+      <label>
+        Usuario
+        <input #actUsuario type="text" placeholder="Usuario de activación" aria-label="Usuario de activación final">
+      </label>
+      <label>
+        Contraseña
+        <input #actPassword type="password" placeholder="Contraseña de activación" aria-label="Contraseña de activación final">
+      </label>
+      <div class="acciones">
+        <button type="button" class="primario"
+                (click)="activarProductoFinal(actUsuario.value, actPassword.value)">
+          Activar producto final
+        </button>
+      </div>
+    </div>
+  }
+</section>
+
 <app-confirm-dialog
   [abierto]="!!confirmandoId()"
   titulo="Eliminar registro"
@@ -37,6 +62,12 @@
     @if (!registroEnCurso()) {
       <button type="button" class="secundario" (click)="iniciarCronometro()" [disabled]="guardando()">
         Iniciar tarea
+      </button>
+      <button type="button" class="secundario" (click)="iniciarTareaRapida('pruebas')" [disabled]="guardando()">
+        Iniciar pruebas generales
+      </button>
+      <button type="button" class="secundario" (click)="iniciarTareaRapida('actualizacion')" [disabled]="guardando()">
+        Iniciar actualizaciones/reportes
       </button>
     } @else if (registroEnCurso()!.cronometroPausado) {
       <button type="button" class="secundario" (click)="reanudarCronometro()" [disabled]="guardando()">Reanudar</button>

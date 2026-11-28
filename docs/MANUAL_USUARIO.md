@@ -100,6 +100,9 @@ Ubicación: **Configuración → Control interno → Registro de horas de desarr
 - **Valor de referencia:** en *Valor de referencia por hora* guardás el monto base, por ejemplo $40.000.
 - **Valor estimativo:** referencia interna. Ejemplo: 180 h × $40.000 = $7.200.000. Se muestra siempre: *Valor estimativo del tiempo de desarrollo. Importe informativo interno, no constituye una operación comercial.*
 - **Informes PDF:** *Generar informe PDF* descarga proyecto/período, detalle de actividades, horas, totales, valor estimativo y fecha de generación.
+- **Acceso propio:** en *Control interno → Acceso IT propio* se crea un usuario IT con email y contraseña propios; solo un usuario IT puede hacerlo. En Ayuda aparece un acceso directo exclusivo para el desarrollador.
+- **Pruebas generales:** el botón *Iniciar pruebas generales* precarga el cronómetro con módulo *Pruebas generales del sistema* y actividad *Mantenimiento*.
+- **Actualizaciones y reportes:** el botón *Iniciar actualizaciones/reportes* precarga el módulo *Actualizaciones y reportes* y la actividad *Actualización* para dejar registrado el trabajo una vez actualizado el sistema.
 - **Registro histórico inicial:** 28/11/2026, inicio 09:30, proyecto *Sistema de gestión y administración para residencias geriátricas (IT Solutions)*, actividad *Personalización*, finalización y duración pendientes; se puede editar para completarlos.
 
 > Advertencia: esta herramienta permite conocer el tiempo invertido en cada desarrollo de software y calcular un valor económico estimativo. Los datos registrados son exclusivamente informativos y no generan operaciones comerciales ni afectan la administración del sistema.

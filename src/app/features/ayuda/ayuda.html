@@ -13,6 +13,16 @@
     </a>
   </header>
 
+  @if (esDesarrollador()) {
+    <section class="bloque acceso-it" aria-label="Acceso interno IT Solutions">
+      <h2>Acceso interno IT Solutions</h2>
+      <p class="nota">Disponible solo para usuarios IT. Aquí podés registrar horas trabajadas y crear tu usuario IT propio.</p>
+      <a routerLink="/configuracion" [queryParams]="{ seccion: 'control-interno' }" class="boton-acceso-it">
+        Abrir Registro de horas de desarrollo
+      </a>
+    </section>
+  }
+
   <section class="bloque">
     <h2>Instructivo del sistema</h2>
     <div class="secciones">

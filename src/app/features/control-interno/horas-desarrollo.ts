@@ -16,6 +16,7 @@ import {
   validarHoraDesarrollo,
   valorEstimado,
 } from './hora-desarrollo.model';
+import { LicenciaService } from '../../core/licencia/licencia.service';
 import { HorasDesarrolloService } from './horas-desarrollo.service';
 
 function hoy(): string {
@@ -32,12 +33,14 @@ function hoy(): string {
 export class HorasDesarrollo implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(HorasDesarrolloService);
+  private readonly licenciaService = inject(LicenciaService);
   private intervalo?: number;
 
   readonly actividades = ACTIVIDADES_DESARROLLO;
   readonly formatearDuracion = formatearDuracion;
   readonly formatearMonto = formatearMonto;
 
+  readonly esLicenciaFinal = this.licenciaService.esFinal;
   readonly registros = signal<RegistroHoraDesarrollo[]>([]);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -249,6 +252,27 @@ export class HorasDesarrollo implements OnInit, OnDestroy {
     }
   }
 
+  async iniciarTareaRapida(tipo: 'pruebas' | 'actualizacion'): Promise<void> {
+    const ahora = new Date();
+    this.form.patchValue({
+      proyecto: 'Sistema de gestión y administración para residencias geriátricas (IT Solutions)',
+      fecha: ahora.toLocaleDateString('sv-SE'),
+      horaInicio: ahora.toTimeString().slice(0, 5),
+      horaFin: '',
+      modulo: tipo === 'pruebas' ? 'Pruebas generales del sistema' : 'Actualizaciones y reportes',
+      actividad: tipo === 'pruebas' ? 'Mantenimiento' : 'Actualización',
+      descripcion: tipo === 'pruebas'
+        ? 'Pruebas y validación general del sistema.'
+        : 'Actualizaciones y reportes realizados sobre el sistema.',
+      horas: 0,
+      minutos: 0,
+      observaciones: tipo === 'pruebas'
+        ? 'Sesión de pruebas iniciada desde el cronómetro.'
+        : 'Trabajo de desarrollo registrado una vez actualizado el sistema.',
+    });
+    await this.iniciarCronometro();
+  }
+
   async pausarCronometro(): Promise<void> {
     const activo = this.registroEnCurso();
     if (!activo) return;
@@ -330,6 +354,17 @@ export class HorasDesarrollo implements OnInit, OnDestroy {
       await this.service.guardarValorHora(valor);
       this.valorHora.set(valor);
       this.mensaje.set('Valor de referencia actualizado.');
+    } catch (e) {
+      this.error.set((e as Error).message);
+    }
+  }
+
+  async activarProductoFinal(usuario: string, password: string): Promise<void> {
+    this.error.set('');
+    this.mensaje.set('');
+    try {
+      await this.licenciaService.activarFinal(usuario, password);
+      this.mensaje.set('Producto activado en versión final. Los registros de horas se conservaron.');
     } catch (e) {
       this.error.set((e as Error).message);
     }
