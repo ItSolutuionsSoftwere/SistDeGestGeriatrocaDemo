@@ -143,7 +143,7 @@ export const NOVEDADES: readonly Novedad[] = [
     cambios: [
       'Nueva opción Ayuda con el instructivo completo y el historial de versiones.',
       'Contacto por WhatsApp en el encabezado y dentro de Ayuda.',
-      'La opción Salir se movió al pie del sidebar.',
+      'La opción Cerrar sesión (Salir) está al pie del sidebar.',
     ],
   },
   {
