@@ -51,6 +51,6 @@ th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--bo
 th { background: var(--primario-claro); font-size: 12px; color: var(--texto-suave); text-transform: uppercase; white-space: nowrap; }
 td.texto { max-width: 280px; }
 td small { display: block; font-size: 11px; color: var(--texto-muy-suave); }
-.chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; white-space: nowrap; }
+.chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--aviso-fondo); color: var(--aviso-texto); white-space: nowrap; }
 .chip.incidente { background: #fee2e2; color: #b03a2e; }
 .error { color: #b03a2e; font-size: 13px; margin: 0 0 12px; }

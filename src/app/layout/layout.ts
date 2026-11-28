@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { BrandingService } from '../core/services/branding.service';
@@ -39,6 +39,11 @@ export class Layout implements OnInit {
 
   cerrarMenu(): void {
     this.menuAbierto.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarMenuConEscape(): void {
+    this.cerrarMenu();
   }
 
   async logout(): Promise<void> {

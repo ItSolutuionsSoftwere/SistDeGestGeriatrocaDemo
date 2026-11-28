@@ -5,9 +5,9 @@ import { Component, input, output } from '@angular/core';
   standalone: true,
   template: `
     @if (abierto()) {
-      <div class="fondo" (click)="cancelar.emit()">
-        <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-          <h2>{{ titulo() }}</h2>
+      <div class="fondo" (click)="cancelar.emit()" (keydown.escape)="cancelar.emit()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-dialog" (click)="$event.stopPropagation()">
+          <h2 id="titulo-dialog">{{ titulo() }}</h2>
           <p>{{ mensaje() }}</p>
           <div class="acciones">
             <button type="button" (click)="cancelar.emit()">Cancelar</button>

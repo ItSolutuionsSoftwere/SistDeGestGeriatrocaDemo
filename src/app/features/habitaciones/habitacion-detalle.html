@@ -51,7 +51,7 @@
                 <td>{{ cama.numero }}</td>
                 <td>
                   @if (puedeEditar()) {
-                    <select [value]="cama.estado" (change)="cambiarEstadoCama(cama, $event)">
+                    <select aria-label="Estado de la cama" [value]="cama.estado" (change)="cambiarEstadoCama(cama, $event)">
                       @for (estado of estadosCama; track estado) { <option [value]="estado">{{ estado }}</option> }
                     </select>
                   } @else {

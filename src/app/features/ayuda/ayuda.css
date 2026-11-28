@@ -20,7 +20,7 @@
   border-radius: 12px;
   background: var(--superficie);
   text-decoration: none;
-  color: #000;
+  color: var(--texto);
 }
 .contacto app-whatsapp-icon { color: var(--primario); font-size: 22px; }
 .contacto strong { display: block; font-size: 14px; }

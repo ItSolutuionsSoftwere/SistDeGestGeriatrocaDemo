@@ -55,7 +55,7 @@ input, select { padding: 9px 12px; border: 1px solid var(--borde-control); borde
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde-suave); }
 th { background: var(--primario-claro); font-size: 12px; color: var(--texto-suave); text-transform: uppercase; }
-.chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #fdf0d5; color: #92400e; }
+.chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--aviso-fondo); color: var(--aviso-texto); }
 .chip.aprobada { background: #d1fae5; color: #4d7c55; }
 .chip.rechazada { background: #fee2e2; color: #b03a2e; }
 .error { color: #b03a2e; font-size: 13px; }

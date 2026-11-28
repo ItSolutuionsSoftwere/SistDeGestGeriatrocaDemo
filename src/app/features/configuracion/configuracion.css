@@ -56,14 +56,14 @@ input:focus { border-color: var(--primario); box-shadow: 0 0 0 3px rgba(168,78,5
 
 button {
   align-self: flex-start;
-  padding: 10px 20px;
-  border: none;
+  padding: 9px 16px;
+  border: 1px solid var(--borde-control);
   border-radius: 8px;
-  background: var(--primario);
-  color: #fff;
-  font-weight: 600;
+  background: var(--superficie);
+  color: var(--texto);
   cursor: pointer;
-  font-family: inherit;
+  font: inherit;
+  font-size: 13px;
 }
 
 button:disabled { opacity: .6; cursor: not-allowed; }
@@ -110,8 +110,8 @@ button.secundario:hover:not(:disabled) { background: var(--primario-claro); bord
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #fdf0d5;
-  color: #92400e;
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
   font-size: 12px;
 }
 

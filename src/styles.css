@@ -37,6 +37,9 @@ body {
   background: var(--fondo);
 }
 
+*:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.volver:hover, .volver:focus-visible { text-decoration: underline; }
+
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-weight: normal;

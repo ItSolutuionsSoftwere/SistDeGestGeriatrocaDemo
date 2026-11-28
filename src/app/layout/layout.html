@@ -15,7 +15,7 @@
       </div>
     </div>
 
-    <nav class="nav">
+    <nav class="nav" id="nav-principal">
       <a routerLink="/dashboard" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">dashboard</span> Dashboard
       </a>
@@ -65,15 +65,21 @@
     <div class="sidebar-footer">
       <div class="sidebar-version">Versión {{ versionSistema }} · {{ fechaVersionSistema }}</div>
       <button class="logout-btn logout-sidebar" type="button" (click)="logout()"
-              aria-label="Cerrar sesión" title="Salir">
+              aria-label="Cerrar sesión" title="Cerrar sesión">
         <span class="material-symbols-outlined">logout</span> Cerrar sesión
       </button>
     </div>
   </aside>
 
+  @if (menuAbierto()) {
+    <div class="sidebar-backdrop" (click)="cerrarMenu()" aria-hidden="true"></div>
+  }
+
   <div class="contenido">
     <header class="header">
-      <button class="menu-btn" type="button" (click)="toggleMenu()" aria-label="Abrir menú">
+      <button class="menu-btn" type="button" (click)="toggleMenu()"
+              aria-controls="nav-principal" [attr.aria-expanded]="menuAbierto()"
+              [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
         <span class="material-symbols-outlined">menu</span>
       </button>
       <div class="header-info">
@@ -83,7 +89,8 @@
       <div class="header-marca">
         <strong>- IT Solutions Software -</strong>
         <small>Soluciones integrales en informática - Productos de software a medida</small>
-        <a class="header-whatsapp" href="https://wa.me/5493517889788" target="_blank" rel="noopener noreferrer">
+        <a class="header-whatsapp" href="https://wa.me/5493517889788" target="_blank" rel="noopener noreferrer"
+           aria-label="Contacto por WhatsApp (abre en nueva pestaña)">
           <app-whatsapp-icon></app-whatsapp-icon> Contacto: 351-7889788
         </a>
         <small class="header-version">Versión {{ versionSistema }} · {{ fechaVersionSistema }}</small>

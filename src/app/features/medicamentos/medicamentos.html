@@ -1,9 +1,11 @@
 <h1 class="titulo">Medicamentos</h1>
 <p class="subtitulo">Indicaciones cargadas por profesionales y administraciones confirmadas por el usuario autorizado. El sistema no calcula dosis ni modifica indicaciones automáticamente.</p>
 
-<div class="tabs">
-  <button type="button" [class.activo]="vista() === 'indicaciones'" (click)="vista.set('indicaciones')">Indicaciones</button>
-  <button type="button" [class.activo]="vista() === 'administraciones'" (click)="vista.set('administraciones')">Administraciones</button>
+<div class="tabs" role="tablist" aria-label="Vistas de medicamentos">
+  <button type="button" role="tab" [attr.aria-selected]="vista() === 'indicaciones'"
+          [class.activo]="vista() === 'indicaciones'" (click)="vista.set('indicaciones')">Indicaciones</button>
+  <button type="button" role="tab" [attr.aria-selected]="vista() === 'administraciones'"
+          [class.activo]="vista() === 'administraciones'" (click)="vista.set('administraciones')">Administraciones</button>
 </div>
 
 @if (error()) { <p class="error">{{ error() }}</p> }

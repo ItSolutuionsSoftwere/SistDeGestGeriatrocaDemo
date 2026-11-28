@@ -16,7 +16,7 @@ button.primario { background: var(--accion-relleno); border-color: var(--accion-
 button.primario:hover:not(:disabled) { filter: brightness(1.06); }
 button.secundario { color: var(--primario-oscuro); }
 button.secundario:hover:not(:disabled) { background: var(--primario-claro); border-color: var(--primario); }
-button.enlace { border: 0; background: none; color: var(--primario); padding: 2px 4px; text-decoration: underline; }
+button.enlace { border: 0; background: none; color: var(--primario); padding: 2px 4px; }
 
 .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--texto-medio); }
@@ -48,5 +48,5 @@ table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--borde-suave); vertical-align: top; }
 th { background: var(--primario-claro); color: var(--texto-suave); font-size: 11px; text-transform: uppercase; }
 .acciones-tabla { white-space: nowrap; }
-.pendiente { color: #92400e; font-weight: 600; }
+.pendiente { color: var(--aviso-texto); font-weight: 600; }
 @media (max-width: 820px) { .cronometro { align-items: flex-start; } }

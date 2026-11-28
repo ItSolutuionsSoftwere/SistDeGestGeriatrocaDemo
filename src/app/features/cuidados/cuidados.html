@@ -4,14 +4,14 @@
 <div class="barra">
   <app-search-field [value]="texto()" (valueChange)="texto.set($event)" placeholder="Buscar por residente u observación"></app-search-field>
 
-  <select class="filtro" [value]="residenteFiltro()" (change)="residenteFiltro.set($any($event.target).value)">
+  <select class="filtro" aria-label="Filtrar por residente" [value]="residenteFiltro()" (change)="residenteFiltro.set($any($event.target).value)">
     <option value="">Todos los residentes</option>
     @for (residente of residentes(); track residente.id) {
       <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
     }
   </select>
 
-  <select class="filtro" [value]="tipoFiltro()" (change)="tipoFiltro.set($any($event.target).value)">
+  <select class="filtro" aria-label="Filtrar por tipo de cuidado" [value]="tipoFiltro()" (change)="tipoFiltro.set($any($event.target).value)">
     <option value="">Todos los tipos</option>
     @for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
   </select>

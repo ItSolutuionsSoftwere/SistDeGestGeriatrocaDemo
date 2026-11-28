@@ -3,7 +3,7 @@
 
 <div class="barra">
   <app-search-field [value]="filtro()" (valueChange)="filtro.set($event)" placeholder="Buscar por nombre, DNI o rol"></app-search-field>
-  <select class="filtro" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+  <select class="filtro" aria-label="Filtrar por estado" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
     <option value="">Todos los estados</option>
     @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
   </select>

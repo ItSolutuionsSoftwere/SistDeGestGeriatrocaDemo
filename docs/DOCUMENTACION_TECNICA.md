@@ -56,16 +56,17 @@ Claims esperados: `residenciaId` (string no vacío), `rol` (`Administrador`, `Pr
 
 `sesionDesdeClaims()` rechaza sesiones inválidas, filtra permisos contra el catálogo `TODOS` y nunca lee autoridad de `localStorage`. `permisosPorRol()` define los defaults; un claim explícito puede ampliarlos pero no introducir permisos desconocidos.
 
-El módulo `features/control-interno` vive dentro de Configuración como tercera pestaña y no agrega rutas propias. `horas-desarrollo.model.ts` contiene cálculos puros (duración, totales, filtros, estimativo y duplicados); `horas-desarrollo.service.ts` concentra el CRUD y el cronómetro en Firestore; `horas-desarrollo.pdf.ts` genera el informe con `jspdf`. El cronómetro persiste `cronometroInicioMs`, `cronometroAcumuladoMs` y `cronometroPausado` en el propio registro, por lo que una recarga no pierde el estado. El valor económico es solo informativo: nunca se escriben colecciones de administración, ventas ni caja.
+El módulo `features/control-interno` vive dentro de Configuración como tercera pestaña y no agrega rutas propias. `horas-desarrollo.model.ts` contiene cálculos puros (duración, totales, filtros, estimativo y duplicados); `horas-desarrollo.service.ts` concentra el CRUD y el cronómetro en Firestore; `horas-desarrollo.pdf.ts` genera el informe con `jspdf`. El cronómetro persiste `cronometroInicioMs`, `cronometroAcumuladoMs` y `cronometroPausado` en el propio registro, por lo que una recarga no pierde el estado. Las operaciones de iniciar/pausar/reanudar/finalizar usan transacciones y un centinela en `configuracionDesarrollo/cronometro` para impedir dos tareas activas o cálculos sobre snapshots obsoletos. El valor económico es solo informativo: nunca se escriben colecciones de administración, ventas ni caja.
 
 ## Reglas de seguridad
 
 - `actualizacionPropia()` exige `resource.data.residenciaId == claim` **y** `request.resource.data.residenciaId == claim`.
 - `borradoPropio()` exige propiedad del documento existente.
 - Helpers de integridad: `residenteDeMiResidencia()`, `habitacionDeMiResidencia()`, `personalDeMiResidencia()`, `indicacionValidaParaAdministrar()`, `cargoReferenciadoValido()`.
-- Storage: ruta `residencias/{residenciaId}/{...}` debe coincidir con el claim; altas requieren `request.resource != null` y tamaño < 5 MB; borrado solo `Administrador`.
+- `residentes` valida `habitacionId` también en `create`, no solo en `update`, para impedir referencias cruzadas entre residencias.
+- Storage: ruta `residencias/{residenciaId}/{...}` debe coincidir con el claim; altas requieren `request.resource != null`, `size > 0`, `contentType` de imagen y tamaño < 5 MB; borrado solo `Administrador`.
 
-Las reglas están escritas y cubiertas por pruebas estáticas (`reglas.spec.ts`), pero **no fueron compiladas en emulador** por falta de proyecto/configuración real.
+Las reglas están cubiertas por pruebas estáticas (`reglas.spec.ts`) y fueron compiladas y ejercidas en los emuladores locales (incluido el rechazo 403 a un administrador de cliente que intenta leer `horasDesarrollo`).
 
 ## Cloud Functions
 
@@ -74,6 +75,7 @@ Las reglas están escritas y cubiertas por pruebas estáticas (`reglas.spec.ts`)
 - Toman `residenciaId` del claim del administrador que llama, nunca del payload.
 - Validan rol contra catálogo y permisos contra `PERMISOS_VALIDOS`.
 - Impiden auto-desactivación y auto-democión de administrador.
+- Tras cambiar claims llaman a `revokeRefreshTokens(uid)` para que la baja o el cambio de rol surta efecto inmediato, y conservan el claim interno `itSolutions` sin permitir que la UI lo otorgue.
 - Escriben evento en `auditoria`.
 
 Pendiente conocido: `crearUsuario` crea el usuario en Auth antes de escribir el perfil; si falla la escritura posterior podría quedar un usuario sin perfil. No se agregó borrado automático para evitar operaciones destructivas no autorizadas.
