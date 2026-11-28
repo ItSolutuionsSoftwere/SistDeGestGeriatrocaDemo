@@ -1,0 +1,183 @@
+<h1 class="titulo">Administración económica</h1>
+<p class="subtitulo">Cargos, pagos, deuda pendiente y recibo simple. Cada movimiento queda vinculado a su residencia y a su residente.</p>
+
+<div class="resumen">
+  <div><span>Total cargos</span><strong>{{ monto(totalCargos()) }}</strong></div>
+  <div><span>Total cobrado</span><strong>{{ monto(totalPagado()) }}</strong></div>
+  <div class="pendiente"><span>Saldo pendiente</span><strong>{{ monto(saldoPendiente()) }}</strong></div>
+</div>
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+<div class="tabs">
+  <button type="button" [class.activo]="vista() === 'cargos'" (click)="vista.set('cargos')">Cargos</button>
+  <button type="button" [class.activo]="vista() === 'pagos'" (click)="vista.set('pagos')">Pagos</button>
+</div>
+
+<div class="barra">
+  <app-search-field [value]="texto()" (valueChange)="texto.set($event)" placeholder="Buscar por residente, concepto o recibo"></app-search-field>
+  <select class="filtro" [value]="residenteFiltro()" (change)="residenteFiltro.set($any($event.target).value)">
+    <option value="">Todos los residentes</option>
+    @for (residente of residentes(); track residente.id) {
+      <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+    }
+  </select>
+  <select class="filtro" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    @if (vista() === 'cargos') {
+      <option value="Pendiente">Pendiente</option>
+      <option value="Pagado">Pagado</option>
+      <option value="Anulado">Anulado</option>
+    } @else {
+      <option value="Aplicado">Aplicado</option>
+    }
+  </select>
+  @if (puedeEditar()) {
+    @if (vista() === 'cargos') {
+      <button type="button" class="primario" (click)="abrirCargo()">Nuevo cargo</button>
+    } @else {
+      <button type="button" class="primario" (click)="abrirPago()">Registrar pago</button>
+    }
+  }
+</div>
+
+@if (cargoFormAbierto()) {
+  <form class="panel" [formGroup]="cargoForm" (ngSubmit)="guardarCargo()">
+    <h2>Nuevo cargo</h2>
+    <div class="campos">
+      <label>Residente
+        <select formControlName="residenteId">
+          <option value="">Seleccionar residente…</option>
+          @for (residente of residentes(); track residente.id) {
+            <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>Concepto<input type="text" formControlName="concepto" placeholder="Ej.: mensualidad"></label>
+      <label>Monto<input type="number" min="0.01" step="0.01" formControlName="monto"></label>
+      <label>Fecha<input type="date" formControlName="fecha"></label>
+      <label class="ancho">Observaciones<input type="text" formControlName="observaciones"></label>
+    </div>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <div class="acciones">
+      <button type="button" (click)="cargoFormAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">Guardar cargo</button>
+    </div>
+  </form>
+}
+
+@if (pagoFormAbierto()) {
+  <form class="panel" [formGroup]="pagoForm" (ngSubmit)="guardarPago()">
+    <h2>Registrar pago</h2>
+    <div class="campos">
+      <label>Residente
+        <select formControlName="residenteId" (change)="cambiarResidentePago($event)">
+          <option value="">Seleccionar residente…</option>
+          @for (residente of residentes(); track residente.id) {
+            <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>Cargo pendiente
+        <select formControlName="cargoId" (change)="seleccionarCargo($event)">
+          <option value="">Seleccionar cargo…</option>
+          @for (cargo of cargosDelResidentePago(); track cargo.id) {
+            <option [value]="cargo.id">{{ cargo.concepto }} · {{ monto(cargo.monto) }} · {{ cargo.fecha }}</option>
+          }
+        </select>
+      </label>
+      <label>Monto<input type="number" min="0.01" step="0.01" formControlName="monto"></label>
+      <label>Fecha<input type="date" formControlName="fecha"></label>
+      <label>Método de pago
+        <select formControlName="metodoPago">
+          @for (metodo of metodosPago; track metodo) { <option [value]="metodo">{{ metodo }}</option> }
+        </select>
+      </label>
+      <label>Comprobante<input type="text" formControlName="comprobante"></label>
+      <label class="ancho">Observaciones<input type="text" formControlName="observaciones"></label>
+    </div>
+    <p class="aviso">Al registrar el pago se marca el cargo como pagado en la misma operación y se genera el recibo.</p>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <div class="acciones">
+      <button type="button" (click)="pagoFormAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">Guardar pago</button>
+    </div>
+  </form>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filtrados().length === 0"></app-state-view>
+
+  @if (!cargando() && filtrados().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Residente</th><th>Concepto</th><th>Monto</th>
+          <th>Estado</th><th>Método / Recibo</th><th>Registrado por</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (movimiento of filtrados(); track movimiento.id) {
+          <tr>
+            <td>{{ movimiento.fecha }}</td>
+            <td>{{ movimiento.residenteNombre }}</td>
+            <td>{{ movimiento.concepto }}</td>
+            <td>{{ monto(movimiento.monto) }}</td>
+            <td>
+              <span class="chip" [class.pagado]="movimiento.estado === 'Pagado' || movimiento.estado === 'Aplicado'"
+                    [class.anulado]="movimiento.estado === 'Anulado'">
+                {{ movimiento.estado }}
+              </span>
+            </td>
+            <td>
+              {{ movimiento.metodoPago || '—' }}
+              @if (movimiento.numeroRecibo) { <small>{{ movimiento.numeroRecibo }}</small> }
+              @if (movimiento.comprobante) { <small>{{ movimiento.comprobante }}</small> }
+            </td>
+            <td>{{ movimiento.creadoPorNombre }}<small>{{ movimiento.createdAt }}</small></td>
+            <td>
+              @if (puedeEditar()) {
+                @if (movimiento.tipo === 'Cargo' && movimiento.estado === 'Pendiente') {
+                  <button type="button" class="enlace" (click)="pedirAnulacion(movimiento)">Anular</button>
+                }
+                @if (movimiento.tipo === 'Pago') {
+                  <button type="button" class="enlace" (click)="verRecibo(movimiento)">Ver recibo</button>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (recibo(); as r) {
+  <section class="recibo">
+    <div class="recibo-cabecera">
+      <div>
+        <strong>IT Solutions Software</strong>
+        <small>Gestión Integral para Residencias Geriátricas</small>
+      </div>
+      <button type="button" (click)="recibo.set(null)">Cerrar</button>
+    </div>
+    <h2>Recibo {{ r.numeroRecibo }}</h2>
+    <p><span>Residente:</span> {{ r.residenteNombre }}</p>
+    <p><span>Concepto:</span> {{ r.concepto }}</p>
+    <p><span>Monto:</span> {{ monto(r.monto) }}</p>
+    <p><span>Fecha:</span> {{ r.fecha }}</p>
+    <p><span>Método:</span> {{ r.metodoPago }}</p>
+    @if (r.comprobante) { <p><span>Comprobante:</span> {{ r.comprobante }}</p> }
+    <p><span>Registrado y confirmado por:</span> {{ r.creadoPorNombre }}</p>
+    <button type="button" class="primario" (click)="imprimirRecibo()">Imprimir recibo</button>
+  </section>
+}
+
+<app-confirm-dialog
+  [abierto]="!!confirmandoAnulacion()"
+  titulo="Anular cargo"
+  mensaje="¿Anulás este cargo? No se elimina el historial."
+  textoConfirmar="Anular"
+  (confirmar)="confirmarAnulacion()"
+  (cancelar)="confirmandoAnulacion.set(null)">
+</app-confirm-dialog>

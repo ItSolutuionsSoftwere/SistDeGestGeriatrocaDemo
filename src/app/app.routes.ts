@@ -66,6 +66,11 @@ export const routes: Routes = [
         canActivate: [permisoGuard('medicamentos.ver')],
         loadComponent: () => import('./features/medicamentos/medicamentos').then((m) => m.Medicamentos),
       },
+      {
+        path: 'administracion',
+        canActivate: [permisoGuard('administracion.ver')],
+        loadComponent: () => import('./features/administracion/administracion').then((m) => m.Administracion),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },
