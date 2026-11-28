@@ -33,6 +33,11 @@ service cloud.firestore {
       return esDeMiResidencia(request.resource.data.residenciaId);
     }
 
+    function personalDeMiResidencia(personalId) {
+      return get(/databases/$(database)/documents/personal/$(personalId)).data.residenciaId
+             == residenciaDelUsuario();
+    }
+
     // Configuración institucional: solo la residencia dueña.
     match /residencias/{residenciaId} {
       allow read: if esDeMiResidencia(residenciaId);
@@ -79,6 +84,34 @@ service cloud.firestore {
       allow read: if lecturaPropia();
       allow create, update: if escrituraPropia() && rolEn(['Administrador', 'Administrativo']);
       allow delete: if false;
+    }
+
+    // Turnos: los gestiona administración; el personal solo los consulta.
+    match /personal/{personalId}/turnos/{turnoId} {
+      allow read: if lecturaPropia() && personalDeMiResidencia(personalId);
+      allow create, update, delete: if escrituraPropia()
+                                    && personalDeMiResidencia(personalId)
+                                    && rolEn(['Administrador', 'Administrativo']);
+    }
+
+    // Licencias: cualquier miembro activo puede solicitarla (siempre como Solicitada);
+    // solo el administrador puede aprobarla o rechazarla.
+    match /personal/{personalId}/licencias/{licenciaId} {
+      allow read: if lecturaPropia() && personalDeMiResidencia(personalId);
+      allow create: if escrituraPropia()
+                    && personalDeMiResidencia(personalId)
+                    && request.resource.data.estado == 'Solicitada';
+      allow update: if escrituraPropia()
+                    && personalDeMiResidencia(personalId)
+                    && (
+                      (rolEn(['Administrador', 'Administrativo'])
+                       && request.resource.data.estado == resource.data.estado)
+                      || (rolEn(['Administrador'])
+                          && request.resource.data.estado in ['Aprobada', 'Rechazada'])
+                    );
+      allow delete: if escrituraPropia()
+                    && personalDeMiResidencia(personalId)
+                    && rolEn(['Administrador', 'Administrativo']);
     }
 
     // Cuidados: registro inmutable, sin borrado desde el cliente.

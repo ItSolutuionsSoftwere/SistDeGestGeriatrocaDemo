@@ -20,6 +20,9 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - Contactos responsables: alta, edición y borrado dentro de la ficha del residente
 - Habitaciones: alta, edición, capacidad, estado, búsqueda/filtro y detalle con camas
 - Camas: alta, cambio de estado y asignación/liberación de residentes con `writeBatch` (operación atómica)
+- Personal: alta, edición, roles internos, estado, búsqueda/filtro y ficha individual
+- Turnos: registro por agente con fecha, tipo y horario; solo administración los gestiona
+- Licencias: solicitud desde la ficha, aprobación/rechazo restringida al administrador por reglas de Firestore
 - Cloud Functions `crearUsuario` y `actualizarUsuario`: la residencia siempre se toma del claim del administrador, nunca del cliente
 - Componentes compartidos: `state-view`, `confirm-dialog` y `search-field`
 - Reglas de Firestore y Storage con aislamiento por `residenciaId`

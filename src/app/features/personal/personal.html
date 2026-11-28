@@ -1,0 +1,73 @@
+<h1 class="titulo">Personal</h1>
+<p class="subtitulo">Agentes de la residencia, rol interno, turnos y licencias.</p>
+
+<div class="barra">
+  <app-search-field [value]="filtro()" (valueChange)="filtro.set($event)" placeholder="Buscar por nombre, DNI o rol"></app-search-field>
+  <select class="filtro" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+  </select>
+  @if (puedeEditar()) {
+    <button type="button" class="primario" (click)="abrirNuevo()">Nuevo agente</button>
+  }
+</div>
+
+@if (error() && !formularioAbierto()) { <p class="error">{{ error() }}</p> }
+
+@if (formularioAbierto()) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h2>{{ editando() ? 'Editar agente' : 'Nuevo agente' }}</h2>
+    <div class="campos">
+      <label>Nombre<input type="text" formControlName="nombre" autocomplete="given-name"></label>
+      <label>Apellido<input type="text" formControlName="apellido" autocomplete="family-name"></label>
+      <label>DNI<input type="text" formControlName="dni"></label>
+      <label>Email<input type="email" formControlName="email"></label>
+      <label>Teléfono<input type="tel" formControlName="telefono"></label>
+      <label>Rol interno
+        <select formControlName="rolInterno">
+          @for (rol of rolesInternos; track rol) { <option [value]="rol">{{ rol }}</option> }
+        </select>
+      </label>
+      <label>Estado
+        <select formControlName="estado">
+          @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+        </select>
+      </label>
+      <label>Fecha de ingreso<input type="date" formControlName="fechaIngreso"></label>
+      <label class="ancho">Notas<input type="text" formControlName="notas"></label>
+    </div>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <div class="acciones">
+      <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">Guardar</button>
+    </div>
+  </form>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filtrados().length === 0"></app-state-view>
+
+  @if (!cargando() && filtrados().length > 0) {
+    <table>
+      <thead>
+        <tr><th>Apellido y nombre</th><th>Rol interno</th><th>Contacto</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        @for (item of filtrados(); track item.id) {
+          <tr>
+            <td>{{ item.apellido }}, {{ item.nombre }}</td>
+            <td>{{ item.rolInterno }}</td>
+            <td>{{ item.email || item.telefono || '—' }}</td>
+            <td><span class="chip" [class.activo]="item.estado === 'Activo'">{{ item.estado }}</span></td>
+            <td>
+              <a class="enlace" [routerLink]="['/personal', item.id]">Ver ficha</a>
+              @if (puedeEditar()) {
+                <button type="button" class="enlace" (click)="abrirEditar(item)">Editar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

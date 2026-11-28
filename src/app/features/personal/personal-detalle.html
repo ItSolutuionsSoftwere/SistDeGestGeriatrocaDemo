@@ -1,0 +1,154 @@
+<a routerLink="/personal" class="volver">← Volver a personal</a>
+
+@if (cargando()) {
+  <app-state-view [cargando]="true"></app-state-view>
+} @else {
+  @if (error() && !item()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (item(); as p) {
+    <h1 class="titulo">{{ p.apellido }}, {{ p.nombre }}</h1>
+    <p class="subtitulo">Rol interno: <strong>{{ p.rolInterno }}</strong> · Estado: <strong>{{ p.estado }}</strong></p>
+
+    <section class="datos">
+      <div><span>DNI</span><strong>{{ p.dni || '—' }}</strong></div>
+      <div><span>Email</span><strong>{{ p.email || '—' }}</strong></div>
+      <div><span>Teléfono</span><strong>{{ p.telefono || '—' }}</strong></div>
+      <div><span>Ingreso</span><strong>{{ p.fechaIngreso }}</strong></div>
+      <div class="ancho"><span>Notas</span><strong>{{ p.notas || '—' }}</strong></div>
+    </section>
+
+    @if (error()) { <p class="error">{{ error() }}</p> }
+
+    <section class="bloque">
+      <div class="cabecera">
+        <h2>Turnos</h2>
+        @if (puedeGestionarTurnos()) {
+          <button type="button" class="primario" (click)="turnoAbierto.set(true)">Nuevo turno</button>
+        }
+      </div>
+
+      @if (turnoAbierto()) {
+        <form class="panel" [formGroup]="turnoForm" (ngSubmit)="guardarTurno()">
+          <h3>Nuevo turno</h3>
+          <div class="campos">
+            <label>Fecha<input type="date" formControlName="fecha"></label>
+            <label>Tipo
+              <select formControlName="tipo">
+                @for (tipo of tiposTurno; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+              </select>
+            </label>
+            <label>Desde<input type="time" formControlName="horaInicio"></label>
+            <label>Hasta<input type="time" formControlName="horaFin"></label>
+            <label class="ancho">Notas<input type="text" formControlName="notas"></label>
+          </div>
+          <div class="acciones">
+            <button type="button" (click)="turnoAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="primario" [disabled]="guardando()">Guardar</button>
+          </div>
+        </form>
+      }
+
+      <app-state-view [error]="error()" [vacio]="turnos().length === 0"></app-state-view>
+
+      @if (turnos().length > 0) {
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Tipo</th><th>Horario</th><th>Notas</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            @for (turno of turnos(); track turno.id) {
+              <tr>
+                <td>{{ turno.fecha }}</td>
+                <td>{{ turno.tipo }}</td>
+                <td>{{ turno.horaInicio }} – {{ turno.horaFin }}</td>
+                <td>{{ turno.notas || '—' }}</td>
+                <td>
+                  @if (puedeGestionarTurnos()) {
+                    <button type="button" class="enlace" (click)="pedirBorrarTurno(turno)">Eliminar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="bloque">
+      <div class="cabecera">
+        <h2>Licencias</h2>
+        <button type="button" class="primario" (click)="licenciaAbierto.set(true)">Solicitar licencia</button>
+      </div>
+
+      @if (licenciaAbierto()) {
+        <form class="panel" [formGroup]="licenciaForm" (ngSubmit)="guardarLicencia()">
+          <h3>Nueva licencia</h3>
+          <div class="campos">
+            <label>Tipo
+              <select formControlName="tipo">
+                @for (tipo of tiposLicencia; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+              </select>
+            </label>
+            <label>Desde<input type="date" formControlName="fechaDesde"></label>
+            <label>Hasta<input type="date" formControlName="fechaHasta"></label>
+            <label class="ancho">Motivo<input type="text" formControlName="motivo"></label>
+          </div>
+          <div class="acciones">
+            <button type="button" (click)="licenciaAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="primario" [disabled]="guardando()">Solicitar</button>
+          </div>
+        </form>
+      }
+
+      <app-state-view [error]="error()" [vacio]="licencias().length === 0"></app-state-view>
+
+      @if (licencias().length > 0) {
+        <table>
+          <thead>
+            <tr><th>Tipo</th><th>Período</th><th>Motivo</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            @for (licencia of licencias(); track licencia.id) {
+              <tr>
+                <td>{{ licencia.tipo }}</td>
+                <td>{{ licencia.fechaDesde }} → {{ licencia.fechaHasta }}</td>
+                <td>{{ licencia.motivo }}</td>
+                <td>
+                  <span class="chip" [class.aprobada]="licencia.estado === 'Aprobada'"
+                        [class.rechazada]="licencia.estado === 'Rechazada'">
+                    {{ licencia.estado }}
+                  </span>
+                </td>
+                <td>
+                  @if (esAdministrador() && licencia.estado === 'Solicitada') {
+                    <button type="button" class="enlace" (click)="cambiarEstadoLicencia(licencia, 'Aprobada')">Aprobar</button>
+                    <button type="button" class="enlace" (click)="pedirRechazo(licencia)">Rechazar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+}
+
+<app-confirm-dialog
+  [abierto]="!!confirmandoTurno()"
+  titulo="Eliminar turno"
+  mensaje="¿Eliminás este turno del historial?"
+  textoConfirmar="Eliminar"
+  (confirmar)="confirmarBorrarTurno()"
+  (cancelar)="confirmandoTurno.set(null)">
+</app-confirm-dialog>
+
+<app-confirm-dialog
+  [abierto]="!!confirmandoRechazo()"
+  titulo="Rechazar licencia"
+  mensaje="¿Rechazás esta solicitud de licencia?"
+  textoConfirmar="Rechazar"
+  (confirmar)="confirmarRechazo()"
+  (cancelar)="confirmandoRechazo.set(null)">
+</app-confirm-dialog>
