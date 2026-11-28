@@ -23,6 +23,7 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - Personal: alta, edición, roles internos, estado, búsqueda/filtro y ficha individual
 - Turnos: registro por agente con fecha, tipo y horario; solo administración los gestiona
 - Licencias: solicitud desde la ficha, aprobación/rechazo restringida al administrador por reglas de Firestore
+- Cuidados: registro diario por residente con tipo, turno, observaciones, evolución, autor y fecha; inmutable (sin edición ni borrado)
 - Cloud Functions `crearUsuario` y `actualizarUsuario`: la residencia siempre se toma del claim del administrador, nunca del cliente
 - Componentes compartidos: `state-view`, `confirm-dialog` y `search-field`
 - Reglas de Firestore y Storage con aislamiento por `residenciaId`

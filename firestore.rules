@@ -114,10 +114,12 @@ service cloud.firestore {
                     && rolEn(['Administrador', 'Administrativo']);
     }
 
-    // Cuidados: registro inmutable, sin borrado desde el cliente.
+    // Cuidados: registro inmutable, sin borrado ni edición desde el cliente.
+    // Solo roles asistenciales pueden registrarlo; la lectura es para todo el personal activo de la residencia.
     match /registrosCuidados/{id} {
       allow read: if lecturaPropia();
-      allow create: if escrituraPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador']);
       allow update, delete: if false;
     }
 

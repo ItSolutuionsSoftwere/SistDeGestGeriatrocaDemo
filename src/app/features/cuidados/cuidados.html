@@ -1,0 +1,86 @@
+<h1 class="titulo">Cuidados y controles</h1>
+<p class="subtitulo">Registro diario de controles, observaciones y evolución. Cada registro queda asociado a su autor y fecha; no se edita ni se borra.</p>
+
+<div class="barra">
+  <app-search-field [value]="texto()" (valueChange)="texto.set($event)" placeholder="Buscar por residente u observación"></app-search-field>
+
+  <select class="filtro" [value]="residenteFiltro()" (change)="residenteFiltro.set($any($event.target).value)">
+    <option value="">Todos los residentes</option>
+    @for (residente of residentes(); track residente.id) {
+      <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+    }
+  </select>
+
+  <select class="filtro" [value]="tipoFiltro()" (change)="tipoFiltro.set($any($event.target).value)">
+    <option value="">Todos los tipos</option>
+    @for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+  </select>
+
+  @if (puedeRegistrar()) {
+    <button type="button" class="primario" (click)="abrirNuevo()">Nuevo registro</button>
+  }
+</div>
+
+@if (error() && !formularioAbierto()) { <p class="error">{{ error() }}</p> }
+
+@if (formularioAbierto()) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h2>Nuevo registro de cuidado</h2>
+    <div class="campos">
+      <label>Residente
+        <select formControlName="residenteId">
+          <option value="">Seleccionar residente…</option>
+          @for (residente of residentes(); track residente.id) {
+            <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>Tipo
+        <select formControlName="tipo">
+          @for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+        </select>
+      </label>
+      <label>Fecha<input type="date" formControlName="fecha"></label>
+      <label>Turno
+        <select formControlName="turno">
+          @for (turno of turnos; track turno) { <option [value]="turno">{{ turno }}</option> }
+        </select>
+      </label>
+      <label class="ancho">Observaciones<textarea formControlName="observaciones" rows="2"></textarea></label>
+      <label class="ancho">Evolución<textarea formControlName="evolucion" rows="2" placeholder="Opcional"></textarea></label>
+    </div>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <div class="acciones">
+      <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">Guardar registro</button>
+    </div>
+  </form>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filtrados().length === 0"></app-state-view>
+
+  @if (!cargando() && filtrados().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Residente</th><th>Tipo</th><th>Turno</th>
+          <th>Observaciones</th><th>Evolución</th><th>Registrado por</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (registro of filtrados(); track registro.id) {
+          <tr>
+            <td>{{ registro.fecha }}</td>
+            <td>{{ registro.residenteNombre }}</td>
+            <td><span class="chip" [class.incidente]="registro.tipo === 'Incidente'">{{ registro.tipo }}</span></td>
+            <td>{{ registro.turno }}</td>
+            <td class="texto">{{ registro.observaciones }}</td>
+            <td class="texto">{{ registro.evolucion || '—' }}</td>
+            <td>{{ registro.autorNombre }}<small>{{ registro.createdAt }}</small></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
