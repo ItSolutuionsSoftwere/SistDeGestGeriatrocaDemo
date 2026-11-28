@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Las rutas empiezan con el residenciaId para poder aislar los archivos por residencia.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /residencias/{residenciaId}/{fileName=**} {
+      function logueado() { return request.auth != null; }
+      function esDeMiResidencia() {
+        return logueado()
+          && request.auth.token.activo == true
+          && request.auth.token.residenciaId == residenciaId;
+      }
+
+      allow read: if esDeMiResidencia();
+      allow write: if esDeMiResidencia()
+                   && request.resource.size < 5 * 1024 * 1024;
+    }
+  }
+}

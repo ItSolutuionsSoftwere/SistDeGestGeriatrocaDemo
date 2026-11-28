@@ -1,0 +1,48 @@
+<div class="shell">
+  <aside class="sidebar" [class.abierto]="menuAbierto()">
+    <div class="brand">
+      <span class="material-symbols-outlined brand-icon">elderly</span>
+      <div>
+        <strong>IT Solutions Software</strong>
+        <small>Gestión geriátrica</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/dashboard" routerLinkActive="activo" (click)="cerrarMenu()">
+        <span class="material-symbols-outlined">dashboard</span> Dashboard
+      </a>
+      <a routerLink="/configuracion" routerLinkActive="activo" (click)="cerrarMenu()">
+        <span class="material-symbols-outlined">settings</span> Configuración
+      </a>
+
+      <p class="nav-titulo">Próximas etapas</p>
+      <span class="nav-pendiente"><span class="material-symbols-outlined">groups</span> Residentes</span>
+      <span class="nav-pendiente"><span class="material-symbols-outlined">bed</span> Habitaciones y camas</span>
+      <span class="nav-pendiente"><span class="material-symbols-outlined">badge</span> Personal</span>
+      <span class="nav-pendiente"><span class="material-symbols-outlined">monitoring</span> Cuidados</span>
+      <span class="nav-pendiente"><span class="material-symbols-outlined">medication</span> Medicamentos</span>
+      <span class="nav-pendiente"><span class="material-symbols-outlined">payments</span> Administración</span>
+      <span class="nav-pendiente"><span class="material-symbols-outlined">analytics</span> Informes</span>
+    </nav>
+  </aside>
+
+  <div class="contenido">
+    <header class="header">
+      <button class="menu-btn" type="button" (click)="toggleMenu()" aria-label="Abrir menú">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div class="header-info">
+        <strong>{{ usuario()?.nombre }}</strong>
+        <small>{{ usuario()?.rol }} · Residencia: {{ usuario()?.residenciaId }}</small>
+      </div>
+      <button class="logout-btn" type="button" (click)="logout()">
+        <span class="material-symbols-outlined">logout</span> Salir
+      </button>
+    </header>
+
+    <main class="main">
+      <router-outlet />
+    </main>
+  </div>
+</div>

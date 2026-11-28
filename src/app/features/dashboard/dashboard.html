@@ -1,0 +1,31 @@
+<h1 class="titulo">Dashboard</h1>
+<p class="bienvenida">Hola, {{ usuario()?.nombre }}. Esta es la base operativa del sistema.</p>
+
+<section class="tarjetas">
+  <article class="tarjeta">
+    <span class="material-symbols-outlined">groups</span>
+    <h2>Residentes</h2>
+    <p class="vacio">Sin datos cargados todavía.</p>
+  </article>
+  <article class="tarjeta">
+    <span class="material-symbols-outlined">bed</span>
+    <h2>Ocupación</h2>
+    <p class="vacio">Sin datos cargados todavía.</p>
+  </article>
+  <article class="tarjeta">
+    <span class="material-symbols-outlined">payments</span>
+    <h2>Pagos pendientes</h2>
+    <p class="vacio">Sin datos cargados todavía.</p>
+  </article>
+</section>
+
+<section class="pasos">
+  <h2>Próximos pasos del MVP</h2>
+  <ol>
+    <li>Configurar los datos de la residencia.</li>
+    <li>Alta de usuarios y roles (Firebase Auth + claims).</li>
+    <li>Residentes, contactos, habitaciones y camas.</li>
+    <li>Cuidados, medicamentos y administración.</li>
+  </ol>
+  <a routerLink="/configuracion" class="enlace">Ir a Configuración</a>
+</section>

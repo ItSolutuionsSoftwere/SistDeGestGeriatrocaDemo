@@ -1,0 +1,13 @@
+import { Permiso } from '../permissions/permisos';
+
+export type Rol = 'Administrador' | 'Profesional' | 'Cuidador' | 'Administrativo';
+
+/** Datos de la sesión. Nunca se usa localStorage como autoridad de permisos. */
+export interface UsuarioSesion {
+  uid: string;
+  nombre: string;
+  email: string;
+  residenciaId: string;
+  rol: Rol;
+  permisos: Permiso[];
+}

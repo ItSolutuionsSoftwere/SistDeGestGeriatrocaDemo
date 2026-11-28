@@ -1,0 +1,121 @@
+rules_version = '2';
+
+// Reglas de autoridad del servidor: la UI nunca decide el acceso.
+// El claim `residenciaId` se asigna con Cloud Functions (Admin SDK) al crear el usuario.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logueado() {
+      return request.auth != null;
+    }
+
+    function activo() {
+      return logueado() && request.auth.token.activo == true;
+    }
+
+    function residenciaDelUsuario() {
+      return request.auth.token.residenciaId;
+    }
+
+    function esDeMiResidencia(resId) {
+      return activo() && resId == residenciaDelUsuario();
+    }
+
+    function rolEn(roles) {
+      return activo() && request.auth.token.rol in roles;
+    }
+
+    function lecturaPropia() {
+      return esDeMiResidencia(resource.data.residenciaId);
+    }
+
+    function escrituraPropia() {
+      return esDeMiResidencia(request.resource.data.residenciaId);
+    }
+
+    // Configuración institucional: solo la residencia dueña.
+    match /residencias/{residenciaId} {
+      allow read: if esDeMiResidencia(residenciaId);
+      allow create, update: if esDeMiResidencia(residenciaId)
+                            && rolEn(['Administrador']);
+      allow delete: if false;
+    }
+
+    // Usuarios: lectura propia o del administrador de la residencia.
+    // Altas, bajas y claims SOLO desde Cloud Functions (Admin SDK).
+    match /usuarios/{uid} {
+      allow read: if activo() && (
+        request.auth.uid == uid ||
+        (resource.data.residenciaId == residenciaDelUsuario() && rolEn(['Administrador']))
+      );
+      allow write: if false;
+    }
+
+    // Operación diaria: cualquier rol activo de la residencia.
+    match /residentes/{id} {
+      allow read: if lecturaPropia();
+      allow create, update: if escrituraPropia();
+      allow delete: if false;
+    }
+
+    match /contactos/{id} {
+      allow read: if lecturaPropia();
+      allow create, update: if escrituraPropia();
+      allow delete: if false;
+    }
+
+    match /habitaciones/{id} {
+      allow read: if lecturaPropia();
+      allow create, update: if escrituraPropia() && rolEn(['Administrador', 'Administrativo']);
+      allow delete: if false;
+    }
+
+    match /camas/{id} {
+      allow read: if lecturaPropia();
+      allow create, update: if escrituraPropia() && rolEn(['Administrador', 'Administrativo']);
+      allow delete: if false;
+    }
+
+    match /personal/{id} {
+      allow read: if lecturaPropia();
+      allow create, update: if escrituraPropia() && rolEn(['Administrador', 'Administrativo']);
+      allow delete: if false;
+    }
+
+    // Cuidados: registro inmutable, sin borrado desde el cliente.
+    match /registrosCuidados/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia();
+      allow update, delete: if false;
+    }
+
+    // Medicación: indicación la firma un profesional; administración requiere confirmación.
+    match /indicacionesMedicacion/{id} {
+      allow read: if lecturaPropia();
+      allow create, update: if escrituraPropia()
+                            && rolEn(['Administrador', 'Profesional']);
+      allow delete: if false;
+    }
+
+    match /administracionesMedicacion/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador'])
+                    && request.resource.data.confirmadoPor == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Administración económica.
+    match /cargosYPagos/{id} {
+      allow read: if lecturaPropia() && rolEn(['Administrador', 'Administrativo']);
+      allow create, update: if escrituraPropia() && rolEn(['Administrador', 'Administrativo']);
+      allow delete: if false;
+    }
+
+    // Auditoría: solo lectura para administrador; la escriben Cloud Functions.
+    match /auditoria/{id} {
+      allow read: if lecturaPropia() && rolEn(['Administrador']);
+      allow write: if false;
+    }
+  }
+}

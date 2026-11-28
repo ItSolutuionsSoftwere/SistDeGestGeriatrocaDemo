@@ -1,0 +1,41 @@
+<h1 class="titulo">Configuración de la residencia</h1>
+<p class="subtitulo">Datos institucionales de la residencia asociada a tu usuario.</p>
+
+@if (cargando()) {
+  <p class="estado">Cargando…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
+    <label>
+      Nombre de la residencia
+      <input type="text" formControlName="nombre" autocomplete="organization">
+    </label>
+    @if (f['nombre'].invalid && f['nombre'].touched) {
+      <span class="error-campo">El nombre es requerido.</span>
+    }
+
+    <label>
+      Teléfono
+      <input type="tel" formControlName="telefono" autocomplete="tel">
+    </label>
+
+    <label>
+      Email de contacto
+      <input type="email" formControlName="email" autocomplete="email">
+    </label>
+    @if (f['email'].invalid && f['email'].touched) {
+      <span class="error-campo">Ingresá un email válido.</span>
+    }
+
+    <label>
+      URL del logo
+      <input type="url" formControlName="logoUrl" placeholder="https://…">
+    </label>
+
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    @if (mensaje()) { <p class="ok">{{ mensaje() }}</p> }
+
+    <button type="submit" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </form>
+}

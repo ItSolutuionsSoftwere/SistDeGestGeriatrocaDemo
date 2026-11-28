@@ -1,0 +1,99 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  background: #f7f9fb;
+  font-family: 'Inter', sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  flex: 0 0 250px;
+  background: #0d9488;
+  color: #fff;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+}
+
+.brand-icon { font-size: 32px; }
+.brand strong { display: block; font-size: 15px; }
+.brand small { display: block; font-size: 11px; opacity: .8; }
+
+.nav { display: flex; flex-direction: column; gap: 4px; }
+
+.nav a, .nav-pendiente {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-decoration: none;
+  color: rgba(255,255,255,.9);
+}
+
+.nav a:hover { background: rgba(255,255,255,.12); }
+.nav a.activo { background: #fff; color: #0d9488; font-weight: 600; }
+.nav-pendiente { opacity: .45; cursor: default; }
+
+.nav-titulo {
+  margin: 16px 12px 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  opacity: .6;
+}
+
+.contenido { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.header {
+  height: 64px;
+  background: #fff;
+  border-bottom: 1px solid #eceef0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.header-info { margin-left: auto; text-align: right; }
+.header-info strong { display: block; font-size: 14px; }
+.header-info small { display: block; font-size: 11px; color: #64748b; }
+
+.menu-btn, .logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  color: #0f766e;
+}
+
+.menu-btn { display: none; }
+
+.main { padding: 24px; flex: 1; }
+
+@media (max-width: 800px) {
+  .sidebar {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    transition: transform .2s;
+  }
+  .sidebar.abierto { transform: translateX(0); }
+  .menu-btn { display: flex; }
+}
