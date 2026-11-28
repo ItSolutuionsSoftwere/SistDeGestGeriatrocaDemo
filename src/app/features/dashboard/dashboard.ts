@@ -33,15 +33,6 @@ export class Dashboard implements OnInit, OnDestroy {
   readonly usuario = this.auth.usuario;
   readonly nombreResidencia = computed(() => this.branding.datos().nombre);
   readonly nombreSistema = computed(() => this.branding.datos().nombreSistema);
-  readonly razonSocial = computed(() => this.branding.datos().razonSocial);
-  readonly sitioWebTexto = computed(() => this.branding.datos().sitioWeb);
-  readonly sitioWeb = computed(() => this.branding.urlSitioWeb);
-  readonly telefono = computed(() => this.branding.datos().telefono);
-  readonly email = computed(() => this.branding.datos().email);
-  readonly direccion = computed(() => this.branding.datos().direccion);
-  readonly contacto = computed(() => this.branding.datos().contacto);
-  readonly logoUrl = computed(() => this.branding.urlLogo);
-  readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
   readonly ahora = signal(new Date());
   private reloj?: ReturnType<typeof setInterval>;
   readonly hora = computed(() =>

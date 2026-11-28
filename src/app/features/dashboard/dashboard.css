@@ -37,49 +37,6 @@
   .reloj { align-items: flex-start; padding-left: 0; border-left: 0; }
 }
 
-.institucion {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  margin: 0 0 24px;
-  padding: 18px 22px;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-}
-.institucion-logo {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--logo-fondo);
-  border: 1px solid var(--borde);
-  border-radius: 10px;
-}
-.institucion-logo img { max-width: 56px; max-height: 56px; object-fit: contain; }
-.institucion-datos { flex: 1; min-width: 0; }
-.institucion-datos h2 { margin: 0 0 4px; font-size: 15px; color: var(--primario-oscuro); }
-.institucion-datos > strong { display: block; font-size: 14px; }
-.institucion-datos p { margin: 5px 0 0; font-size: 12px; color: var(--texto-medio); }
-.institucion-datos p span { display: inline-block; min-width: 96px; color: var(--texto-suave); }
-.institucion-datos a { color: var(--primario); }
-.editar-institucion {
-  flex: 0 0 auto;
-  padding: 8px 12px;
-  border: 1px solid var(--borde-control);
-  border-radius: 8px;
-  color: var(--primario);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.editar-institucion:hover { background: var(--primario-claro); border-color: var(--primario); }
-@media (max-width: 600px) {
-  .institucion { flex-wrap: wrap; }
-  .institucion-datos p span { min-width: 80px; }
-}
 .estado { color: var(--texto-suave); font-size: 14px; }
 .error { color: #b03a2e; font-size: 14px; }
 

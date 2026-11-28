@@ -30,6 +30,14 @@ export class Configuracion implements OnInit {
   readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
   readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
   readonly seccion = signal<'datos' | 'usuarios'>('datos');
+  readonly nombreResidencia = computed(() => this.branding.datos().nombre);
+  readonly razonSocial = computed(() => this.branding.datos().razonSocial);
+  readonly sitioWebTexto = computed(() => this.branding.datos().sitioWeb);
+  readonly sitioWeb = computed(() => this.branding.urlSitioWeb);
+  readonly telefono = computed(() => this.branding.datos().telefono);
+  readonly email = computed(() => this.branding.datos().email);
+  readonly direccion = computed(() => this.branding.datos().direccion);
+  readonly contacto = computed(() => this.branding.datos().contacto);
 
   constructor() {
     this.route.queryParamMap.subscribe((params) => {

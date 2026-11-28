@@ -12,37 +12,6 @@
   </div>
 </section>
 
-<section class="institucion" aria-label="Datos de la institución">
-  <div class="institucion-logo">
-    <img [src]="logoUrl()" alt="Logo de {{ nombreResidencia() }}">
-  </div>
-  <div class="institucion-datos">
-    <h2>Datos de la institución</h2>
-    <strong>{{ nombreResidencia() }}</strong>
-    @if (razonSocial()) {
-      <p><span>Razón social</span>{{ razonSocial() }}</p>
-    }
-    @if (sitioWebTexto()) {
-      <p><span>Página web</span><a [href]="sitioWeb()" target="_blank" rel="noopener noreferrer">{{ sitioWebTexto() }}</a></p>
-    }
-    @if (telefono()) {
-      <p><span>Teléfono</span>{{ telefono() }}</p>
-    }
-    @if (email()) {
-      <p><span>Email</span><a [href]="'mailto:' + email()">{{ email() }}</a></p>
-    }
-    @if (direccion()) {
-      <p><span>Dirección</span>{{ direccion() }}</p>
-    }
-    @if (contacto()) {
-      <p><span>Contacto</span>{{ contacto() }}</p>
-    }
-  </div>
-  @if (puedeEditar()) {
-    <a routerLink="/configuracion" class="editar-institucion">Editar datos</a>
-  }
-</section>
-
 @if (cargando()) {
   <p class="estado">Cargando resumen…</p>
 } @else if (error()) {

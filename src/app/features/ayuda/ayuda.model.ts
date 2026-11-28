@@ -97,7 +97,7 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
     titulo: 'Dashboard e informes',
     parrafos: [
       'El dashboard muestra la hora en tiempo real y un saludo (Buenos días, Buenas tardes o Buenas noches) con tu nombre y el nombre del sistema.',
-      'Debajo del saludo aparece el logo y los datos de la institución contratante: nombre, razón social, página web, teléfono, email, dirección y persona de contacto.',
+      'Los datos de la institución contratante se consultan en Configuración → Datos de la residencia.',
       'El nombre del sistema se edita en Configuración → Nombre del sistema y se actualiza en el saludo sin recargar.',
       'El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.',
       'En Informes podés filtrar listados y exportar CSV con BOM UTF-8 y separador «;». La exportación respeta permisos y residencia.',
@@ -107,6 +107,7 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
     titulo: 'Configuración',
     parrafos: [
       'El Administrador puede cargar el nombre del sistema, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (imagen de hasta 5 MB o URL).',
+      'Arriba del formulario hay un panel *Datos de la institución* que muestra el logo y toda la información guardada.',
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
       'En la pestaña Usuarios y permisos se dan de alta, editan y desactivan los usuarios de la residencia. Solo aparece si tu perfil tiene el permiso usuarios.ver.',
@@ -136,7 +137,7 @@ export const NOVEDADES: readonly Novedad[] = [
     cambios: [
       'El logo se carga desde Configuración y se muestra en el menú, el encabezado y el dashboard.',
       'Se agregaron razón social, página web y persona de contacto, junto a teléfono, email y dirección.',
-      'Al iniciar sesión, el dashboard muestra los datos de la institución con opción de editarlos.',
+      'Dentro de Configuración se muestra un panel con los datos de la institución, arriba del formulario editable.',
     ],
   },
   {
