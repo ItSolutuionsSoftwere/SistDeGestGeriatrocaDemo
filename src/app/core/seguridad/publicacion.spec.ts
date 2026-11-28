@@ -79,6 +79,7 @@ describe('preparación para publicación controlada', () => {
     expect(branding.nombre.length).toBeGreaterThan(0);
     expect(branding.logoUrl.length).toBeGreaterThan(0);
     expect(existsSync(resolve(process.cwd(), 'public/branding/logo.svg'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'public/branding/logo-hd.jpg'))).toBe(true);
   });
 
   it('incluye la documentación de entrega y operación', () => {
