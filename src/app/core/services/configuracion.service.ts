@@ -8,11 +8,14 @@ import { BrandingService, NOMBRE_SISTEMA_DEFECTO } from './branding.service';
 export interface ConfiguracionResidencia {
   id: string;
   nombre: string;
+  razonSocial: string;
   nombreSistema: string;
   subtitulo: string;
+  sitioWeb: string;
   telefono: string;
   email: string;
   direccion: string;
+  contacto: string;
   logoUrl: string;
   logoPath: string;
 }
@@ -39,11 +42,14 @@ export class ConfiguracionService {
     const config: ConfiguracionResidencia = {
       id,
       nombre: String(datos['nombre'] ?? ''),
+      razonSocial: String(datos['razonSocial'] ?? ''),
       nombreSistema: String(datos['nombreSistema'] ?? NOMBRE_SISTEMA_DEFECTO),
       subtitulo: String(datos['subtitulo'] ?? ''),
+      sitioWeb: String(datos['sitioWeb'] ?? ''),
       telefono: String(datos['telefono'] ?? ''),
       email: String(datos['email'] ?? ''),
       direccion: String(datos['direccion'] ?? ''),
+      contacto: String(datos['contacto'] ?? ''),
       logoUrl: String(datos['logoUrl'] ?? ''),
       logoPath: String(datos['logoPath'] ?? ''),
     };

@@ -1,9 +1,12 @@
 {
   "nombre": "Residencia Geriátrica",
+  "razonSocial": "",
   "nombreSistema": "Sistema de gestión y administración para residencias geriátricas",
   "subtitulo": "Gestión integral del cuidado",
+  "sitioWeb": "",
   "logoUrl": "branding/logo-hd.jpg",
   "telefono": "",
   "email": "",
-  "direccion": ""
+  "direccion": "",
+  "contacto": ""
 }

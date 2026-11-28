@@ -2,12 +2,15 @@ import { Injectable, signal } from '@angular/core';
 
 export interface BrandingResidencia {
   nombre: string;
+  razonSocial: string;
   nombreSistema: string;
   subtitulo: string;
+  sitioWeb: string;
   logoUrl: string;
   telefono: string;
   email: string;
   direccion: string;
+  contacto: string;
 }
 
 const LOGO_POR_DEFECTO = 'branding/logo.svg';
@@ -16,12 +19,15 @@ export const NOMBRE_SISTEMA_DEFECTO = 'Sistema de gestión y administración par
 
 const BRANDING_LOCAL: BrandingResidencia = {
   nombre: 'Residencia Geriátrica',
+  razonSocial: '',
   nombreSistema: NOMBRE_SISTEMA_DEFECTO,
   subtitulo: 'Gestión integral del cuidado',
+  sitioWeb: '',
   logoUrl: LOGO_POR_DEFECTO,
   telefono: '',
   email: '',
   direccion: '',
+  contacto: '',
 };
 
 /**
@@ -41,6 +47,13 @@ export class BrandingService {
 
   get urlLogo(): string {
     return this.estado().logoUrl || LOGO_POR_DEFECTO;
+  }
+
+  /** Normaliza la web cargada para que el enlace funcione aunque se pegue sin protocolo. */
+  get urlSitioWeb(): string {
+    const web = this.estado().sitioWeb.trim();
+    if (!web) return '';
+    return /^https?:\/\//i.test(web) ? web : `https://${web}`;
   }
 
   /** Aplica datos ya validados por el servicio de configuración. */

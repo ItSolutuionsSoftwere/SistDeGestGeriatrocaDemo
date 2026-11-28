@@ -40,11 +40,14 @@ export class Configuracion implements OnInit {
   ngOnInit(): void {
     this.form = this.fb.group({
       nombre: ['', Validators.required],
+      razonSocial: [''],
       nombreSistema: ['', Validators.required],
       subtitulo: [''],
+      sitioWeb: ['', Validators.pattern(/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i)],
       telefono: [''],
       email: ['', Validators.email],
       direccion: [''],
+      contacto: [''],
       logoUrl: [''],
       logoPath: [''],
     });

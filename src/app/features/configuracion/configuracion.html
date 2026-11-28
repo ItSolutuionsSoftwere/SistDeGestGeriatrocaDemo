@@ -23,18 +23,24 @@
         <img [src]="previsualizacion()" alt="Vista previa del logo de la residencia">
         <div>
           <strong>Vista previa del logo</strong>
-          <small>Se muestra en el ingreso y en el menú lateral.</small>
+          <small>Se muestra en el menú lateral, el encabezado y el dashboard.</small>
         </div>
       </div>
 
       <label>
-        Nombre de la residencia
+        Nombre de la institución
         <input type="text" formControlName="nombre" autocomplete="organization"
-               placeholder="Nombre que se mostrará en el ingreso">
+               placeholder="Nombre que se muestra en el menú y el encabezado">
       </label>
       @if (f['nombre'].invalid && f['nombre'].touched) {
         <span class="error-campo">El nombre es requerido.</span>
       }
+
+      <label>
+        Razón social
+        <input type="text" formControlName="razonSocial" autocomplete="organization"
+               placeholder="Razón social de la empresa contratante">
+      </label>
 
       <label>
         Nombre del sistema
@@ -50,6 +56,15 @@
         Subtítulo o lema
         <input type="text" formControlName="subtitulo" placeholder="Ej.: Gestión integral del cuidado">
       </label>
+
+      <label>
+        Página web
+        <input type="url" formControlName="sitioWeb" autocomplete="url" placeholder="https://www.ejemplo.com.ar">
+        <small>Se muestra como enlace en los datos de la institución del dashboard.</small>
+      </label>
+      @if (f['sitioWeb'].invalid && f['sitioWeb'].touched) {
+        <span class="error-campo">Ingresá una dirección web válida.</span>
+      }
 
       <label>
         Teléfono
@@ -70,7 +85,13 @@
       </label>
 
       <label>
-        Logo (archivo de imagen, máximo 5 MB)
+        Persona de contacto
+        <input type="text" formControlName="contacto" autocomplete="name"
+               placeholder="Nombre del responsable de la institución">
+      </label>
+
+      <label>
+        Logo de la institución (archivo de imagen, máximo 5 MB)
         <input type="file" accept="image/*" (change)="subirLogo($event)">
       </label>
       @if (subiendoLogo()) { <span class="estado">Subiendo logo…</span> }
