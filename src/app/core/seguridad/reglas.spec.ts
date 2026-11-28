@@ -92,5 +92,7 @@ describe('reglas de Storage: invariantes de aislamiento', () => {
     expect(funciones).toContain("itSolutions: destino.customClaims?.['itSolutions'] === true");
     expect(funciones).toContain('scryptSync');
     expect(funciones).toContain('timingSafeEqual');
+    expect(funciones).toContain('crearUsuarioIT');
+    expect(funciones).toContain('marcarDesarrollador');
   });
 });

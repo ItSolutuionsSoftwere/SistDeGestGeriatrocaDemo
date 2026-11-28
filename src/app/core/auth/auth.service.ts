@@ -25,6 +25,7 @@ export class AuthService {
   readonly isLoggedIn = computed(() => this.sesion() !== null);
   readonly residenciaId = computed(() => this.sesion()?.residenciaId ?? null);
   readonly esPersonalITs = computed(() => this.sesion()?.itSolutions === true);
+  readonly esDesarrollador = computed(() => this.sesion()?.desarrollador === true);
 
   /** Se resuelve cuando Firebase terminó de restaurar (o descartar) la sesión. */
   readonly sesionLista: Promise<void>;

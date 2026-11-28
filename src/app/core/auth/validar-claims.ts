@@ -27,6 +27,7 @@ export function sesionDesdeClaims(datos: {
 
   const rol = rolClaim as Rol;
   const esPersonalITs = datos.claims['itSolutions'] === true;
+  const esDesarrollador = datos.claims['desarrollador'] === true;
   const permisosClaim = datos.claims['permisos'];
   const permisos = Array.isArray(permisosClaim)
     ? esPersonalITs && permisosClaim.length === 0
@@ -42,5 +43,6 @@ export function sesionDesdeClaims(datos: {
     rol,
     permisos,
     itSolutions: esPersonalITs,
+    desarrollador: esDesarrollador,
   };
 }

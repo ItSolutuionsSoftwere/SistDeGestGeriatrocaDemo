@@ -164,6 +164,7 @@ export const actualizarUsuario = onCall(async (request) => {
     permisos,
     // El claim interno no puede otorgarse desde la UI, pero sí debe conservarse.
     itSolutions: destino.customClaims?.['itSolutions'] === true,
+    desarrollador: destino.customClaims?.['desarrollador'] === true,
   });
 
   // Los tokens ya emitidos siguen vigentes hasta que se revocan: un baja de rol/estado
@@ -273,4 +274,78 @@ export const activarLicencia = onCall(async (request) => {
   });
 
   return { modalidad: 'final' };
+});
+
+/** Alta de usuario IT propio: solo lo puede hacer alguien que ya es IT Solutions. */
+export const crearUsuarioIT = onCall(async (request) => {
+  const ctx = contexto(request);
+  soloPersonalIT(request);
+
+  const nombre = texto(request.data?.['nombre'], 'Nombre');
+  const email = texto(request.data?.['email'], 'Email').toLowerCase();
+  const password = texto(request.data?.['password'], 'Contraseña');
+  if (password.length < 8) {
+    throw new HttpsError('invalid-argument', 'La contraseña debe tener al menos 8 caracteres.');
+  }
+
+  let usuario;
+  try {
+    usuario = await admin.auth().createUser({ email, password, displayName: nombre });
+  } catch (error) {
+    if ((error as { code?: string }).code === 'auth/email-already-exists') {
+      throw new HttpsError('already-exists', 'Ya existe un usuario con ese email.');
+    }
+    throw error;
+  }
+
+  await admin.auth().setCustomUserClaims(usuario.uid, {
+    residenciaId: ctx.residenciaId,
+    rol: 'Administrador',
+    activo: true,
+    permisos: [],
+    itSolutions: true,
+  });
+
+  await db.collection('usuarios').doc(usuario.uid).set({
+    uid: usuario.uid,
+    residenciaId: ctx.residenciaId,
+    nombre,
+    email,
+    rol: 'Administrador',
+    activo: true,
+    permisos: [],
+    createdAt: FieldValue.serverTimestamp(),
+    createdBy: ctx.uid,
+  });
+
+  await db.collection('auditoria').add({
+    residenciaId: ctx.residenciaId,
+    usuario: ctx.uid,
+    accion: 'crear_usuario_it',
+    entidad: 'usuarios',
+    referencia: usuario.uid,
+    fecha: FieldValue.serverTimestamp(),
+  });
+
+  return { uid: usuario.uid, email };
+});
+
+/** El desarrollador actual designa a otro usuario como único desarrollador. */
+export const marcarDesarrollador = onCall(async (request) => {
+  const ctx = contexto(request);
+  if (request.auth?.token?.['desarrollador'] !== true) {
+    throw new HttpsError('permission-denied', 'Solo el desarrollador actual puede designar otro.');
+  }
+  const email = texto(request.data?.['email'], 'Email').toLowerCase();
+  const destino = await admin.auth().getUserByEmail(email);
+  const claimsAnteriores = destino.customClaims ?? {};
+  await admin.auth().setCustomUserClaims(destino.uid, {
+    ...claimsAnteriores,
+    residenciaId: ctx.residenciaId,
+    itSolutions: true,
+    desarrollador: true,
+    activo: true,
+  });
+  await admin.auth().revokeRefreshTokens(destino.uid);
+  return { uid: destino.uid, email };
 });

@@ -21,15 +21,17 @@ describe('sesión construida desde custom claims', () => {
     expect(sesion.permisos).toContain('medicamentos.administrar');
     expect(sesion.permisos).not.toContain('medicamentos.editar');
     expect(sesion.itSolutions).toBe(false);
+    expect(sesion.desarrollador).toBe(false);
   });
 
   it('reconoce el claim interno itSolutions solo cuando es true', () => {
     const sesion = sesionDesdeClaims({
       ...base,
-      claims: { ...base.claims, itSolutions: true },
+      claims: { ...base.claims, itSolutions: true, desarrollador: true },
     });
 
     expect(sesion.itSolutions).toBe(true);
+    expect(sesion.desarrollador).toBe(true);
     expect(sesionDesdeClaims({
       ...base,
       claims: { ...base.claims, itSolutions: 'true' },
@@ -52,6 +54,7 @@ describe('sesión construida desde custom claims', () => {
     });
 
     expect(sesion.itSolutions).toBe(true);
+    expect(sesion.desarrollador).toBe(false);
     expect(sesion.permisos).toContain('configuracion.ver');
   });
 

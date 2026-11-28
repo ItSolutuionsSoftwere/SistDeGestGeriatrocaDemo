@@ -14,4 +14,6 @@ export interface UsuarioSesion {
   permisos: Permiso[];
   /** true solo para personal interno de IT Solutions; habilita el control interno. */
   itSolutions: boolean;
+  /** Único desarrollador/responsable del sistema: habilita el módulo de horas. */
+  desarrollador: boolean;
 }
