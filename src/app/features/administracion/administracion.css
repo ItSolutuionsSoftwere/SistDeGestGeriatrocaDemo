@@ -22,7 +22,17 @@ button, .filtro {
   font-size: 13px;
 }
 .filtro { padding: 9px 12px; font-size: 14px; }
-button.primario { background: var(--primario); color: #fff; border-color: var(--primario); font-weight: 600; }
+button.primario {
+  background: var(--accion-relleno);
+  border-radius: 10px;
+  color: #fff;
+  border-color: var(--accion-borde);
+  font-weight: 600;
+  box-shadow: var(--accion-sombra);
+  transition: filter .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+button.primario:hover:not(:disabled) { filter: brightness(1.06); box-shadow: var(--accion-sombra-hover); transform: translateY(-1px); }
+button.primario:active:not(:disabled) { transform: translateY(0); }
 button:disabled { opacity: .6; cursor: not-allowed; }
 button.enlace { border: none; background: none; color: var(--primario); font-weight: 600; padding: 4px 8px; }
 

@@ -10,7 +10,7 @@
       }
     </select>
   </label>
-  <button type="button" (click)="exportarCsv()" [disabled]="cargando() || filas().length === 0">Exportar CSV</button>
+  <button type="button" class="primario" (click)="exportarCsv()" [disabled]="cargando() || filas().length === 0">Exportar CSV</button>
 </div>
 
 <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filas().length === 0"></app-state-view>

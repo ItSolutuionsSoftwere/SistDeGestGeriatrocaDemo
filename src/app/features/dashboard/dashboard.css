@@ -63,15 +63,18 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
-  border: 1px solid var(--borde-control);
-  border-radius: 8px;
-  background: var(--superficie);
-  color: var(--primario);
+  padding: 11px 20px;
+  border: 1px solid var(--accion-borde);
+  border-radius: 10px;
+  background: var(--accion-relleno);
+  color: #fff;
   font-weight: 600;
   font-size: 13px;
+  letter-spacing: .01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background .15s, border-color .15s;
+  box-shadow: var(--accion-sombra);
+  transition: filter .15s ease, box-shadow .15s ease, transform .15s ease;
 }
-.boton:hover { background: var(--primario-claro); border-color: var(--primario); }
+.boton:hover { filter: brightness(1.06); box-shadow: var(--accion-sombra-hover); transform: translateY(-1px); }
+.boton:active { transform: translateY(0); }

@@ -138,11 +138,13 @@
                placeholder="Nombre del responsable de la institución">
       </label>
 
-      <label>
-        Logo de la institución (archivo de imagen, máximo 5 MB)
-        <input type="file" accept="image/*" (change)="subirLogo($event)">
-      </label>
-      @if (subiendoLogo()) { <span class="estado">Subiendo logo…</span> }
+      <div class="carga-logo">
+        <span class="etiqueta-campo">Imagen de la residencia (logo, máximo 5 MB)</span>
+        <input #logoInput type="file" accept="image/*" class="visually-hidden" (change)="subirLogo($event)">
+        <button type="button" class="secundario" (click)="logoInput.click()">Examinar imagen</button>
+        @if (subiendoLogo()) { <span class="estado">Subiendo imagen…</span> }
+        <small>Después de guardar, la imagen se muestra en el sidebar izquierdo y en el encabezado.</small>
+      </div>
 
       <label>
         URL del logo
@@ -158,7 +160,7 @@
       @if (error()) { <p class="error">{{ error() }}</p> }
       @if (mensaje()) { <p class="ok">{{ mensaje() }}</p> }
 
-      <button type="submit" [disabled]="guardando() || !puedeEditar()">
+      <button type="submit" class="primario" [disabled]="guardando() || !puedeEditar()">
         {{ guardando() ? 'Guardando…' : 'Guardar' }}
       </button>
     </form>

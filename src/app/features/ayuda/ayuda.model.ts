@@ -108,6 +108,7 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
     titulo: 'Configuración',
     parrafos: [
       'El Administrador puede cargar el nombre del sistema, los saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (imagen de hasta 5 MB o URL).',
+      'Para cargar la imagen de la residencia, presioná *Examinar imagen*, elegí el archivo y guardá: la imagen queda visible en el sidebar izquierdo.',
       'Arriba del formulario hay un panel *Datos de la institución* que muestra el logo y toda la información guardada.',
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
@@ -131,6 +132,15 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
 ];
 
 export const NOVEDADES: readonly Novedad[] = [
+  {
+    version: '1.9.0',
+    fecha: '2026-11',
+    titulo: 'Botones y carga de imagen',
+    cambios: [
+      'Los botones de acción usan un estilo cálido uniforme en todo el sistema.',
+      'La imagen de la residencia se carga con el botón Examinar imagen y se ve en el sidebar después de guardar.',
+    ],
+  },
   {
     version: '1.8.0',
     fecha: '2026-11',

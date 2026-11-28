@@ -21,6 +21,10 @@
   --logo-fondo: #fff5e9;
   --aviso-fondo: #f9eee1;
   --aviso-texto: #70432f;
+  --accion-relleno: linear-gradient(135deg, #b2583d 0%, var(--primario-oscuro) 100%);
+  --accion-borde: #8d3c29;
+  --accion-sombra: 0 2px 6px rgba(135, 58, 40, .22);
+  --accion-sombra-hover: 0 5px 12px rgba(135, 58, 40, .28);
 }
 
 * { box-sizing: border-box; }

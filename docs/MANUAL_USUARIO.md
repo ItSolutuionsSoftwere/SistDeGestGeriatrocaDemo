@@ -80,6 +80,7 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 ## Configuración
 
 - El Administrador puede cargar nombre del sistema, saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (archivo de imagen de hasta 5 MB o URL).
+- Para cargar la imagen de la residencia, presioná **Examinar imagen**, elegí el archivo y guardá: la imagen se ve en el sidebar izquierdo y en el encabezado.
 - Arriba de esos campos, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada.
 - Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.
 - `public/branding.json` solo aporta un valor inicial que se reemplaza con los datos de Firestore al iniciar sesión; el login no muestra ninguno de los dos.
