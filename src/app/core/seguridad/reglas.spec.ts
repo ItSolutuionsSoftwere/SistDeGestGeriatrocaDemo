@@ -59,6 +59,15 @@ describe('reglas de Firestore: invariantes de aislamiento', () => {
     expect(seccion).toContain('habitacionDeMiResidencia(request.resource.data.habitacionId)');
   });
 
+  it('hace de la licencia la autoridad de escritura y reserva su gestión a IT', () => {
+    expect(reglas).toContain('licenciaPermiteEscritura()');
+    expect(reglas).toContain('request.time < lic.data.demoHasta');
+    expect(bloque('match /licencias/{id}', 'match /credencialesLicencia/{usuario}'))
+      .toContain('allow create, update: if esPersonalITs()');
+    expect(bloque('match /credencialesLicencia/{usuario}', '\n  }\n}'))
+      .toContain('allow read, write: if esPersonalITs()');
+  });
+
   it('reserva el registro de horas de desarrollo al personal interno de IT Solutions', () => {
     expect(reglas).toContain('request.auth.token.itSolutions == true');
     const seccion = bloque('match /horasDesarrollo/{id}', 'match /configuracionDesarrollo/{id}');
@@ -81,5 +90,7 @@ describe('reglas de Storage: invariantes de aislamiento', () => {
   it('revoca los tokens y conserva el claim interno al actualizar usuarios', () => {
     expect(funciones).toContain('revokeRefreshTokens(uid)');
     expect(funciones).toContain("itSolutions: destino.customClaims?.['itSolutions'] === true");
+    expect(funciones).toContain('scryptSync');
+    expect(funciones).toContain('timingSafeEqual');
   });
 });

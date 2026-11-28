@@ -1,5 +1,7 @@
 import { onCall, HttpsError, CallableRequest } from 'firebase-functions/v2/https';
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -42,6 +44,16 @@ function soloAdministrador(ctx: Contexto): void {
   if (ctx.rol !== 'Administrador') {
     throw new HttpsError('permission-denied', 'Solo un administrador puede gestionar usuarios.');
   }
+}
+
+function soloPersonalIT(request: CallableRequest): void {
+  if (request.auth?.token?.['itSolutions'] !== true) {
+    throw new HttpsError('permission-denied', 'Solo IT Solutions puede gestionar licencias.');
+  }
+}
+
+function claveHash(password: string, salt: string): string {
+  return scryptSync(password, salt, 64).toString('hex');
 }
 
 function texto(valor: unknown, nombre: string): string {
@@ -106,7 +118,7 @@ export const crearUsuario = onCall(async (request) => {
     rol,
     activo: true,
     permisos,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
     createdBy: ctx.uid,
   });
 
@@ -116,7 +128,7 @@ export const crearUsuario = onCall(async (request) => {
     accion: 'crear_usuario',
     entidad: 'usuarios',
     referencia: usuario.uid,
-    fecha: admin.firestore.FieldValue.serverTimestamp(),
+    fecha: FieldValue.serverTimestamp(),
   });
 
   return { uid: usuario.uid };
@@ -162,7 +174,7 @@ export const actualizarUsuario = onCall(async (request) => {
     rol,
     activo,
     permisos,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
     updatedBy: ctx.uid,
   }, { merge: true });
 
@@ -172,8 +184,93 @@ export const actualizarUsuario = onCall(async (request) => {
     accion: activo ? 'actualizar_usuario' : 'desactivar_usuario',
     entidad: 'usuarios',
     referencia: uid,
-    fecha: admin.firestore.FieldValue.serverTimestamp(),
+    fecha: FieldValue.serverTimestamp(),
   });
 
   return { uid };
+});
+
+/** Crea una credencial de activación; el password nunca se guarda en claro. */
+export const crearCredencialLicencia = onCall(async (request) => {
+  soloPersonalIT(request);
+  const usuario = texto(request.data?.['usuario'], 'Usuario').toLowerCase();
+  const password = texto(request.data?.['password'], 'Contraseña');
+  if (password.length < 8) {
+    throw new HttpsError('invalid-argument', 'La contraseña debe tener al menos 8 caracteres.');
+  }
+
+  const salt = randomBytes(16).toString('hex');
+  const residenciaId = typeof request.data?.['residenciaId'] === 'string'
+    ? request.data['residenciaId'].trim()
+    : '';
+
+  await db.collection('credencialesLicencia').doc(usuario).set({
+    usuario,
+    salt,
+    hash: claveHash(password, salt),
+    residenciaId,
+    activa: true,
+    creadaPor: request.auth!.uid,
+    creadaEn: FieldValue.serverTimestamp(),
+  });
+
+  return { usuario };
+});
+
+/** Activa la versión final con la credencial entregada al cliente, conservando sus datos. */
+export const activarLicencia = onCall(async (request) => {
+  const ctx = contexto(request);
+  soloAdministrador(ctx);
+  const usuario = texto(request.data?.['usuario'], 'Usuario').toLowerCase();
+  const password = texto(request.data?.['password'], 'Contraseña');
+
+  const referencia = db.collection('credencialesLicencia').doc(usuario);
+  const snap = await referencia.get();
+  if (!snap.exists || snap.data()?.['activa'] !== true) {
+    throw new HttpsError('not-found', 'La credencial de activación no es válida o ya fue usada.');
+  }
+
+  const datos = snap.data()!;
+  const permitida = String(datos['residenciaId'] ?? '');
+  if (permitida && permitida !== ctx.residenciaId) {
+    throw new HttpsError('permission-denied', 'La credencial no corresponde a esta residencia.');
+  }
+
+  const calculado = Buffer.from(claveHash(password, String(datos['salt'])), 'hex');
+  const guardado = Buffer.from(String(datos['hash']), 'hex');
+  if (calculado.length !== guardado.length || !timingSafeEqual(calculado, guardado)) {
+    throw new HttpsError('permission-denied', 'Usuario o contraseña de activación incorrectos.');
+  }
+
+  const licencia = db.collection('licencias').doc(ctx.residenciaId);
+  await db.runTransaction(async (tx) => {
+    const actual = await tx.get(referencia);
+    if (!actual.exists || actual.data()?.['activa'] !== true) {
+      throw new HttpsError('failed-precondition', 'La credencial ya fue usada.');
+    }
+    tx.set(licencia, {
+      residenciaId: ctx.residenciaId,
+      modalidad: 'final',
+      activadaEn: FieldValue.serverTimestamp(),
+      activadaPor: ctx.uid,
+      credencialUsuario: usuario,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    tx.update(referencia, {
+      activa: false,
+      usadaPor: ctx.uid,
+      usadaEn: FieldValue.serverTimestamp(),
+    });
+  });
+
+  await db.collection('auditoria').add({
+    residenciaId: ctx.residenciaId,
+    usuario: ctx.uid,
+    accion: 'activar_licencia_final',
+    entidad: 'licencias',
+    referencia: ctx.residenciaId,
+    fecha: FieldValue.serverTimestamp(),
+  });
+
+  return { modalidad: 'final' };
 });

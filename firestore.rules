@@ -29,8 +29,18 @@ service cloud.firestore {
       return activo() && esDeMiResidencia(resource.data.residenciaId);
     }
 
+    // La licencia es la autoridad del servidor: si no hay documento se permite (demo inicial).
+    // Vencida la demo, se bloquean escrituras del cliente; la versión final no caduca.
+    function licenciaPermiteEscritura() {
+      let lic = get(/databases/$(database)/documents/licencias/$(residenciaDelUsuario()));
+      return !lic.exists
+             || lic.data.modalidad == 'final'
+             || lic.data.demoHasta == null
+             || request.time < lic.data.demoHasta;
+    }
+
     function escrituraPropia() {
-      return esDeMiResidencia(request.resource.data.residenciaId);
+      return esDeMiResidencia(request.resource.data.residenciaId) && licenciaPermiteEscritura();
     }
 
     // Clave del aislamiento: en updates el documento anterior Y el nuevo deben ser de la misma residencia.
@@ -40,7 +50,7 @@ service cloud.firestore {
     }
 
     function borradoPropio() {
-      return esDeMiResidencia(resource.data.residenciaId);
+      return esDeMiResidencia(resource.data.residenciaId) && licenciaPermiteEscritura();
     }
 
     // Control interno: solo personal de IT Solutions (claim itSolutions), nunca clientes.
@@ -294,6 +304,18 @@ service cloud.firestore {
     }
 
     match /configuracionDesarrollo/{id} {
+      allow read, write: if esPersonalITs();
+    }
+
+    // Licencia: el cliente puede consultarla; solo IT puede crearla o renovar la demo.
+    match /licencias/{id} {
+      allow read: if activo() && id == residenciaDelUsuario();
+      allow create, update: if esPersonalITs();
+      allow delete: if false;
+    }
+
+    // Credenciales de activación: solo IT Solutions las gestiona; la valida una Cloud Function.
+    match /credencialesLicencia/{usuario} {
       allow read, write: if esPersonalITs();
     }
   }
