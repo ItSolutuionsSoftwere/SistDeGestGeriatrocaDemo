@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { permisoGuard } from './core/permissions/permiso.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -19,6 +20,11 @@ export const routes: Routes = [
       {
         path: 'configuracion',
         loadComponent: () => import('./features/configuracion/configuracion').then((m) => m.Configuracion),
+      },
+      {
+        path: 'usuarios',
+        canActivate: [permisoGuard('usuarios.ver')],
+        loadComponent: () => import('./features/usuarios/usuarios').then((m) => m.Usuarios),
       },
     ],
   },

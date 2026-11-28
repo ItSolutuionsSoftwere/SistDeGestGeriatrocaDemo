@@ -12,7 +12,7 @@ export type Permiso =
   | 'configuracion.ver' | 'configuracion.editar'
   | 'usuarios.ver' | 'usuarios.editar';
 
-const TODOS: Permiso[] = [
+export const TODOS: Permiso[] = [
   'dashboard.ver',
   'residentes.ver', 'residentes.editar',
   'habitaciones.ver', 'habitaciones.editar',

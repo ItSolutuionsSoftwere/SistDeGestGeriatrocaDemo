@@ -3,6 +3,7 @@
 // separado de producción. No subir credenciales reales al repositorio.
 export const environment = {
   production: false,
+  useEmulators: false,
   firebase: {
     apiKey: 'REEMPLAZAR_API_KEY',
     authDomain: 'REEMPLAZAR.firebaseapp.com',
