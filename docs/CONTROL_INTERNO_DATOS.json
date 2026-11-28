@@ -1,0 +1,63 @@
+{
+  "proyecto": "demo-geriatrico",
+  "generadoEl": "2026-11-28T21:56:52.822Z",
+  "advertencia": "Credencial hasheada: salt y hash se omiten. No son datos clínicos ni reales.",
+  "colecciones": {
+    "horasDesarrollo": [
+      {
+        "id": "historico-2026-11-28",
+        "autorNombre": "IT Solutions",
+        "descripcion": "Personalización del sistema actual, incluyendo modificaciones, configuraciones, mejoras e incorporaciones realizadas durante esta jornada.",
+        "estado": "En curso",
+        "autorUid": "cBKZb3gQqeQjgnfenAHpztjUPpnC",
+        "proyecto": "Sistema de gestión y administración para residencias geriátricas (IT Solutions)",
+        "minutos": 0,
+        "horaInicio": "09:30",
+        "actividad": "Personalización",
+        "horaFin": "",
+        "horas": 0,
+        "createdAt": "2026-11-28T12:30:00.000Z",
+        "fecha": "2026-11-28",
+        "observaciones": "Carga histórica inicial. Hora de finalización y duración pendientes de determinar.",
+        "residenciaId": "residencia-demo",
+        "cargaHistorica": true,
+        "modulo": "Modificación y personalización del sistema"
+      }
+    ],
+    "configuracionDesarrollo": [
+      {
+        "id": "referencia",
+        "updatedBy": "cBKZb3gQqeQjgnfenAHpztjUPpnC",
+        "moneda": "ARS",
+        "valorHora": 40000,
+        "updatedAt": "2026-11-28T21:12:42.512Z"
+      }
+    ],
+    "licencias": [
+      {
+        "id": "residencia-demo",
+        "residenciaId": "residencia-demo",
+        "demoDesde": "2026-11-28T21:23:05.305Z",
+        "demoHasta": "2026-12-28T21:23:05.305Z",
+        "activadaPor": "demo-it",
+        "modalidad": "demo",
+        "activadaEn": null,
+        "credencialUsuario": "",
+        "updatedAt": "2026-11-28T21:23:05.305Z"
+      }
+    ],
+    "credencialesLicencia": [
+      {
+        "id": "cliente-demo",
+        "usuario": "cliente-demo",
+        "creadaEn": "2026-11-28T21:12:42.519Z",
+        "residenciaId": "residencia-demo",
+        "creadaPor": "cBKZb3gQqeQjgnfenAHpztjUPpnC",
+        "usadaEn": null,
+        "usadaPor": null,
+        "activa": true,
+        "hash": "[omitido]"
+      }
+    ]
+  }
+}
