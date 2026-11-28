@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, computed, signal } from '@angular/core';
+import { Component, OnInit, inject, computed, input, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { TODOS, Permiso } from '../../core/permissions/permisos';
@@ -20,6 +20,7 @@ export class Usuarios implements OnInit {
   private readonly service = inject(UsuariosService);
   private readonly auth = inject(AuthService);
 
+  readonly incrustado = input(false);
   readonly roles = ROLES;
   readonly usuarios = signal<UsuarioDoc[]>([]);
   readonly cargando = signal(true);

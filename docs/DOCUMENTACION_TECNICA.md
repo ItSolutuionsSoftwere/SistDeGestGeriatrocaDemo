@@ -89,11 +89,12 @@ Todos los valores versionados son `REEMPLAZAR_*`, excepto el entorno de emulador
 
 - `public/branding.json` + `public/branding/logo.svg` son valores públicos iniciales, sin datos clínicos ni autenticación. Sirven solo como fallback hasta que Firestore responde; **la pantalla de login es genérica y no muestra ni el nombre ni el logo de la residencia**, según el requerimiento final.
 - Después del login, `ConfiguraciónService` lee `residencias/{residenciaId}` y aplica nombre, subtítulo, contacto y logo a `BrandingService` (signal global). El sidebar, el encabezado y el dashboard lo reflejan sin recargar.
+- El sidebar ubica **Configuración** entre Informes y Ayuda. La gestión de usuarios quedó integrada como pestaña *Usuarios y permisos* dentro de Configuración (`?seccion=usuarios`); la subopción del menú aparece solo con el permiso `usuarios.ver`. La ruta `/usuarios` se conserva para accesos directos, pero ya no figura como ítem principal.
 - El login toma como referencia visual una tarjeta dividida sobre un degradado suave con formas orgánicas. Conserva los textos de la imagen de referencia (Solutions Software, sistema para residencias geriátricas, "Bienvenido", "Acceso seguro para usuarios autorizados") y suma el bloque de bienvenida y utilidades del sistema. No muestra el logo ni el nombre de la residencia: eso queda solo dentro de la sesión. La paleta se adaptó a la identidad cálida del MVP.
 - La carga de logo usa Storage en `residencias/{residenciaId}/logo-*.{ext}`; la ruta la fija el claim, no el formulario. Las reglas limitan el archivo a 5 MB y la UI valida que sea imagen.
 - `public/branding/logo-hd.jpg` es la versión restaurada del logo enviado para el sistema (1584×1596, remuestreo Lanczos, contraste/saturación suaves y máscara de enfoque). Se guardó también `logo-hd.png` como master sin comprimir.
-- La paleta es cálida: terracota `#a84e32`, crema `#fbf6ef` y textos marrones. No hay modo oscuro: la interfaz usa siempre esta paleta clara. Los componentes conservan contraste ≥ 4.5 para texto/botones principales.
-- La autoridad de la sesión sigue siendo Firebase/claims: ninguna preferencia visual se guarda en `localStorage`.
+- La paleta clásica es cálida: terracota `#a84e32`, crema `#fbf6ef` y textos marrones. Existe un **tema cálido opcional** (`TemaService`, `data-tema="calido"`) con tonos más templados y profesionales, aplicable a login, layout, dashboard y todos los módulos mediante variables CSS. No hay modo oscuro. Los componentes conservan contraste ≥ 4.5 para texto/botones principales.
+- El botón *Tema cálido / Tema clásico* del encabezado alterna la preferencia y la guarda solo en `localStorage` (`gestion-geriatrica-tema`). La autoridad de la sesión sigue siendo Firebase/claims: esa preferencia visual nunca decides permisos ni residencia.
 
 ## Scripts
 

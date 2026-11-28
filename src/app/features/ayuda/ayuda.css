@@ -8,45 +8,45 @@
   flex-wrap: wrap;
 }
 
-.titulo { margin: 0; font-size: 26px; color: #8f412d; }
-.subtitulo { margin: 6px 0 0; font-size: 14px; color: #7c6a5e; }
+.titulo { margin: 0; font-size: 26px; color: var(--primario-oscuro); }
+.subtitulo { margin: 6px 0 0; font-size: 14px; color: var(--texto-suave); }
 
 .contacto {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  border: 1px solid #e9ddd0;
+  border: 1px solid var(--borde);
   border-radius: 12px;
-  background: #fff;
+  background: var(--superficie);
   text-decoration: none;
   color: #000;
 }
-.contacto app-whatsapp-icon { color: #a84e32; font-size: 22px; }
+.contacto app-whatsapp-icon { color: var(--primario); font-size: 22px; }
 .contacto strong { display: block; font-size: 14px; }
-.contacto small { display: block; font-size: 11px; color: #7c6a5e; }
+.contacto small { display: block; font-size: 11px; color: var(--texto-suave); }
 
 .bloque {
   padding: 22px 24px;
-  border: 1px solid #e9ddd0;
+  border: 1px solid var(--borde);
   border-radius: 14px;
-  background: #fff;
+  background: var(--superficie);
 }
-.bloque > h2 { margin: 0 0 16px; font-size: 19px; color: #8f412d; }
-.nota { margin: -6px 0 18px; font-size: 13px; color: #7c6a5e; }
+.bloque > h2 { margin: 0 0 16px; font-size: 19px; color: var(--primario-oscuro); }
+.nota { margin: -6px 0 18px; font-size: 13px; color: var(--texto-suave); }
 
 .secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-.seccion { padding: 14px 16px; border-radius: 10px; background: #fbf6ef; }
-.seccion h3 { margin: 0 0 8px; font-size: 15px; color: #a84e32; }
-.seccion p { margin: 6px 0; font-size: 13px; line-height: 1.5; color: #3e332c; }
+.seccion { padding: 14px 16px; border-radius: 10px; background: var(--fondo); }
+.seccion h3 { margin: 0 0 8px; font-size: 15px; color: var(--primario); }
+.seccion p { margin: 6px 0; font-size: 13px; line-height: 1.5; color: var(--texto); }
 .seccion ul, .novedades ul { margin: 8px 0 0; padding-left: 18px; }
 .seccion li, .novedades li { font-size: 13px; line-height: 1.5; }
 
 .novedades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.novedades > li { padding: 14px 16px; border-left: 3px solid #a84e32; border-radius: 8px; background: #fbf6ef; }
+.novedades > li { padding: 14px 16px; border-left: 3px solid var(--primario); border-radius: 8px; background: var(--fondo); }
 .version { display: flex; align-items: baseline; gap: 10px; }
-.version strong { font-size: 13px; color: #8f412d; }
-.version span { font-size: 11px; color: #a08d7e; }
+.version strong { font-size: 13px; color: var(--primario-oscuro); }
+.version span { font-size: 11px; color: var(--texto-muy-suave); }
 .novedades h3 { margin: 6px 0 0; font-size: 14px; }
 
 @media (max-width: 640px) {

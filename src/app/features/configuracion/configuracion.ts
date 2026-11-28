@@ -1,13 +1,15 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandingService } from '../../core/services/branding.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
+import { Usuarios } from '../usuarios/usuarios';
 
 @Component({
   selector: 'app-configuracion',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Usuarios],
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.css',
 })
@@ -16,6 +18,7 @@ export class Configuracion implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly configService = inject(ConfiguracionService);
   private readonly branding = inject(BrandingService);
+  private readonly route = inject(ActivatedRoute);
   form!: FormGroup;
   cargando = signal(true);
   guardando = signal(false);
@@ -25,6 +28,14 @@ export class Configuracion implements OnInit {
   previsualizacion = signal(this.branding.urlLogo);
 
   readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
+  readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
+  readonly seccion = signal<'datos' | 'usuarios'>('datos');
+
+  constructor() {
+    this.route.queryParamMap.subscribe((params) => {
+      this.seccion.set(params.get('seccion') === 'usuarios' && this.puedeVerUsuarios() ? 'usuarios' : 'datos');
+    });
+  }
 
   ngOnInit(): void {
     this.form = this.fb.group({

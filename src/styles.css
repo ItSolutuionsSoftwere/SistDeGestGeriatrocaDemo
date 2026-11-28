@@ -1,11 +1,60 @@
+:root {
+  --fondo: #fbf6ef;
+  --superficie: #ffffff;
+  --superficie-clara: #fffdf9;
+  --superficie-suave: #f7ede2;
+  --borde: #e9ddd0;
+  --borde-control: #e0d1c2;
+  --borde-suave: #f1f5f9;
+  --texto: #3e332c;
+  --texto-suave: #7c6a5e;
+  --texto-muy-suave: #a08d7e;
+  --texto-medio: #5a4c43;
+  --primario: #a84e32;
+  --primario-oscuro: #8f412d;
+  --primario-claro: #f7ede2;
+  --sidebar-inicio: #b85f42;
+  --sidebar-fin: #8f412d;
+  --acento: #f2b58f;
+  --acento-claro: #eac9b6;
+  --logo-fondo: #fff8ef;
+  --aviso-fondo: #f0fdfa;
+  --aviso-texto: #115e59;
+}
+
+/* Tema cálido opcional: misma jerarquía visual, tonos más templados y profesionales. */
+[data-tema='calido'] {
+  --fondo: #fdf4e9;
+  --superficie: #fffaf4;
+  --superficie-clara: #fff8f0;
+  --superficie-suave: #f8e7d4;
+  --borde: #e7cfb8;
+  --borde-control: #ddbd9f;
+  --borde-suave: #f2e2d2;
+  --texto: #38291f;
+  --texto-suave: #745746;
+  --texto-muy-suave: #96735d;
+  --texto-medio: #5c4233;
+  --primario: #a24b31;
+  --primario-oscuro: #803625;
+  --primario-claro: #f6e3d0;
+  --sidebar-inicio: #ac5438;
+  --sidebar-fin: #783323;
+  --acento: #e9a476;
+  --acento-claro: #e3b38f;
+  --logo-fondo: #fff4e7;
+  --aviso-fondo: #f9ede0;
+  --aviso-texto: #6f422f;
+}
+
 * { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; min-height: 100%; }
 
 body {
   font-family: 'Inter', sans-serif;
-  color: #3e332c;
-  background: #fbf6ef;
+  color: var(--texto);
+  background: var(--fondo);
 }
 
 .material-symbols-outlined {
@@ -64,11 +113,11 @@ body {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: .02em;
-  color: #a08d7e;
+  color: var(--texto-muy-suave);
 }
 .login-register { margin-top: 28px; text-align: center; }
-.login-register p { margin: 0; font-size: 13px; color: #7c6a5e; }
-.login-register a { font-weight: 600; color: #a84e32; text-decoration: none; }
+.login-register p { margin: 0; font-size: 13px; color: var(--texto-suave); }
+.login-register a { font-weight: 600; color: var(--primario); text-decoration: none; }
 .login-register a:hover { text-decoration: underline; }
 
 .login-features {
@@ -84,7 +133,7 @@ body {
   align-items: center;
   gap: 12px;
   font-size: 13px;
-  color: #5a4c43;
+  color: var(--texto-medio);
 }
 .login-features .material-symbols-outlined {
   flex: 0 0 36px;
@@ -94,7 +143,7 @@ body {
   justify-content: center;
   border-radius: 12px;
   background: rgba(168,78,50,.1);
-  color: #a84e32;
+  color: var(--primario);
   font-size: 20px;
 }
 
@@ -122,21 +171,21 @@ body .login-page .login-title {
   letter-spacing: -.035em;
 }
 body .login-page .login-title span { display: block; }
-.login-detalle { margin: 0; font-size: 13px; color: #a08d7e; }
+.login-detalle { margin: 0; font-size: 13px; color: var(--texto-muy-suave); }
 .login-sistema {
   margin-top: 8px;
   padding-top: 18px;
-  border-top: 1px solid #e9ddd0;
+  border-top: 1px solid var(--borde);
 }
-.login-sistema h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: #8f412d; }
-.login-sistema p { margin: 2px 0; font-size: 12px; color: #7c6a5e; }
+.login-sistema h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--primario-oscuro); }
+.login-sistema p { margin: 2px 0; font-size: 12px; color: var(--texto-suave); }
 .login-frase {
   position: relative;
   z-index: 1;
   margin: 16px 0 0;
   font-size: 13px;
   font-style: italic;
-  color: #a84e32;
+  color: var(--primario);
 }
 body .login-page .login-right { flex-direction: column; justify-content: flex-start; }
 body .login-page .login-form-wrapper { margin: auto 0; }
@@ -147,9 +196,9 @@ body .login-page .login-form-wrapper { margin: auto 0; }
   white-space: nowrap;
   font-size: 11px;
   font-weight: 700;
-  color: #a08d7e;
+  color: var(--texto-muy-suave);
 }
-.login-acceso { margin: 28px 0 0; text-align: center; font-size: 12px; color: #a08d7e; }
+.login-acceso { margin: 28px 0 0; text-align: center; font-size: 12px; color: var(--texto-muy-suave); }
 
 @media (max-width: 820px) {
   body .login-page .login-card { grid-template-columns: 1fr; min-height: auto; }
@@ -164,6 +213,5 @@ body .login-page .login-form-wrapper { margin: auto 0; }
 }
 
 /* Superficies cálidas y gradientes suaves, sin perder contraste. */
-.sidebar { background: linear-gradient(150deg, #b85f42 0%, #8f412d 100%); }
-.brand-logo { background: #fff8ef; }
-
+.sidebar { background: linear-gradient(150deg, var(--sidebar-inicio) 0%, var(--sidebar-fin) 100%); }
+.brand-logo { background: var(--logo-fondo); }

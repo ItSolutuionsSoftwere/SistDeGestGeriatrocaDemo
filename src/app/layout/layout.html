@@ -12,12 +12,6 @@
       <a routerLink="/dashboard" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">dashboard</span> Dashboard
       </a>
-      <a routerLink="/configuracion" routerLinkActive="activo" (click)="cerrarMenu()">
-        <span class="material-symbols-outlined">settings</span> Configuración
-      </a>
-      <a routerLink="/usuarios" routerLinkActive="activo" (click)="cerrarMenu()">
-        <span class="material-symbols-outlined">manage_accounts</span> Usuarios
-      </a>
 
       <a routerLink="/residentes" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">groups</span> Residentes
@@ -41,6 +35,15 @@
       <a routerLink="/informes" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">analytics</span> Informes
       </a>
+      <a routerLink="/configuracion" routerLinkActive="activo" (click)="cerrarMenu()">
+        <span class="material-symbols-outlined">settings</span> Configuración
+      </a>
+      @if (puedeVerUsuarios()) {
+        <a class="nav-sub" routerLink="/configuracion" [queryParams]="{ seccion: 'usuarios' }"
+           routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">manage_accounts</span> Usuarios
+        </a>
+      }
       <a routerLink="/ayuda" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">help</span> Ayuda
       </a>
@@ -57,6 +60,16 @@
     <header class="header">
       <button class="menu-btn" type="button" (click)="toggleMenu()" aria-label="Abrir menú">
         <span class="material-symbols-outlined">menu</span>
+      </button>
+      <button
+        class="tema-btn"
+        type="button"
+        (click)="tema.alternar()"
+        [attr.aria-label]="tema.esCalido() ? 'Usar tema clásico' : 'Usar tema cálido'"
+        [title]="tema.esCalido() ? 'Usar tema clásico' : 'Usar tema cálido'"
+      >
+        <span class="material-symbols-outlined">{{ tema.esCalido() ? 'wb_sunny' : 'palette' }}</span>
+        <span class="tema-label">{{ tema.esCalido() ? 'Tema clásico' : 'Tema cálido' }}</span>
       </button>
       <div class="header-info">
         <strong>{{ usuario()?.nombre }}</strong>

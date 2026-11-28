@@ -1,5 +1,7 @@
-<h1 class="titulo">Usuarios y permisos</h1>
-<p class="subtitulo">Gestión de usuarios de la residencia. Los permisos se validan también en el servidor.</p>
+@if (!incrustado()) {
+  <h1 class="titulo">Usuarios y permisos</h1>
+  <p class="subtitulo">Gestión de usuarios de la residencia. Los permisos se validan también en el servidor.</p>
+}
 
 <div class="barra">
   <app-search-field [value]="filtro()" (valueChange)="filtro.set($event)" placeholder="Buscar por nombre o email"></app-search-field>

@@ -106,6 +106,14 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
       'El Administrador puede cargar nombre, subtítulo, teléfono, email, dirección y logo (imagen de hasta 5 MB o URL).',
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
+      'En la pestaña Usuarios y permisos se dan de alta, editan y desactivan los usuarios de la residencia. Solo aparece si tu perfil tiene el permiso usuarios.ver.',
+    ],
+  },
+  {
+    titulo: 'Apariencia',
+    parrafos: [
+      'El botón Tema cálido del encabezado alterna entre la paleta clásica y una más cálida en todo el sistema: login, menú, formularios, tablas e informes.',
+      'La preferencia se guarda solo en el navegador y no tiene ningún efecto sobre usuarios, permisos ni datos. No hay modo oscuro.',
     ],
   },
   {
@@ -118,6 +126,16 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
 ];
 
 export const NOVEDADES: readonly Novedad[] = [
+  {
+    version: '1.5.0',
+    fecha: '2026-11',
+    titulo: 'Tema cálido opcional y accesos rápidos',
+    cambios: [
+      'Nuevo botón Tema cálido en el encabezado: alterna la paleta de todo el sistema sin activar un modo oscuro.',
+      'Los accesos rápidos del dashboard usan el mismo estilo de botones que el resto del sistema.',
+      'Configuración se reubicó entre Informes y Ayuda, y Usuarios pasó a gestionarse dentro de Configuración.',
+    ],
+  },
   {
     version: '1.4.0',
     fecha: '2026-11',

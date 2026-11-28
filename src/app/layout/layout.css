@@ -1,14 +1,14 @@
 .shell {
   min-height: 100vh;
   display: flex;
-  background: #fbf6ef;
+  background: var(--fondo);
   font-family: 'Inter', sans-serif;
 }
 
 .sidebar {
   width: 250px;
   flex: 0 0 250px;
-  background: #a84e32;
+  background: linear-gradient(150deg, var(--sidebar-inicio) 0%, var(--sidebar-fin) 100%);
   color: #fff;
   padding: 24px 16px;
   display: flex;
@@ -48,7 +48,9 @@
 }
 
 .nav a:hover { background: rgba(255,255,255,.12); }
-.nav a.activo { background: #fff; color: #a84e32; font-weight: 600; }
+.nav a.activo { background: var(--superficie); color: var(--primario); font-weight: 600; }
+.nav a.nav-sub { padding-left: 42px; font-size: 13px; }
+.nav a.nav-sub .material-symbols-outlined { font-size: 20px; }
 .nav-pendiente { opacity: .45; cursor: default; }
 
 .nav-titulo {
@@ -67,8 +69,8 @@
 
 .header {
   height: 64px;
-  background: #fff;
-  border-bottom: 1px solid #e9ddd0;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
   display: flex;
   align-items: center;
   gap: 16px;
@@ -77,12 +79,12 @@
 
 .header-info { margin-left: auto; text-align: right; }
 .header-info strong { display: block; font-size: 14px; }
-.header-info small { display: block; font-size: 11px; color: #7c6a5e; }
+.header-info small { display: block; font-size: 11px; color: var(--texto-suave); }
 
 .header-marca {
   margin-left: 8px;
   padding-left: 16px;
-  border-left: 1px solid #e9ddd0;
+  border-left: 1px solid var(--borde);
   text-align: right;
   color: #000;
 }
@@ -98,7 +100,7 @@
   color: #000;
   text-decoration: none;
 }
-.header-whatsapp app-whatsapp-icon { color: #a84e32; font-size: 15px; }
+.header-whatsapp app-whatsapp-icon { color: var(--primario); font-size: 15px; }
 .header-whatsapp:hover span { text-decoration: underline; }
 
 .menu-btn, .logout-btn {
@@ -110,12 +112,34 @@
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
-  color: #8f412d;
+  color: var(--primario-oscuro);
 }
 
 .menu-btn { display: none; }
 
+.tema-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--borde-control);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--primario-oscuro);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tema-btn:hover { background: var(--primario-claro); border-color: var(--primario); }
+.tema-btn .material-symbols-outlined { font-size: 18px; }
+
 .main { padding: 24px; flex: 1; }
+
+@media (max-width: 1100px) {
+  .tema-label { display: none; }
+}
 
 @media (max-width: 800px) {
   .sidebar {
