@@ -15,9 +15,11 @@
 .saludo { margin: 0 0 4px; color: var(--texto-suave); font-size: 15px; }
 .nombre-sistema {
   display: block;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 18px;
-  font-weight: 600;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.015em;
   color: var(--primario-oscuro);
 }
 .detalle { margin: 6px 0 0; color: var(--texto-suave); font-size: 12px; text-transform: capitalize; }
