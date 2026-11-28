@@ -20,7 +20,17 @@
   } @else {
     <section class="institucion" aria-label="Datos de la institución">
       <div class="institucion-logo">
-        <img [src]="previsualizacion()" alt="Logo de {{ nombreResidencia() }}">
+        <button type="button" class="logo-click" (click)="logoInput.click()"
+                aria-label="Cambiar logo de la institución" title="Cambiar logo">
+          @if (previsualizacion()) {
+            <img [src]="previsualizacion()" alt="Logo de {{ nombreResidencia() }}">
+          } @else {
+            <span class="logo-texto" role="img" aria-label="IT Solutions Software">
+              <span class="marca-it">IT</span>
+              <span class="marca-rest">Solutions - Software</span>
+            </span>
+          }
+        </button>
       </div>
       <div class="institucion-datos">
         <h2>Datos de la institución</h2>
@@ -48,7 +58,17 @@
 
     <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
       <div class="logo-preview">
-        <img [src]="previsualizacion()" alt="Vista previa del logo de la residencia">
+        <button type="button" class="logo-click" (click)="logoInput.click()"
+                aria-label="Cambiar logo de la institución" title="Cambiar logo">
+          @if (previsualizacion()) {
+            <img [src]="previsualizacion()" alt="Vista previa del logo de la residencia">
+          } @else {
+            <span class="logo-texto" role="img" aria-label="IT Solutions Software">
+              <span class="marca-it">IT</span>
+              <span class="marca-rest">Solutions - Software</span>
+            </span>
+          }
+        </button>
         <div>
           <strong>Vista previa del logo</strong>
           <small>Se muestra en el menú lateral, el encabezado y el dashboard.</small>
@@ -139,20 +159,17 @@
       </label>
 
       <div class="carga-logo">
-        <span class="etiqueta-campo">Imagen de la residencia (logo, máximo 5 MB)</span>
-        <input #logoInput type="file" accept="image/*" class="visually-hidden" (change)="subirLogo($event)">
-        <button type="button" class="secundario" (click)="logoInput.click()">Examinar imagen</button>
-        @if (subiendoLogo()) { <span class="estado">Subiendo imagen…</span> }
-        <small>Después de guardar, la imagen se muestra en el sidebar izquierdo y en el encabezado.</small>
+        <span class="etiqueta-campo">Logo de la institución</span>
+        <div class="logo-carga-opciones">
+          <input #logoInput type="file" accept="image/*" class="visually-hidden" (change)="subirLogo($event)">
+          <button type="button" class="secundario" (click)="logoInput.click()">Examinar</button>
+          @if (previsualizacion()) {
+            <button type="button" class="quitar-logo" (click)="quitarLogo()">Quitar imagen</button>
+          }
+          @if (subiendoLogo()) { <span class="estado">Subiendo imagen…</span> }
+        </div>
+        <small>Archivo de imagen de hasta 5 MB. Después de guardar reemplaza la marca por defecto en el sidebar.</small>
       </div>
-
-      <label>
-        URL del logo
-        <input type="text" formControlName="logoUrl" placeholder="https://… o branding/logo.svg">
-        <small>También podés pegar aquí una URL. Si se sube un archivo, este campo se completa solo.</small>
-      </label>
-
-      <button type="button" class="secundario" (click)="usarLogoLocal()">Usar logo por defecto</button>
 
       @if (!puedeEditar()) {
         <p class="aviso">Podés consultar los datos. Solo un Administrador puede guardarlos.</p>

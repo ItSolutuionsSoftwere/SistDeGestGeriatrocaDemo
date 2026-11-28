@@ -14,6 +14,15 @@ describe('BrandingService', () => {
     expect(service.urlLogo).toBe(logoOriginal);
   });
 
+  it('permite quitar una imagen cargada para volver a la marca por defecto', () => {
+    const service = TestBed.inject(BrandingService);
+    service.aplicar({ logoUrl: 'https://demo.test/logo.png' });
+    expect(service.urlLogo).toBe('https://demo.test/logo.png');
+
+    service.aplicar({ logoUrl: '' });
+    expect(service.urlLogo).toBe('');
+  });
+
   it('mantiene un nombre de sistema configurable con valor por defecto', () => {
     const service = TestBed.inject(BrandingService);
 

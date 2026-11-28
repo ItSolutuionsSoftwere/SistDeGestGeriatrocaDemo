@@ -1,7 +1,14 @@
 <div class="shell">
   <aside class="sidebar" [class.abierto]="menuAbierto()">
     <div class="brand">
-      <img class="brand-logo" [src]="logoUrl()" alt="Logo de {{ nombreResidencia() }}">
+      @if (logoUrl()) {
+        <img class="brand-logo" [src]="logoUrl()" alt="Logo de {{ nombreResidencia() }}">
+      } @else {
+        <span class="brand-logo brand-logo-texto logo-texto" role="img" aria-label="IT Solutions Software">
+          <span class="marca-it">IT</span>
+          <span class="marca-rest">Solutions - Software</span>
+        </span>
+      }
       <div>
         <strong>{{ nombreResidencia() }}</strong>
         <small>{{ subtituloResidencia() }}</small>

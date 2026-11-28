@@ -107,9 +107,9 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
   {
     titulo: 'Configuración',
     parrafos: [
-      'El Administrador puede cargar el nombre del sistema, los saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (imagen de hasta 5 MB o URL).',
-      'Para cargar la imagen de la residencia, presioná *Examinar imagen*, elegí el archivo y guardá: la imagen queda visible en el sidebar izquierdo.',
-      'Arriba del formulario hay un panel *Datos de la institución* que muestra el logo y toda la información guardada.',
+      'El Administrador puede cargar el nombre del sistema, los saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (imagen de hasta 5 MB).',
+      'El sistema arranca sin imagen: muestra la marca *IT / Solutions - Software*. Para reemplazarla, usá el único bloque *Logo de la institución*: presioná *Examinar* o hacé clic sobre la vista previa, elegí el archivo y guardá.',
+      'Desde ese mismo bloque podés *Quitar imagen* para volver a la marca por defecto. Arriba del formulario hay un panel *Datos de la institución* que muestra el logo y toda la información guardada.',
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
       'En la pestaña Usuarios y permisos se dan de alta, editan y desactivan los usuarios de la residencia. Solo aparece si tu perfil tiene el permiso usuarios.ver.',
@@ -132,6 +132,15 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
 ];
 
 export const NOVEDADES: readonly Novedad[] = [
+  {
+    version: '1.10.0',
+    fecha: '2026-11',
+    titulo: 'Marca por defecto y logo en una sola opción',
+    cambios: [
+      'El sistema arranca sin imagen de residencia: muestra la marca *IT / Solutions - Software* acorde al tema cálido.',
+      'Configuración tiene un solo bloque *Logo de la institución* con *Examinar* y *Quitar imagen*.',
+    ],
+  },
   {
     version: '1.9.0',
     fecha: '2026-11',

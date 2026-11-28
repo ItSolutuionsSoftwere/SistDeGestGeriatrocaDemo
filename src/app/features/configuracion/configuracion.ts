@@ -66,7 +66,7 @@ export class Configuracion implements OnInit {
     this.configService.obtener()
       .then((config) => {
         this.form.patchValue(config);
-        this.previsualizacion.set(config.logoUrl || this.branding.urlLogo);
+        this.previsualizacion.set(config.logoUrl);
       })
       .catch((e: Error) => this.error.set(e.message))
       .finally(() => this.cargando.set(false));
@@ -95,10 +95,10 @@ export class Configuracion implements OnInit {
     }
   }
 
-  usarLogoLocal(): void {
+  quitarLogo(): void {
     this.form.patchValue({ logoUrl: '', logoPath: '' });
-    this.previsualizacion.set(this.branding.urlLogo);
-    this.mensaje.set('Se usará el logo por defecto. Recordá guardar la configuración.');
+    this.previsualizacion.set('');
+    this.mensaje.set('Se usará la marca por defecto. Recordá guardar la configuración.');
   }
 
   guardar(): void {
