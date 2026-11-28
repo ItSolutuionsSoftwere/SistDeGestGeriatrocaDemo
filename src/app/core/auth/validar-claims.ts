@@ -26,9 +26,12 @@ export function sesionDesdeClaims(datos: {
   }
 
   const rol = rolClaim as Rol;
+  const esPersonalITs = datos.claims['itSolutions'] === true;
   const permisosClaim = datos.claims['permisos'];
   const permisos = Array.isArray(permisosClaim)
-    ? permisosClaim.filter((p): p is Permiso => typeof p === 'string' && TODOS.includes(p as Permiso))
+    ? esPersonalITs && permisosClaim.length === 0
+      ? permisosPorRol(rol)
+      : permisosClaim.filter((p): p is Permiso => typeof p === 'string' && TODOS.includes(p as Permiso))
     : permisosPorRol(rol);
 
   return {
@@ -38,6 +41,6 @@ export function sesionDesdeClaims(datos: {
     residenciaId,
     rol,
     permisos,
-    itSolutions: datos.claims['itSolutions'] === true,
+    itSolutions: esPersonalITs,
   };
 }

@@ -39,11 +39,11 @@
         Iniciar tarea
       </button>
     } @else if (registroEnCurso()!.cronometroPausado) {
-      <button type="button" class="secundario" (click)="reanudarCronometro()">Reanudar</button>
-      <button type="button" class="primario" (click)="finalizarCronometro()">Finalizar</button>
+      <button type="button" class="secundario" (click)="reanudarCronometro()" [disabled]="guardando()">Reanudar</button>
+      <button type="button" class="primario" (click)="finalizarCronometro()" [disabled]="guardando()">Finalizar</button>
     } @else {
-      <button type="button" class="secundario" (click)="pausarCronometro()">Pausar</button>
-      <button type="button" class="primario" (click)="finalizarCronometro()">Finalizar</button>
+      <button type="button" class="secundario" (click)="pausarCronometro()" [disabled]="guardando()">Pausar</button>
+      <button type="button" class="primario" (click)="finalizarCronometro()" [disabled]="guardando()">Finalizar</button>
     }
   </div>
 </section>
@@ -127,29 +127,29 @@
   <div class="filtros">
     <label>
       Proyecto
-      <select [ngModel]="filtros().proyecto" (ngModelChange)="filtros.set({ ...filtros(), proyecto: $event })">
+      <select aria-label="Filtrar por proyecto" [ngModel]="filtros().proyecto" (ngModelChange)="filtros.set({ ...filtros(), proyecto: $event })">
         <option value="">Todos</option>
         @for (proyecto of proyectos(); track proyecto) { <option [value]="proyecto">{{ proyecto }}</option> }
       </select>
     </label>
     <label>
       Desde
-      <input type="date" [ngModel]="filtros().desde" (ngModelChange)="filtros.set({ ...filtros(), desde: $event })">
+      <input type="date" aria-label="Desde" [ngModel]="filtros().desde" (ngModelChange)="filtros.set({ ...filtros(), desde: $event })">
     </label>
     <label>
       Hasta
-      <input type="date" [ngModel]="filtros().hasta" (ngModelChange)="filtros.set({ ...filtros(), hasta: $event })">
+      <input type="date" aria-label="Hasta" [ngModel]="filtros().hasta" (ngModelChange)="filtros.set({ ...filtros(), hasta: $event })">
     </label>
     <label>
       Módulo
-      <select [ngModel]="filtros().modulo" (ngModelChange)="filtros.set({ ...filtros(), modulo: $event })">
+      <select aria-label="Filtrar por módulo" [ngModel]="filtros().modulo" (ngModelChange)="filtros.set({ ...filtros(), modulo: $event })">
         <option value="">Todos</option>
         @for (modulo of modulos(); track modulo) { <option [value]="modulo">{{ modulo }}</option> }
       </select>
     </label>
     <label>
       Actividad
-      <select [ngModel]="filtros().actividad" (ngModelChange)="filtros.set({ ...filtros(), actividad: $event })">
+      <select aria-label="Filtrar por actividad" [ngModel]="filtros().actividad" (ngModelChange)="filtros.set({ ...filtros(), actividad: $event })">
         <option value="">Todas</option>
         @for (actividad of actividades; track actividad) { <option [value]="actividad">{{ actividad }}</option> }
       </select>
@@ -193,7 +193,7 @@
   <div class="panel-head">
     <h2>Valor de referencia por hora</h2>
     <form [formGroup]="formValorHora" (ngSubmit)="guardarValorHora()" class="valor-hora">
-      <input type="number" formControlName="valorHora" min="1">
+      <input type="number" formControlName="valorHora" min="1" aria-label="Valor de referencia por hora">
       <button type="submit" class="secundario">Guardar</button>
     </form>
   </div>

@@ -94,12 +94,17 @@ export class AuthService {
     // Los claims son la fuente de autoridad que validan también las reglas de Firestore.
     const token = await user.getIdTokenResult(true);
 
+    // El documento de perfil solo aporta el nombre: un fallo de red no debe cerrar la sesión
+    // cuando los claims son válidos.
+    let nombre = user.email ?? '';
     try {
       const snap = await getDoc(doc(db, 'usuarios', user.uid));
-      const nombre = snap.exists()
-        ? String(snap.data()['nombre'] ?? user.email ?? '')
-        : (user.email ?? '');
+      if (snap.exists()) nombre = String(snap.data()['nombre'] ?? nombre);
+    } catch {
+      // El nombre visible se completa con el email; la autoridad siguen siendo los claims.
+    }
 
+    try {
       return sesionDesdeClaims({
         uid: user.uid,
         email: user.email ?? '',

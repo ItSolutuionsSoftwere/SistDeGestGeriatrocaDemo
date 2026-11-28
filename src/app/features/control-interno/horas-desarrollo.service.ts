@@ -6,6 +6,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  runTransaction,
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
@@ -124,9 +125,8 @@ export class HorasDesarrolloService {
 
   async iniciarCronometro(datos: DatosHoraDesarrollo): Promise<RegistroHoraDesarrollo> {
     this.asegurarAcceso();
-    const enCurso = await this.obtenerEnCurso();
-    if (enCurso) throw new Error('Ya hay una tarea en curso. Pausala o finalizala antes de iniciar otra.');
-
+    const referencia = doc(collection(db, COLECCION));
+    const centinela = doc(db, CONFIGURACION, 'cronometro');
     const registro: Omit<RegistroHoraDesarrollo, 'id'> = {
       ...datos,
       residenciaId: this.residenciaId,
@@ -139,65 +139,100 @@ export class HorasDesarrolloService {
       cronometroAcumuladoMs: 0,
       cronometroPausado: false,
     };
-    const referencia = await addDoc(collection(db, COLECCION), registro);
+
+    await runTransaction(db, async (tx) => {
+      const snapCentinela = await tx.get(centinela);
+      const idActivo = String(snapCentinela.data()?.['registroId'] ?? '');
+      if (idActivo) {
+        const activo = await tx.get(doc(db, COLECCION, idActivo));
+        if (activo.exists() && activo.data()?.['estado'] === 'En curso') {
+          throw new Error('Ya hay una tarea en curso. Pausala o finalizala antes de iniciar otra.');
+        }
+      }
+      tx.set(referencia, registro);
+      tx.set(centinela, { registroId: referencia.id, updatedAt: new Date().toISOString() }, { merge: true });
+    });
     return { id: referencia.id, ...registro };
   }
 
-  async pausarCronometro(registro: RegistroHoraDesarrollo): Promise<void> {
+  private async transaccionCronometro<T>(
+    id: string,
+    operacion: (actual: RegistroHoraDesarrollo) => { cambios: Record<string, unknown>; resultado: T },
+    limpiarCentinela = false
+  ): Promise<T> {
     this.asegurarAcceso();
-    const acumulado = registro.cronometroAcumuladoMs ?? 0;
-    const transcurrido = registro.cronometroInicioMs && !registro.cronometroPausado
-      ? Date.now() - registro.cronometroInicioMs
-      : 0;
-    await updateDoc(doc(db, COLECCION, registro.id), {
-      cronometroAcumuladoMs: acumulado + transcurrido,
-      cronometroInicioMs: 0,
-      cronometroPausado: true,
-      updatedAt: new Date().toISOString(),
+    const referencia = doc(db, COLECCION, id);
+    return runTransaction(db, async (tx) => {
+      const snap = await tx.get(referencia);
+      if (!snap.exists()) throw new Error('No se encontró el registro.');
+      const actual = snap.data() as RegistroHoraDesarrollo;
+      if (actual.estado !== 'En curso' || actual.cargaHistorica) {
+        throw new Error('La tarea ya no está en curso. Recargá el historial.');
+      }
+      confirmarResidencia(actual, this.residenciaId, 'El registro');
+      const { cambios, resultado } = operacion(actual);
+      tx.update(referencia, { ...cambios, updatedAt: new Date().toISOString() });
+      if (limpiarCentinela) {
+        tx.set(doc(db, CONFIGURACION, 'cronometro'), {
+          registroId: '',
+          updatedAt: new Date().toISOString(),
+        }, { merge: true });
+      }
+      return resultado;
+    });
+  }
+
+  async pausarCronometro(registro: RegistroHoraDesarrollo): Promise<void> {
+    await this.transaccionCronometro(registro.id, (actual) => {
+      const transcurrido = actual.cronometroInicioMs && !actual.cronometroPausado
+        ? Date.now() - actual.cronometroInicioMs
+        : 0;
+      return {
+        cambios: {
+          cronometroAcumuladoMs: Math.max(0, (actual.cronometroAcumuladoMs ?? 0) + transcurrido),
+          cronometroInicioMs: 0,
+          cronometroPausado: true,
+        },
+        resultado: undefined,
+      };
     });
   }
 
   async reanudarCronometro(registro: RegistroHoraDesarrollo): Promise<void> {
-    this.asegurarAcceso();
-    await updateDoc(doc(db, COLECCION, registro.id), {
-      cronometroInicioMs: Date.now(),
-      cronometroPausado: false,
-      updatedAt: new Date().toISOString(),
-    });
+    await this.transaccionCronometro(registro.id, () => ({
+      cambios: { cronometroInicioMs: Date.now(), cronometroPausado: false },
+      resultado: undefined,
+    }));
   }
 
   /** Guarda el tiempo acumulado y devuelve el registro para revisar/corregir antes de cerrar. */
   async finalizarCronometro(registro: RegistroHoraDesarrollo): Promise<RegistroHoraDesarrollo> {
-    this.asegurarAcceso();
-    if (registro.cargaHistorica) {
-      throw new Error('La carga histórica se completa editando la hora de finalización.');
-    }
-    const acumulado = registro.cronometroAcumuladoMs ?? 0;
-    const transcurrido = registro.cronometroInicioMs && !registro.cronometroPausado
-      ? Date.now() - registro.cronometroInicioMs
-      : 0;
-    const totalMs = acumulado + transcurrido;
-    const minutosTotales = Math.floor(totalMs / 60000);
-    const cambios = {
-      estado: 'Finalizado' as const,
-      horaFin: horaActual(),
-      horas: Math.floor(minutosTotales / 60),
-      minutos: minutosTotales % 60,
-      cronometroInicioMs: 0,
-      cronometroAcumuladoMs: 0,
-      cronometroPausado: false,
-      updatedAt: new Date().toISOString(),
-    };
-    await updateDoc(doc(db, COLECCION, registro.id), cambios);
-    return { ...registro, ...cambios };
+    return this.transaccionCronometro(registro.id, (actual) => {
+      const transcurrido = actual.cronometroInicioMs && !actual.cronometroPausado
+        ? Date.now() - actual.cronometroInicioMs
+        : 0;
+      const totalMs = Math.max(0, (actual.cronometroAcumuladoMs ?? 0) + transcurrido);
+      const minutosTotales = Math.floor(totalMs / 60000);
+      const cambios = {
+        estado: 'Finalizado',
+        horaFin: horaActual(),
+        horas: Math.floor(minutosTotales / 60),
+        minutos: minutosTotales % 60,
+        cronometroInicioMs: 0,
+        cronometroAcumuladoMs: 0,
+        cronometroPausado: false,
+      };
+      return { cambios, resultado: { ...actual, ...cambios } as RegistroHoraDesarrollo };
+    }, true);
   }
 
   async obtenerValorHora(): Promise<ConfiguracionDesarrollo> {
     this.asegurarAcceso();
     const snap = await getDoc(doc(db, CONFIGURACION, 'referencia'));
     const datos = snap.data();
+    const guardado = Number(datos?.['valorHora'] ?? 40000);
     return {
-      valorHora: Number(datos?.['valorHora'] ?? 40000),
+      valorHora: Number.isFinite(guardado) && guardado > 0 ? guardado : 40000,
       moneda: String(datos?.['moneda'] ?? 'ARS'),
       updatedAt: String(datos?.['updatedAt'] ?? ''),
     };
@@ -205,6 +240,9 @@ export class HorasDesarrolloService {
 
   async guardarValorHora(valorHora: number): Promise<void> {
     this.asegurarAcceso();
+    if (!Number.isFinite(valorHora) || valorHora <= 0) {
+      throw new Error('El valor de referencia debe ser un número mayor que cero.');
+    }
     await setDoc(doc(db, CONFIGURACION, 'referencia'), {
       valorHora,
       moneda: 'ARS',

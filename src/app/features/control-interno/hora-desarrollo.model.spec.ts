@@ -99,5 +99,6 @@ describe('cálculos del registro de horas de desarrollo', () => {
     expect(validarHoraDesarrollo({ ...datos, proyecto: ' ' })).toMatch(/proyecto/);
     expect(validarHoraDesarrollo({ ...datos, horaFin: '08:00' })).toMatch(/finalización/);
     expect(validarHoraDesarrollo({ ...datos, minutos: 60 })).toMatch(/minutos/);
+    expect(validarHoraDesarrollo({ ...datos, fecha: '2026-99-99' })).toMatch(/fecha/);
   });
 });

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const reglas = readFileSync(resolve(process.cwd(), 'firestore.rules'), 'utf8');
 const storage = readFileSync(resolve(process.cwd(), 'storage.rules'), 'utf8');
+const funciones = readFileSync(resolve(process.cwd(), 'functions/src/index.ts'), 'utf8');
 
 function bloque(desde: string, hasta: string): string {
   const inicio = reglas.indexOf(desde);
@@ -53,6 +54,11 @@ describe('reglas de Firestore: invariantes de aislamiento', () => {
     expect(seccion).toContain('allow update, delete: if false');
   });
 
+  it('valida la habitación del claim también al crear un residente', () => {
+    const seccion = bloque('match /residentes/{id}', 'match /contactos/{id}');
+    expect(seccion).toContain('habitacionDeMiResidencia(request.resource.data.habitacionId)');
+  });
+
   it('reserva el registro de horas de desarrollo al personal interno de IT Solutions', () => {
     expect(reglas).toContain('request.auth.token.itSolutions == true');
     const seccion = bloque('match /horasDesarrollo/{id}', 'match /configuracionDesarrollo/{id}');
@@ -68,5 +74,12 @@ describe('reglas de Storage: invariantes de aislamiento', () => {
     expect(storage).toContain('request.auth.token.residenciaId == residenciaId');
     expect(storage).toContain("request.auth.token.rol == 'Administrador'");
     expect(storage).toContain('request.resource.size < 5 * 1024 * 1024');
+    expect(storage).toContain("request.resource.contentType.matches('image/.*')");
+    expect(storage).toContain('request.resource.size > 0');
+  });
+
+  it('revoca los tokens y conserva el claim interno al actualizar usuarios', () => {
+    expect(funciones).toContain('revokeRefreshTokens(uid)');
+    expect(funciones).toContain("itSolutions: destino.customClaims?.['itSolutions'] === true");
   });
 });

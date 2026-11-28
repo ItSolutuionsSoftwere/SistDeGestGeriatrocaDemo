@@ -16,7 +16,9 @@ service firebase.storage {
       // Borrar: solo administrador, y nunca se permite sobreescribir otra residencia porque la ruta la fija el claim.
       allow write: if esDeMiResidencia()
                    && (
-                     (request.resource != null && request.resource.size < 5 * 1024 * 1024)
+                     (request.resource != null && request.resource.size > 0
+                      && request.resource.size < 5 * 1024 * 1024
+                      && request.resource.contentType.matches('image/.*'))
                      || (request.resource == null && request.auth.token.rol == 'Administrador')
                    );
     }

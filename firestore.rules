@@ -115,7 +115,12 @@ service cloud.firestore {
     // Operación diaria: cualquier rol activo de la residencia.
     match /residentes/{id} {
       allow read: if lecturaPropia();
-      allow create: if escrituraPropia();
+      allow create: if escrituraPropia()
+                    && (
+                      !('habitacionId' in request.resource.data)
+                      || request.resource.data.habitacionId == ''
+                      || habitacionDeMiResidencia(request.resource.data.habitacionId)
+                    );
       allow update: if actualizacionPropia()
                     && (
                       !request.resource.data.diff(resource.data).affectedKeys().hasAny(['habitacionId'])

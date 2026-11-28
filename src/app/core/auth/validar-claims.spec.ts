@@ -45,6 +45,16 @@ describe('sesión construida desde custom claims', () => {
     expect(sesion.permisos).toEqual(['cuidados.ver']);
   });
 
+  it('infiero permisos del rol para personal IT con lista explícita vacía', () => {
+    const sesion = sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, rol: 'Administrador', itSolutions: true, permisos: [] },
+    });
+
+    expect(sesion.itSolutions).toBe(true);
+    expect(sesion.permisos).toContain('configuracion.ver');
+  });
+
   it('rechaza usuario inactivo', () => {
     expect(() => sesionDesdeClaims({
       ...base,

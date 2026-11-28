@@ -153,9 +153,15 @@ export function totalMinutos(registros: readonly RegistroHoraDesarrollo[]): numb
   return registros.reduce((suma, registro) => suma + minutosRegistro(registro), 0);
 }
 
+function esFechaValida(fecha: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
+  const valor = new Date(`${fecha}T00:00:00Z`);
+  return Number.isFinite(valor.getTime()) && valor.toISOString().slice(0, 10) === fecha;
+}
+
 export function validarHoraDesarrollo(datos: DatosHoraDesarrollo): string | null {
   if (!datos.proyecto.trim()) return 'Ingresá el proyecto o sistema.';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(datos.fecha)) return 'Ingresá una fecha de trabajo válida.';
+  if (!esFechaValida(datos.fecha)) return 'Ingresá una fecha de trabajo válida.';
   if (!datos.modulo.trim()) return 'Ingresá el módulo trabajado.';
   if (!ACTIVIDADES_DESARROLLO.includes(datos.actividad)) return 'Elegí un tipo de actividad.';
   if (!datos.descripcion.trim()) return 'Describí el trabajo realizado.';

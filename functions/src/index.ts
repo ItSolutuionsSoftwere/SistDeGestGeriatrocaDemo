@@ -150,7 +150,13 @@ export const actualizarUsuario = onCall(async (request) => {
     rol,
     activo,
     permisos,
+    // El claim interno no puede otorgarse desde la UI, pero sí debe conservarse.
+    itSolutions: destino.customClaims?.['itSolutions'] === true,
   });
+
+  // Los tokens ya emitidos siguen vigentes hasta que se revocan: un baja de rol/estado
+  // debe surtir efecto inmediato también en las reglas de Firestore.
+  await admin.auth().revokeRefreshTokens(uid);
 
   await db.collection('usuarios').doc(uid).set({
     rol,

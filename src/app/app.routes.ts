@@ -6,6 +6,7 @@ export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: 'login',
+    title: 'Iniciar sesión · IT Solutions Software',
     loadComponent: () => import('./core/auth/login/login.component').then((m) => m.LoginComponent),
   },
   {
@@ -15,68 +16,83 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
+        title: 'Dashboard · IT Solutions Software',
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'ayuda',
+        title: 'Ayuda · IT Solutions Software',
         loadComponent: () => import('./features/ayuda/ayuda').then((m) => m.Ayuda),
       },
       {
         path: 'configuracion',
+        title: 'Configuración · IT Solutions Software',
+        canActivate: [permisoGuard('configuracion.ver')],
         loadComponent: () => import('./features/configuracion/configuracion').then((m) => m.Configuracion),
       },
       {
         path: 'usuarios',
+        title: 'Usuarios · IT Solutions Software',
         canActivate: [permisoGuard('usuarios.ver')],
         loadComponent: () => import('./features/usuarios/usuarios').then((m) => m.Usuarios),
       },
       {
         path: 'residentes',
+        title: 'Residentes · IT Solutions Software',
         canActivate: [permisoGuard('residentes.ver')],
         loadComponent: () => import('./features/residentes/residentes').then((m) => m.Residentes),
       },
       {
         path: 'residentes/:id',
+        title: 'Detalle del residente · IT Solutions Software',
         canActivate: [permisoGuard('residentes.ver')],
         loadComponent: () => import('./features/residentes/residente-detalle').then((m) => m.ResidenteDetalle),
       },
       {
         path: 'habitaciones',
+        title: 'Habitaciones y camas · IT Solutions Software',
         canActivate: [permisoGuard('habitaciones.ver')],
         loadComponent: () => import('./features/habitaciones/habitaciones').then((m) => m.Habitaciones),
       },
       {
         path: 'habitaciones/:id',
+        title: 'Detalle de habitación · IT Solutions Software',
         canActivate: [permisoGuard('habitaciones.ver')],
         loadComponent: () => import('./features/habitaciones/habitacion-detalle').then((m) => m.HabitacionDetalle),
       },
       {
         path: 'personal',
+        title: 'Personal · IT Solutions Software',
         canActivate: [permisoGuard('personal.ver')],
         loadComponent: () => import('./features/personal/personal').then((m) => m.PersonalListado),
       },
       {
         path: 'personal/:id',
+        title: 'Detalle del personal · IT Solutions Software',
         canActivate: [permisoGuard('personal.ver')],
         loadComponent: () => import('./features/personal/personal-detalle').then((m) => m.PersonalDetalle),
       },
       {
         path: 'cuidados',
+        title: 'Cuidados · IT Solutions Software',
         canActivate: [permisoGuard('cuidados.ver')],
         loadComponent: () => import('./features/cuidados/cuidados').then((m) => m.Cuidados),
       },
       {
         path: 'medicamentos',
+        title: 'Medicamentos · IT Solutions Software',
         canActivate: [permisoGuard('medicamentos.ver')],
         loadComponent: () => import('./features/medicamentos/medicamentos').then((m) => m.Medicamentos),
       },
       {
         path: 'administracion',
+        title: 'Administración · IT Solutions Software',
         canActivate: [permisoGuard('administracion.ver')],
         loadComponent: () => import('./features/administracion/administracion').then((m) => m.Administracion),
       },
       {
         path: 'informes',
+        title: 'Informes · IT Solutions Software',
         canActivate: [permisoGuard('reportes.ver')],
         loadComponent: () => import('./features/informes/informes').then((m) => m.Informes),
       },

@@ -17,7 +17,6 @@ import {
   valorEstimado,
 } from './hora-desarrollo.model';
 import { HorasDesarrolloService } from './horas-desarrollo.service';
-import { descargarInformePdf } from './horas-desarrollo.pdf';
 
 function hoy(): string {
   return new Date().toLocaleDateString('sv-SE');
@@ -253,22 +252,37 @@ export class HorasDesarrollo implements OnInit, OnDestroy {
   async pausarCronometro(): Promise<void> {
     const activo = this.registroEnCurso();
     if (!activo) return;
-    await this.service.pausarCronometro(activo);
-    this.mensaje.set('Cronómetro pausado.');
-    await this.cargar();
+    this.guardando.set(true);
+    try {
+      await this.service.pausarCronometro(activo);
+      this.mensaje.set('Cronómetro pausado.');
+      await this.cargar();
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.guardando.set(false);
+    }
   }
 
   async reanudarCronometro(): Promise<void> {
     const activo = this.registroEnCurso();
     if (!activo) return;
-    await this.service.reanudarCronometro(activo);
-    this.mensaje.set('Cronómetro reanudado.');
-    await this.cargar();
+    this.guardando.set(true);
+    try {
+      await this.service.reanudarCronometro(activo);
+      this.mensaje.set('Cronómetro reanudado.');
+      await this.cargar();
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.guardando.set(false);
+    }
   }
 
   async finalizarCronometro(): Promise<void> {
     const activo = this.registroEnCurso();
     if (!activo) return;
+    this.guardando.set(true);
     try {
       const finalizado = await this.service.finalizarCronometro(activo);
       this.registroEnCurso.set(null);
@@ -279,6 +293,8 @@ export class HorasDesarrollo implements OnInit, OnDestroy {
       await this.cargar();
     } catch (e) {
       this.error.set((e as Error).message);
+    } finally {
+      this.guardando.set(false);
     }
   }
 
@@ -319,8 +335,9 @@ export class HorasDesarrollo implements OnInit, OnDestroy {
     }
   }
 
-  descargarInforme(): void {
+  async descargarInforme(): Promise<void> {
     this.error.set('');
+    const { descargarInformePdf } = await import('./horas-desarrollo.pdf');
     descargarInformePdf({
       proyecto: this.filtros().proyecto,
       desde: this.filtros().desde,
