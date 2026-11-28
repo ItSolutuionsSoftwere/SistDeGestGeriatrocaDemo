@@ -18,6 +18,8 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - Alta, edición, activación y desactivación de usuarios desde la UI (listado, búsqueda, validaciones, estados y confirmación)
 - Residentes: alta, edición, estados, ingreso/egreso, búsqueda, filtro por estado y ficha general
 - Contactos responsables: alta, edición y borrado dentro de la ficha del residente
+- Habitaciones: alta, edición, capacidad, estado, búsqueda/filtro y detalle con camas
+- Camas: alta, cambio de estado y asignación/liberación de residentes con `writeBatch` (operación atómica)
 - Cloud Functions `crearUsuario` y `actualizarUsuario`: la residencia siempre se toma del claim del administrador, nunca del cliente
 - Componentes compartidos: `state-view`, `confirm-dialog` y `search-field`
 - Reglas de Firestore y Storage con aislamiento por `residenciaId`

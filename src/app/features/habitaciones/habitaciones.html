@@ -1,0 +1,63 @@
+<h1 class="titulo">Habitaciones y camas</h1>
+<p class="subtitulo">Habitaciones, capacidad, disponibilidad y asignación de residentes.</p>
+
+<div class="barra">
+  <app-search-field [value]="filtro()" (valueChange)="filtro.set($event)" placeholder="Buscar habitación"></app-search-field>
+  <select class="filtro" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+  </select>
+  @if (puedeEditar()) {
+    <button type="button" class="primario" (click)="abrirNuevo()">Nueva habitación</button>
+  }
+</div>
+
+@if (error() && !formularioAbierto()) { <p class="error">{{ error() }}</p> }
+
+@if (formularioAbierto()) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h2>{{ editando() ? 'Editar habitación' : 'Nueva habitación' }}</h2>
+    <div class="campos">
+      <label>Número<input type="text" formControlName="numero"></label>
+      <label>Capacidad<input type="number" min="1" formControlName="capacidad"></label>
+      <label>Estado
+        <select formControlName="estado">
+          @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+        </select>
+      </label>
+      <label>Notas<input type="text" formControlName="notas"></label>
+    </div>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <div class="acciones">
+      <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">Guardar</button>
+    </div>
+  </form>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filtradas().length === 0"></app-state-view>
+
+  @if (!cargando() && filtradas().length > 0) {
+    <table>
+      <thead>
+        <tr><th>Habitación</th><th>Capacidad</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        @for (habitacion of filtradas(); track habitacion.id) {
+          <tr>
+            <td>{{ habitacion.numero }}</td>
+            <td>{{ habitacion.capacidad }}</td>
+            <td><span class="chip" [class.activo]="habitacion.estado === 'Disponible'">{{ habitacion.estado }}</span></td>
+            <td>
+              <a class="enlace" [routerLink]="['/habitaciones', habitacion.id]">Ver camas</a>
+              @if (puedeEditar()) {
+                <button type="button" class="enlace" (click)="abrirEditar(habitacion)">Editar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

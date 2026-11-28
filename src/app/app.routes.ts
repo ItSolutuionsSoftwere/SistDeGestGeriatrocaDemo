@@ -36,6 +36,16 @@ export const routes: Routes = [
         canActivate: [permisoGuard('residentes.ver')],
         loadComponent: () => import('./features/residentes/residente-detalle').then((m) => m.ResidenteDetalle),
       },
+      {
+        path: 'habitaciones',
+        canActivate: [permisoGuard('habitaciones.ver')],
+        loadComponent: () => import('./features/habitaciones/habitaciones').then((m) => m.Habitaciones),
+      },
+      {
+        path: 'habitaciones/:id',
+        canActivate: [permisoGuard('habitaciones.ver')],
+        loadComponent: () => import('./features/habitaciones/habitacion-detalle').then((m) => m.HabitacionDetalle),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

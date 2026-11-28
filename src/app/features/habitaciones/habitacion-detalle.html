@@ -1,0 +1,96 @@
+<a routerLink="/habitaciones" class="volver">← Volver a habitaciones</a>
+
+@if (cargando()) {
+  <app-state-view [cargando]="true"></app-state-view>
+} @else {
+  @if (error() && !habitacion()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (habitacion(); as h) {
+    <h1 class="titulo">Habitación {{ h.numero }}</h1>
+    <p class="subtitulo">Capacidad: {{ h.capacidad }} · Estado: <strong>{{ h.estado }}</strong></p>
+
+    <section class="camas">
+      <div class="cabecera">
+        <h2>Camas</h2>
+        @if (puedeEditar()) {
+          <button type="button" class="primario" (click)="abrirNuevaCama()">Nueva cama</button>
+        }
+      </div>
+
+      @if (error()) { <p class="error">{{ error() }}</p> }
+
+      @if (formularioAbierto()) {
+        <form class="panel" [formGroup]="form" (ngSubmit)="guardarCama()">
+          <h3>Nueva cama</h3>
+          <div class="campos">
+            <label>Número<input type="text" formControlName="numero"></label>
+            <label>Estado
+              <select formControlName="estado">
+                @for (estado of estadosCama; track estado) { <option [value]="estado">{{ estado }}</option> }
+              </select>
+            </label>
+          </div>
+          <div class="acciones">
+            <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="primario" [disabled]="guardando()">Guardar</button>
+          </div>
+        </form>
+      }
+
+      <app-state-view [error]="error()" [vacio]="camas().length === 0"></app-state-view>
+
+      @if (camas().length > 0) {
+        <table>
+          <thead>
+            <tr><th>Cama</th><th>Estado</th><th>Residente</th><th>Asignación</th></tr>
+          </thead>
+          <tbody>
+            @for (cama of camas(); track cama.id) {
+              <tr>
+                <td>{{ cama.numero }}</td>
+                <td>
+                  @if (puedeEditar()) {
+                    <select [value]="cama.estado" (change)="cambiarEstadoCama(cama, $event)">
+                      @for (estado of estadosCama; track estado) { <option [value]="estado">{{ estado }}</option> }
+                    </select>
+                  } @else {
+                    {{ cama.estado }}
+                  }
+                </td>
+                <td>{{ cama.residenteId ? nombreResidente(cama.residenteId) : '—' }}</td>
+                <td>
+                  @if (puedeEditar()) {
+                    @if (cama.residenteId) {
+                      <button type="button" class="enlace" (click)="pedirLiberar(cama)">Liberar</button>
+                    } @else {
+                      <select
+                        [value]="seleccion()[cama.id] || ''"
+                        (change)="seleccionar(cama.id, $event)"
+                        aria-label="Seleccionar residente">
+                        <option value="">Seleccionar residente…</option>
+                        @for (residente of residentesDisponibles(cama); track residente.id) {
+                          <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+                        }
+                      </select>
+                      <button type="button" class="enlace" (click)="asignar(cama)">Asignar</button>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+}
+
+<app-confirm-dialog
+  [abierto]="!!confirmando()"
+  titulo="Liberar cama"
+  mensaje="¿Liberás la cama y quitás la asignación del residente?"
+  textoConfirmar="Liberar"
+  (confirmar)="confirmarLiberar()"
+  (cancelar)="confirmando.set(null)">
+</app-confirm-dialog>
