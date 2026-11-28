@@ -12,4 +12,6 @@ export interface UsuarioSesion {
   residenciaId: string;
   rol: Rol;
   permisos: Permiso[];
+  /** true solo para personal interno de IT Solutions; habilita el control interno. */
+  itSolutions: boolean;
 }

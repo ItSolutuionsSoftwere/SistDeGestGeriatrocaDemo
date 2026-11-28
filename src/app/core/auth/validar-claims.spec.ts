@@ -20,6 +20,20 @@ describe('sesión construida desde custom claims', () => {
     expect(sesion.rol).toBe('Cuidador');
     expect(sesion.permisos).toContain('medicamentos.administrar');
     expect(sesion.permisos).not.toContain('medicamentos.editar');
+    expect(sesion.itSolutions).toBe(false);
+  });
+
+  it('reconoce el claim interno itSolutions solo cuando es true', () => {
+    const sesion = sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, itSolutions: true },
+    });
+
+    expect(sesion.itSolutions).toBe(true);
+    expect(sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, itSolutions: 'true' },
+    }).itSolutions).toBe(false);
   });
 
   it('respeta permisos explícitos y descarta valores desconocidos', () => {

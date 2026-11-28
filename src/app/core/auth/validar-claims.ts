@@ -38,5 +38,6 @@ export function sesionDesdeClaims(datos: {
     residenciaId,
     rol,
     permisos,
+    itSolutions: datos.claims['itSolutions'] === true,
   };
 }

@@ -52,6 +52,15 @@ describe('reglas de Firestore: invariantes de aislamiento', () => {
     expect(seccion).toContain('request.resource.data.autorUid == request.auth.uid');
     expect(seccion).toContain('allow update, delete: if false');
   });
+
+  it('reserva el registro de horas de desarrollo al personal interno de IT Solutions', () => {
+    expect(reglas).toContain('request.auth.token.itSolutions == true');
+    const seccion = bloque('match /horasDesarrollo/{id}', 'match /configuracionDesarrollo/{id}');
+    expect(seccion).toContain('allow read: if esPersonalITs()');
+    expect(seccion).toContain('request.resource.data.autorUid == request.auth.uid');
+    expect(seccion).toContain('allow delete: if esPersonalITs()');
+    expect(bloque('match /configuracionDesarrollo/{id}', '\n  }\n}')).toContain('allow read, write: if esPersonalITs()');
+  });
 });
 
 describe('reglas de Storage: invariantes de aislamiento', () => {

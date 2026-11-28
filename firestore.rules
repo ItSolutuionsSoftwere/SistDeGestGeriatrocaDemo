@@ -43,6 +43,11 @@ service cloud.firestore {
       return esDeMiResidencia(resource.data.residenciaId);
     }
 
+    // Control interno: solo personal de IT Solutions (claim itSolutions), nunca clientes.
+    function esPersonalITs() {
+      return activo() && request.auth.token.itSolutions == true;
+    }
+
     function residenteDeMiResidencia(residenteId) {
       return residenteId is string && residenteId.size() > 0
              && exists(/databases/$(database)/documents/residentes/$(residenteId))
@@ -268,6 +273,23 @@ service cloud.firestore {
     match /auditoria/{id} {
       allow read: if lecturaPropia() && rolEn(['Administrador']);
       allow write: if false;
+    }
+
+    // Control interno IT Solutions: registros de horas y valor de referencia.
+    // Ningún usuario de cliente puede leerlos aunque sea Administrador de su residencia.
+    match /horasDesarrollo/{id} {
+      allow read: if esPersonalITs();
+      allow create: if esPersonalITs()
+                    && request.resource.data.residenciaId == residenciaDelUsuario()
+                    && request.resource.data.autorUid == request.auth.uid;
+      allow update: if esPersonalITs()
+                    && resource.data.residenciaId == residenciaDelUsuario()
+                    && request.resource.data.residenciaId == residenciaDelUsuario();
+      allow delete: if esPersonalITs() && resource.data.residenciaId == residenciaDelUsuario();
+    }
+
+    match /configuracionDesarrollo/{id} {
+      allow read, write: if esPersonalITs();
     }
   }
 }
