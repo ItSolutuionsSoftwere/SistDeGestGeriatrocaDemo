@@ -1,3 +1,5 @@
+import { VERSION_SISTEMA } from '../../core/version';
+
 export interface SeccionManual {
   titulo: string;
   parrafos: string[];
@@ -108,8 +110,8 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
     titulo: 'Configuración',
     parrafos: [
       'El Administrador puede cargar el nombre del sistema, los saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (imagen de hasta 5 MB).',
-      'El sistema arranca sin imagen: muestra la marca *IT / Solutions - Software*. Para reemplazarla, usá el único bloque *Logo de la institución*: presioná *Examinar* o hacé clic sobre la vista previa, elegí el archivo y guardá.',
-      'Desde ese mismo bloque podés *Quitar imagen* para volver a la marca por defecto. Arriba del formulario hay un panel *Datos de la institución* que muestra el logo y toda la información guardada.',
+      'El sistema arranca sin imagen: muestra la marca *IT / Solutions - Software*. Para reemplazarla, usá el único bloque *Logo de la institución*: presioná *Examinar* o hacé clic sobre el logo del panel *Datos de la institución*, arriba; elegí el archivo y guardá.',
+      'Desde ese mismo bloque podés *Quitar imagen* para volver a la marca por defecto. Arriba del formulario hay un panel *Datos de la institución* que muestra el logo y toda la información guardada, y justo debajo se indica la versión actual del sistema.',
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
       'En la pestaña Usuarios y permisos se dan de alta, editan y desactivan los usuarios de la residencia. Solo aparece si tu perfil tiene el permiso usuarios.ver.',
@@ -133,12 +135,12 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
 
 export const NOVEDADES: readonly Novedad[] = [
   {
-    version: '1.10.0',
+    version: VERSION_SISTEMA,
     fecha: '2026-11',
     titulo: 'Marca por defecto y logo en una sola opción',
     cambios: [
       'El sistema arranca sin imagen de residencia: muestra la marca *IT / Solutions - Software* acorde al tema cálido.',
-      'Configuración tiene un solo bloque *Logo de la institución* con *Examinar* y *Quitar imagen*.',
+      'Configuración tiene un solo bloque *Logo de la institución* con *Examinar* y *Quitar imagen*, sin vista previa duplicada; en ese espacio ahora se muestra la versión actual del sistema.',
     ],
   },
   {

@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { VERSION_SISTEMA } from '../../core/version';
 import { BrandingService } from '../../core/services/branding.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
 import { Usuarios } from '../usuarios/usuarios';
@@ -27,6 +28,7 @@ export class Configuracion implements OnInit {
   error = signal('');
   previsualizacion = signal(this.branding.urlLogo);
 
+  readonly versionSistema = VERSION_SISTEMA;
   readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
   readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
   readonly seccion = signal<'datos' | 'usuarios'>('datos');

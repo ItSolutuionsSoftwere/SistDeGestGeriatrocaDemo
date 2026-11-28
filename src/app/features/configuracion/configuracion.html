@@ -57,22 +57,9 @@
     </section>
 
     <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
-      <div class="logo-preview">
-        <button type="button" class="logo-click" (click)="logoInput.click()"
-                aria-label="Cambiar logo de la institución" title="Cambiar logo">
-          @if (previsualizacion()) {
-            <img [src]="previsualizacion()" alt="Vista previa del logo de la residencia">
-          } @else {
-            <span class="logo-texto" role="img" aria-label="IT Solutions Software">
-              <span class="marca-it">IT</span>
-              <span class="marca-rest">Solutions - Software</span>
-            </span>
-          }
-        </button>
-        <div>
-          <strong>Vista previa del logo</strong>
-          <small>Se muestra en el menú lateral, el encabezado y el dashboard.</small>
-        </div>
+      <div class="version-sistema" aria-label="Versión del sistema">
+        <span>Versión actual del sistema</span>
+        <strong>{{ versionSistema }}</strong>
       </div>
 
       <label>
