@@ -1,5 +1,5 @@
 <h1 class="titulo">Dashboard</h1>
-<p class="bienvenida">Hola, {{ usuario()?.nombre }}. Resumen operativo de la residencia.</p>
+<p class="bienvenida">Hola, {{ usuario()?.nombre }}. Resumen operativo de {{ nombreResidencia() }}.</p>
 
 @if (cargando()) {
   <p class="estado">Cargando resumen…</p>

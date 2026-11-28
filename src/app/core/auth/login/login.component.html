@@ -1,18 +1,27 @@
 <div class="login-page">
+  <button class="tema-login" type="button" (click)="alternarTema()"
+          [attr.aria-label]="tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'">
+    <span class="material-symbols-outlined">{{ tema() === 'oscuro' ? 'light_mode' : 'dark_mode' }}</span>
+  </button>
+
   <main class="login-card">
 
     <!-- Columna izquierda: blanca -->
     <div class="login-left">
       <div class="login-left-top">
         <div class="login-logo">
-          <span class="material-symbols-outlined logo-icon">computer</span>
+          <img [src]="logoUrl()" alt="Logo de {{ branding().nombre }}">
         </div>
-        <h1 class="login-title">Sistema Integral de Gestión para Residencias Geriátricas</h1>
-        <p class="login-subtitle">IT Solutions Software</p>
+        <h1 class="login-title">{{ branding().nombre }}</h1>
+        <p class="login-subtitle">{{ branding().subtitulo }}</p>
       </div>
       <div class="login-left-footer">
+        @if (branding().telefono || branding().email) {
+          <p class="login-contact">
+            Contacto: {{ branding().telefono }}{{ branding().telefono && branding().email ? ' · ' : '' }}{{ branding().email }}
+          </p>
+        }
         <p class="login-dev">Desarrollado por IT Solutions Software</p>
-        <p class="login-contact">Contacto: [configurar]</p>
       </div>
     </div>
 
@@ -22,8 +31,8 @@
 
         <!-- Logo mobile -->
         <div class="login-mobile-logo">
-          <span class="material-symbols-outlined" style="font-size:32px">computer</span>
-          <span>IT Solutions Software</span>
+          <img [src]="logoUrl()" alt="Logo de {{ branding().nombre }}">
+          <span>{{ branding().nombre }}</span>
         </div>
 
         <div class="login-heading">

@@ -1,17 +1,31 @@
 <h1 class="titulo">Configuración de la residencia</h1>
-<p class="subtitulo">Datos institucionales de la residencia asociada a tu usuario.</p>
+<p class="subtitulo">Datos institucionales que se muestran al iniciar sesión y en el panel.</p>
 
 @if (cargando()) {
   <p class="estado">Cargando…</p>
 } @else {
   <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
+    <div class="logo-preview">
+      <img [src]="previsualizacion()" alt="Vista previa del logo de la residencia">
+      <div>
+        <strong>Vista previa del logo</strong>
+        <small>Se muestra en el ingreso y en el menú lateral.</small>
+      </div>
+    </div>
+
     <label>
       Nombre de la residencia
-      <input type="text" formControlName="nombre" autocomplete="organization">
+      <input type="text" formControlName="nombre" autocomplete="organization"
+             placeholder="Nombre que se mostrará en el ingreso">
     </label>
     @if (f['nombre'].invalid && f['nombre'].touched) {
       <span class="error-campo">El nombre es requerido.</span>
     }
+
+    <label>
+      Subtítulo o lema
+      <input type="text" formControlName="subtitulo" placeholder="Ej.: Gestión integral del cuidado">
+    </label>
 
     <label>
       Teléfono
@@ -27,15 +41,45 @@
     }
 
     <label>
-      URL del logo
-      <input type="url" formControlName="logoUrl" placeholder="https://…">
+      Dirección
+      <input type="text" formControlName="direccion" autocomplete="street-address">
     </label>
 
+    <label>
+      Logo (archivo de imagen, máximo 5 MB)
+      <input type="file" accept="image/*" (change)="subirLogo($event)">
+    </label>
+    @if (subiendoLogo()) { <span class="estado">Subiendo logo…</span> }
+
+    <label>
+      URL del logo
+      <input type="url" formControlName="logoUrl" placeholder="https://… o branding/logo.svg">
+      <small>También podés pegar aquí una URL. Si se sube un archivo, este campo se completa solo.</small>
+    </label>
+
+    <button type="button" class="secundario" (click)="usarLogoLocal()">Usar logo por defecto</button>
+
+    @if (!puedeEditar()) {
+      <p class="aviso">Podés consultar los datos. Solo un Administrador puede guardarlos.</p>
+    }
     @if (error()) { <p class="error">{{ error() }}</p> }
     @if (mensaje()) { <p class="ok">{{ mensaje() }}</p> }
 
-    <button type="submit" [disabled]="guardando()">
+    <button type="submit" [disabled]="guardando() || !puedeEditar()">
       {{ guardando() ? 'Guardando…' : 'Guardar' }}
     </button>
   </form>
+
+  <section class="formulario tema">
+    <h2>Apariencia</h2>
+    <p>Elegí cómo se ve la aplicación en este dispositivo.</p>
+    <div class="opciones-tema">
+      <button type="button" [class.activo]="tema() === 'claro'" (click)="cambiarTema('claro')">
+        <span class="material-symbols-outlined">light_mode</span> Claro
+      </button>
+      <button type="button" [class.activo]="tema() === 'oscuro'" (click)="cambiarTema('oscuro')">
+        <span class="material-symbols-outlined">dark_mode</span> Oscuro
+      </button>
+    </div>
+  </section>
 }

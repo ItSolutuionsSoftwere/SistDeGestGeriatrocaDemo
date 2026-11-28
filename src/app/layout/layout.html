@@ -1,10 +1,10 @@
 <div class="shell">
   <aside class="sidebar" [class.abierto]="menuAbierto()">
     <div class="brand">
-      <span class="material-symbols-outlined brand-icon">elderly</span>
+      <img class="brand-logo" [src]="logoUrl()" alt="Logo de {{ nombreResidencia() }}">
       <div>
-        <strong>IT Solutions Software</strong>
-        <small>Gestión geriátrica</small>
+        <strong>{{ nombreResidencia() }}</strong>
+        <small>{{ subtituloResidencia() }}</small>
       </div>
     </div>
 
@@ -51,8 +51,12 @@
       </button>
       <div class="header-info">
         <strong>{{ usuario()?.nombre }}</strong>
-        <small>{{ usuario()?.rol }} · Residencia: {{ usuario()?.residenciaId }}</small>
+        <small>{{ usuario()?.rol }} · {{ nombreResidencia() }}</small>
       </div>
+      <button class="tema-btn" type="button" (click)="alternarTema()"
+              [attr.aria-label]="tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'">
+        <span class="material-symbols-outlined">{{ tema() === 'oscuro' ? 'light_mode' : 'dark_mode' }}</span>
+      </button>
       <button class="logout-btn" type="button" (click)="logout()">
         <span class="material-symbols-outlined">logout</span> Salir
       </button>

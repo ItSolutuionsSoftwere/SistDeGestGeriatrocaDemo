@@ -22,3 +22,98 @@ body {
   direction: ltr;
   -webkit-font-smoothing: antialiased;
 }
+
+.login-logo img { width: 112px; height: 112px; object-fit: contain; }
+.login-mobile-logo img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.tema-login {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #d7dde3;
+  border-radius: 50%;
+  background: #fff;
+  color: #0d9488;
+  cursor: pointer;
+}
+
+/* ── Modo oscuro ───────────────────────────────────────────────────────── */
+/* Se aplica desde ThemeService sobre <html>. Las reglas de componentes siguen
+   intactas; aquí solo se ajustan superficies y textos para que todo sea legible. */
+[data-tema='oscuro'] body,
+[data-tema='oscuro'] .shell,
+[data-tema='oscuro'] .login-page { background: #0b1220; color: #e2e8f0; }
+
+[data-tema='oscuro'] :is(
+  .header, .formulario, .panel, .tabla, .tarjeta, .resumen div,
+  .bloque, .contactos, .camas, .datos, .tema-login
+) {
+  background: #16213a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-tema='oscuro'] .login-left {
+  background: #16213a;
+  border-color: #334155;
+}
+
+[data-tema='oscuro'] .login-right { background: #0f766e; }
+
+[data-tema='oscuro'] :is(
+  .titulo, .subtitulo, .bienvenida, .estado, .header-info small,
+  .tarjeta h2, .resumen span, .datos span, .login-dev, .login-contact,
+  .login-subtitle, .formulario p, .formulario label, .aviso
+) { color: #cbd5e1; }
+
+[data-tema='oscuro'] :is(.titulo, .tarjeta .dato, .resumen strong) { color: #5eead4; }
+
+[data-tema='oscuro'] .login-title { color: #5eead4; }
+
+[data-tema='oscuro'] th {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+[data-tema='oscuro'] :is(td, th) { border-color: #334155; }
+
+[data-tema='oscuro'] :is(input, select, textarea) {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+[data-tema='oscuro'] :is(button.enlace, a.enlace, .volver, .logout-btn, .tema-btn, .tema-login) {
+  color: #5eead4;
+}
+
+[data-tema='oscuro'] .nav a.activo {
+  background: #5eead4;
+  color: #0b1220;
+}
+
+[data-tema='oscuro'] .opciones-tema button {
+  background: #0f172a;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+[data-tema='oscuro'] .opciones-tema button.activo {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #fff;
+}
+
+[data-tema='oscuro'] .login-logo img,
+[data-tema='oscuro'] .login-mobile-logo img,
+[data-tema='oscuro'] .brand-logo { background: #fff; }

@@ -85,6 +85,13 @@ Pendiente conocido: `crearUsuario` crea el usuario en Auth antes de escribir el 
 
 Todos los valores versionados son `REEMPLAZAR_*`, excepto el entorno de emuladores, que usa el proyecto ficticio `demo-geriatrico` (prefijo `demo-`: Firebase CLI nunca lo trata como proyecto real). `.firebaserc` y `serviceAccount*.json` están ignorados. `firebase.json` define emuladores Auth 9099, Functions 5001, Firestore 8080, Hosting 5000 y Storage 9199.
 
+## Identidad visual y tema
+
+- `public/branding.json` + `public/branding/logo.svg` definen el nombre, subtítulo y logo que se ven **antes del login**. Son archivos públicos sin datos clínicos; se editan a mano cuando se prepara el despliegue de una residencia.
+- Después del login, `ConfiguraciónService` lee `residencias/{residenciaId}` y aplica nombre, subtítulo, contacto y logo a `BrandingService` (signal global). El sidebar, el encabezado y el dashboard lo reflejan sin recargar.
+- La carga de logo usa Storage en `residencias/{residenciaId}/logo-*.{ext}`; la ruta la fija el claim, no el formulario. Las reglas limitan el archivo a 5 MB y la UI valida que sea imagen.
+- `ThemeService` aplica `data-tema` sobre `<html>` y guarda solo la preferencia visual en `localStorage`. Las reglas de estilo oscuro están centralizadas en `src/styles.css`; la autoridad sigue siendo Firebase/claims.
+
 ## Scripts
 
 ```

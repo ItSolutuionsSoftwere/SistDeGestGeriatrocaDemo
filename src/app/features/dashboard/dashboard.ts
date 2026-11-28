@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { BrandingService } from '../../core/services/branding.service';
 import { AdministracionService } from '../administracion/administracion.service';
 import { MovimientoEconomico } from '../administracion/movimiento.model';
 import { CuidadosService } from '../cuidados/cuidados.service';
@@ -26,8 +27,10 @@ export class Dashboard implements OnInit {
   private readonly administracionService = inject(AdministracionService);
   private readonly cuidadosService = inject(CuidadosService);
   private readonly medicamentosService = inject(MedicamentosService);
+  private readonly branding = inject(BrandingService);
 
   readonly usuario = this.auth.usuario;
+  readonly nombreResidencia = computed(() => this.branding.datos().nombre);
   readonly verResidentes = computed(() => this.auth.tienePermiso('residentes.ver'));
   readonly verHabitaciones = computed(() => this.auth.tienePermiso('habitaciones.ver'));
   readonly verAdministracion = computed(() => this.auth.tienePermiso('administracion.ver'));

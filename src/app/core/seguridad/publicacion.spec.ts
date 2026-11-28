@@ -74,6 +74,13 @@ describe('preparación para publicación controlada', () => {
     expect(gitignore).toContain('serviceAccount*.json');
   });
 
+  it('incluye la identidad visual configurable antes del login', () => {
+    const branding = json<{ nombre: string; logoUrl: string }>('public/branding.json');
+    expect(branding.nombre.length).toBeGreaterThan(0);
+    expect(branding.logoUrl.length).toBeGreaterThan(0);
+    expect(existsSync(resolve(process.cwd(), 'public/branding/logo.svg'))).toBe(true);
+  });
+
   it('incluye la documentación de entrega y operación', () => {
     const documentos = [
       'docs/AUDITORIA_SEGURIDAD.md',

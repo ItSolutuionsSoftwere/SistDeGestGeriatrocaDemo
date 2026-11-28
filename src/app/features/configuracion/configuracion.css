@@ -42,3 +42,62 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 .estado { color: #64748b; }
 .error-campo, .error { color: #b91c1c; font-size: 12px; margin: 0; }
 .ok { color: #047857; font-size: 13px; margin: 0; }
+
+.logo-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eceef0;
+}
+
+.logo-preview img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid #eceef0;
+  background: #fff;
+}
+
+.logo-preview strong { display: block; font-size: 14px; }
+.logo-preview small { display: block; font-size: 12px; color: #64748b; margin-top: 2px; }
+
+label small { font-weight: 400; color: #64748b; }
+
+button.secundario {
+  align-self: flex-start;
+  background: none;
+  color: #0d9488;
+  border: 1px solid #0d9488;
+  padding: 8px 14px;
+}
+
+.aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+}
+
+.tema h2 { margin: 0 0 4px; font-size: 18px; }
+.tema p { margin: 0 0 14px; font-size: 13px; color: #64748b; }
+
+.opciones-tema { display: flex; gap: 10px; }
+
+.opciones-tema button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  color: #475569;
+  border: 1px solid #d7dde3;
+}
+
+.opciones-tema button.activo {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #fff;
+}
