@@ -69,15 +69,17 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 
 ## Dashboard e informes
 
-- El dashboard muestra la hora actual en tiempo real y un saludo (*Buenos días*, *Buenas tardes* o *Buenas noches*) con el nombre del sistema y el nombre del usuario.
+- El dashboard muestra la hora actual en tiempo real y un saludo con el nombre de la empresa y el nombre del sistema. El nombre del usuario aparece en la línea de detalle.
 - Los datos de la institución contratante se consultan dentro de **Configuración → Datos de la residencia**.
 - El nombre del sistema se cambia desde **Configuración → Nombre del sistema** y se refleja en el saludo sin recargar.
+- Los textos *Buen día*, *Buenas tardes*, etc. se cargan en **Configuración → Saludos de la pantalla principal**. Cada franja (mañana, tarde y noche) se edita por separado; si se deja vacía se usa el texto por defecto.
+- El nombre de la empresa del saludo es la **Razón social** si fue cargada; si no, se usa el **Nombre de la institución**.
 - El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.
 - En Informes podés filtrar listados y exportar CSV (BOM UTF-8, separador `;`). La exportación respeta los permisos y la residencia de la sesión.
 
 ## Configuración
 
-- El Administrador puede cargar nombre del sistema (saludo del dashboard), nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (archivo de imagen de hasta 5 MB o URL).
+- El Administrador puede cargar nombre del sistema, saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (archivo de imagen de hasta 5 MB o URL).
 - Arriba de esos campos, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada.
 - Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.
 - `public/branding.json` solo aporta un valor inicial que se reemplaza con los datos de Firestore al iniciar sesión; el login no muestra ninguno de los dos.

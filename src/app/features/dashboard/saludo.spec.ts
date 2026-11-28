@@ -17,4 +17,17 @@ describe('saludoPorHora', () => {
     expect(saludoPorHora(0)).toBe('Buenas noches');
     expect(saludoPorHora(4)).toBe('Buenas noches');
   });
+
+  it('aplica los textos configurados para cada franja', () => {
+    const personalizados = { manana: 'Buen día', tarde: 'Buenas tardes', noche: 'Buenas noches' };
+    expect(saludoPorHora(9, personalizados)).toBe('Buen día');
+    expect(saludoPorHora(15, personalizados)).toBe('Buenas tardes');
+    expect(saludoPorHora(22, personalizados)).toBe('Buenas noches');
+  });
+
+  it('usa el texto por defecto cuando la franja configurada está vacía', () => {
+    expect(saludoPorHora(9, { manana: '   ' })).toBe('Buenos días');
+    expect(saludoPorHora(15, { tarde: '' })).toBe('Buenas tardes');
+    expect(saludoPorHora(22, { noche: '' })).toBe('Buenas noches');
+  });
 });

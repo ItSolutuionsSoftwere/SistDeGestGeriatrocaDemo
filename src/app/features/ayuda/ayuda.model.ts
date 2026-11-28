@@ -96,7 +96,8 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
   {
     titulo: 'Dashboard e informes',
     parrafos: [
-      'El dashboard muestra la hora en tiempo real y un saludo (Buenos días, Buenas tardes o Buenas noches) con tu nombre y el nombre del sistema.',
+      'El dashboard muestra la hora en tiempo real y un saludo con el nombre de la empresa y el nombre del sistema.',
+      'El saludo de mañana, tarde y noche se edita en Configuración → Saludos de la pantalla principal. Si se deja vacío, se usa el texto por defecto.',
       'Los datos de la institución contratante se consultan en Configuración → Datos de la residencia.',
       'El nombre del sistema se edita en Configuración → Nombre del sistema y se actualiza en el saludo sin recargar.',
       'El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.',
@@ -106,7 +107,7 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
   {
     titulo: 'Configuración',
     parrafos: [
-      'El Administrador puede cargar el nombre del sistema, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (imagen de hasta 5 MB o URL).',
+      'El Administrador puede cargar el nombre del sistema, los saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (imagen de hasta 5 MB o URL).',
       'Arriba del formulario hay un panel *Datos de la institución* que muestra el logo y toda la información guardada.',
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
@@ -130,6 +131,15 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
 ];
 
 export const NOVEDADES: readonly Novedad[] = [
+  {
+    version: '1.8.0',
+    fecha: '2026-11',
+    titulo: 'Saludos personalizables',
+    cambios: [
+      'Los textos de mañana, tarde y noche se editan desde Configuración.',
+      'El saludo de la pantalla principal incluye el nombre de la empresa (razón social o nombre de la institución).',
+    ],
+  },
   {
     version: '1.7.0',
     fecha: '2026-11',

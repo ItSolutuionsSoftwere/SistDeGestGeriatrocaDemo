@@ -70,6 +70,26 @@
                placeholder="Razón social de la empresa contratante">
       </label>
 
+      <div class="grupo-saludos">
+        <strong>Saludos de la pantalla principal</strong>
+        <small>Se muestran junto al nombre de la empresa según la hora. Si se deja vacío, se usa el texto por defecto.</small>
+
+        <label>
+          Saludo de mañana (5 a 11 h)
+          <input type="text" formControlName="saludoManana" placeholder="Ej.: Buen día">
+        </label>
+
+        <label>
+          Saludo de tarde (12 a 19 h)
+          <input type="text" formControlName="saludoTarde" placeholder="Ej.: Buenas tardes">
+        </label>
+
+        <label>
+          Saludo de noche (20 a 4 h)
+          <input type="text" formControlName="saludoNoche" placeholder="Ej.: Buenas noches">
+        </label>
+      </div>
+
       <label>
         Nombre del sistema
         <input type="text" formControlName="nombreSistema"
@@ -87,8 +107,8 @@
 
       <label>
         Página web
-        <input type="url" formControlName="sitioWeb" autocomplete="url" placeholder="https://www.ejemplo.com.ar">
-        <small>Se muestra como enlace en los datos de la institución del dashboard.</small>
+        <input type="text" formControlName="sitioWeb" autocomplete="url" placeholder="https://www.ejemplo.com.ar">
+        <small>Se muestra como enlace en el panel Datos de la institución.</small>
       </label>
       @if (f['sitioWeb'].invalid && f['sitioWeb'].touched) {
         <span class="error-campo">Ingresá una dirección web válida.</span>
@@ -126,7 +146,7 @@
 
       <label>
         URL del logo
-        <input type="url" formControlName="logoUrl" placeholder="https://… o branding/logo.svg">
+        <input type="text" formControlName="logoUrl" placeholder="https://… o branding/logo.svg">
         <small>También podés pegar aquí una URL. Si se sube un archivo, este campo se completa solo.</small>
       </label>
 

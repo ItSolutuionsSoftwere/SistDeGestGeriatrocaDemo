@@ -49,6 +49,9 @@ export class Configuracion implements OnInit {
     this.form = this.fb.group({
       nombre: ['', Validators.required],
       razonSocial: [''],
+      saludoManana: [''],
+      saludoTarde: [''],
+      saludoNoche: [''],
       nombreSistema: ['', Validators.required],
       subtitulo: [''],
       sitioWeb: ['', Validators.pattern(/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i)],

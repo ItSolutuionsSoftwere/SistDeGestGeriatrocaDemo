@@ -3,6 +3,9 @@ import { Injectable, signal } from '@angular/core';
 export interface BrandingResidencia {
   nombre: string;
   razonSocial: string;
+  saludoManana: string;
+  saludoTarde: string;
+  saludoNoche: string;
   nombreSistema: string;
   subtitulo: string;
   sitioWeb: string;
@@ -17,9 +20,16 @@ const LOGO_POR_DEFECTO = 'branding/logo.svg';
 
 export const NOMBRE_SISTEMA_DEFECTO = 'Sistema de gestión y administración para residencias geriátricas';
 
+export const SALUDOS_POR_DEFECTO = {
+  saludoManana: 'Buenos días',
+  saludoTarde: 'Buenas tardes',
+  saludoNoche: 'Buenas noches',
+} as const;
+
 const BRANDING_LOCAL: BrandingResidencia = {
   nombre: 'Residencia Geriátrica',
   razonSocial: '',
+  ...SALUDOS_POR_DEFECTO,
   nombreSistema: NOMBRE_SISTEMA_DEFECTO,
   subtitulo: 'Gestión integral del cuidado',
   sitioWeb: '',

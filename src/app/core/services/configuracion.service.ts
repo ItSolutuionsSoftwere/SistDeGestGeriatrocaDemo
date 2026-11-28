@@ -3,12 +3,15 @@ import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { db, storage } from '../../firebase';
 import { AuthService } from '../auth/auth.service';
-import { BrandingService, NOMBRE_SISTEMA_DEFECTO } from './branding.service';
+import { BrandingService, NOMBRE_SISTEMA_DEFECTO, SALUDOS_POR_DEFECTO } from './branding.service';
 
 export interface ConfiguracionResidencia {
   id: string;
   nombre: string;
   razonSocial: string;
+  saludoManana: string;
+  saludoTarde: string;
+  saludoNoche: string;
   nombreSistema: string;
   subtitulo: string;
   sitioWeb: string;
@@ -43,6 +46,9 @@ export class ConfiguracionService {
       id,
       nombre: String(datos['nombre'] ?? ''),
       razonSocial: String(datos['razonSocial'] ?? ''),
+      saludoManana: String(datos['saludoManana'] ?? SALUDOS_POR_DEFECTO.saludoManana),
+      saludoTarde: String(datos['saludoTarde'] ?? SALUDOS_POR_DEFECTO.saludoTarde),
+      saludoNoche: String(datos['saludoNoche'] ?? SALUDOS_POR_DEFECTO.saludoNoche),
       nombreSistema: String(datos['nombreSistema'] ?? NOMBRE_SISTEMA_DEFECTO),
       subtitulo: String(datos['subtitulo'] ?? ''),
       sitioWeb: String(datos['sitioWeb'] ?? ''),

@@ -1,9 +1,9 @@
 <h1 class="titulo">Dashboard</h1>
 <section class="bienvenida-panel" aria-label="Saludo y hora actual">
   <div class="bienvenida-texto">
-    <p class="saludo">{{ saludo() }}, {{ usuario()?.nombre }}.</p>
+    <p class="saludo">{{ saludoCompleto() }}</p>
     <strong class="nombre-sistema">{{ nombreSistema() }}</strong>
-    <p class="detalle">Resumen operativo de {{ nombreResidencia() }} · {{ fecha() }}</p>
+    <p class="detalle">{{ usuario()?.nombre }} · Resumen operativo · {{ fecha() }}</p>
   </div>
   <div class="reloj">
     <span class="material-symbols-outlined">schedule</span>

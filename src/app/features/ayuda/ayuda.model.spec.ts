@@ -11,7 +11,7 @@ describe('contenido de ayuda', () => {
 
   it('mantiene el historial de novedades ordenado de la versión más reciente a la más antigua', () => {
     expect(NOVEDADES.length).toBeGreaterThan(0);
-    expect(NOVEDADES[0].version).toBe('1.7.0');
+    expect(NOVEDADES[0].version).toBe('1.8.0');
     expect(NOVEDADES.at(-1)?.version).toBe('1.0.0');
     expect(NOVEDADES.every((n) => n.cambios.length > 0)).toBe(true);
   });

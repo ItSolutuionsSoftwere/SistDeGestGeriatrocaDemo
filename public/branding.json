@@ -1,6 +1,9 @@
 {
   "nombre": "Residencia Geriátrica",
   "razonSocial": "",
+  "saludoManana": "Buenos días",
+  "saludoTarde": "Buenas tardes",
+  "saludoNoche": "Buenas noches",
   "nombreSistema": "Sistema de gestión y administración para residencias geriátricas",
   "subtitulo": "Gestión integral del cuidado",
   "sitioWeb": "",

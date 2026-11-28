@@ -32,6 +32,10 @@ export class Dashboard implements OnInit, OnDestroy {
 
   readonly usuario = this.auth.usuario;
   readonly nombreResidencia = computed(() => this.branding.datos().nombre);
+  readonly nombreEmpresa = computed(() => {
+    const datos = this.branding.datos();
+    return datos.razonSocial.trim() || datos.nombre;
+  });
   readonly nombreSistema = computed(() => this.branding.datos().nombreSistema);
   readonly ahora = signal(new Date());
   private reloj?: ReturnType<typeof setInterval>;
@@ -39,7 +43,16 @@ export class Dashboard implements OnInit, OnDestroy {
     this.ahora().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
   readonly fecha = computed(() =>
     this.ahora().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
-  readonly saludo = computed(() => saludoPorHora(this.ahora().getHours()));
+  readonly saludo = computed(() => saludoPorHora(this.ahora().getHours(), {
+    manana: this.branding.datos().saludoManana,
+    tarde: this.branding.datos().saludoTarde,
+    noche: this.branding.datos().saludoNoche,
+  }));
+  readonly saludoCompleto = computed(() => {
+    const empresa = this.nombreEmpresa().trim();
+    const final = /[.!?]$/.test(empresa) ? '' : '.';
+    return `${this.saludo()}, ${empresa}${final}`;
+  });
   readonly verResidentes = computed(() => this.auth.tienePermiso('residentes.ver'));
   readonly verHabitaciones = computed(() => this.auth.tienePermiso('habitaciones.ver'));
   readonly verAdministracion = computed(() => this.auth.tienePermiso('administracion.ver'));
