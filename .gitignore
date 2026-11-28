@@ -12,6 +12,8 @@
 /functions/lib
 /functions/.runtimeconfig.json
 firebase-debug.log
+firestore-debug.log
+storage-debug.log
 npm-debug.log
 yarn-error.log
 

@@ -74,7 +74,8 @@
 
    ```bash
    cp .firebaserc.example .firebaserc   # completar solo con proyectos de desarrollo/pruebas
-   npx firebase-tools emulators:start   # Auth 9099, Functions 5001, Firestore 8080, Hosting 5000, Storage 9199
+   npx firebase-tools emulators:start --project demo-geriatrico
+   # Auth 9099, Functions 5001, Firestore 8080, Hosting 5000, Storage 9199
    npm run serve:test                   # otra terminal; usa environment.emuladores.ts
    ```
 

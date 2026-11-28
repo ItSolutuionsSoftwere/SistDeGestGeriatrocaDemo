@@ -18,7 +18,9 @@ describe('separación de entornos', () => {
   it('conserva plantillas sin valores reales en el repositorio', () => {
     for (const config of [environment, development, test, production, localExample]) {
       for (const valor of Object.values(config.firebase)) {
-        expect(valor.startsWith('REEMPLAZAR')).toBe(true);
+        const esPlantilla = valor.startsWith('REEMPLAZAR');
+        const esDemo = config === test && valor.startsWith('demo-');
+        expect(esPlantilla || esDemo).toBe(true);
       }
     }
   });

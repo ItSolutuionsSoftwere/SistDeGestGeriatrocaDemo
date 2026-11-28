@@ -83,7 +83,7 @@ Pendiente conocido: `crearUsuario` crea el usuario en Auth antes de escribir el 
 | `local` | `environment.local.ts` (ignorado) | `npm run serve:local` con proyecto de desarrollo real | No |
 | `production` | `environment.production.ts` | `npm run build:prod` | No |
 
-Todos los valores versionados son `REEMPLAZAR_*`. `.firebaserc` y `serviceAccount*.json` están ignorados. `firebase.json` define emuladores Auth 9099, Functions 5001, Firestore 8080, Hosting 5000 y Storage 9199.
+Todos los valores versionados son `REEMPLAZAR_*`, excepto el entorno de emuladores, que usa el proyecto ficticio `demo-geriatrico` (prefijo `demo-`: Firebase CLI nunca lo trata como proyecto real). `.firebaserc` y `serviceAccount*.json` están ignorados. `firebase.json` define emuladores Auth 9099, Functions 5001, Firestore 8080, Hosting 5000 y Storage 9199.
 
 ## Scripts
 
