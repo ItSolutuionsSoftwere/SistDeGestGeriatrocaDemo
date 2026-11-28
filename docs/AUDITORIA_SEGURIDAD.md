@@ -27,7 +27,7 @@ Fecha: 2026-11-28. Alcance: MVP completo (módulos 1 a 8), reglas de Firestore/S
 | Separación real Residencia A vs B en runtime | ⚠️ Pendiente | Requiere dos usuarios ficticios con claims distintos | Sin configuración Firebase válida (`REEMPLAZAR_*`) | Procedimiento en la sección “Pendientes” |
 | Auditoría y backups | ⚠️ Pendiente | `auditoria` existe y solo la lee Admin; los eventos los escriben Cloud Functions solo para usuarios | No hay política de retención, backup probado ni restauración verificada | Definir en PROMPT 5 antes de cualquier publicación |
 | Build de producción | ✅ | `npm run build` | — | Compila sin errores ni advertencias de presupuesto |
-| Pruebas automatizadas | ✅ 54/54 | `npm test -- --watch=false` (14 archivos) | — | Incluye validaciones, sesión, aislamiento e invariantes de reglas |
+| Pruebas automatizadas | ✅ 62/62 | `npm test -- --watch=false` (16 archivos) | — | Incluye validaciones, sesión, aislamiento, invariantes de reglas y configuración de publicación |
 | Dependencias | ✅ | `npm audit --audit-level=high` → 0 vulnerabilidades | — | Override `@grpc/grpc-js` ya aplicado |
 
 ## Datos médicos y exposición

@@ -1,0 +1,129 @@
+# Documentación técnica — MVP
+
+## Arquitectura
+
+- Angular 22, standalone components y rutas lazy-loaded.
+- Firebase JS SDK 13 directo (Authentication, Firestore, Storage, Functions). **No se usa AngularFire**: la versión compatible con Angular 22 del paquete oficial aún no cubre el stack elegido.
+- CSS propio, sin CoreUI. Layout responsive con sidebar colapsable.
+- Estado de sesión en `signal`, construido **solo** desde custom claims del token de Firebase Auth.
+- Autoridad en servidor: reglas de Firestore/Storage + Cloud Functions. Los guards y servicios son defensa en profundidad, no autoridad.
+
+## Estructura relevante
+
+```
+src/app/
+  core/
+    auth/          login, AuthService, guard de sesión, validación de claims
+    firestore/     helper confirmarResidencia()
+    permissions/   catálogo de permisos y matriz por rol
+    models/        tipos de datos
+    services/      configuración institucional
+    seguridad/     pruebas de aislamiento e invariantes de reglas
+  features/
+    dashboard/ configuracion/ usuarios/ residentes/ habitaciones/
+    personal/ cuidados/ medicamentos/ administracion/ informes/
+  shared/components/  state-view, confirm-dialog, search-field
+  layout/            shell responsive
+  firebase.ts        inicialización y conexión a emuladores
+src/environments/       development, test, production, local.example
+functions/src/index.ts  alta/edición de usuarios con claims
+```
+
+## Modelo de datos (colecciones Firestore)
+
+Todas las colecciones llevan `residenciaId` excepto `residencias`, cuyo documento usa el mismo valor como ID **y** campo (obligatorio para las reglas reforzadas).
+
+| Colección | Contenido principal | Regla crítica |
+|---|---|---|
+| `residencias/{residenciaId}` | Nombre, contacto, logo, parámetros, activo | Solo lectura/escritura de la propia residencia |
+| `usuarios/{uid}` | Perfil, `residenciaId`, rol, permisos, activo | Solo se lee el perfil de la misma residencia, aunque se conozca el UID |
+| `residentes/{id}` | Datos mínimos, estado, ingreso/egreso | Edición/borrado exigen propiedad anterior y nueva |
+| `contactos/{id}` | Responsables del residente | Vinculados al residente de la residencia |
+| `habitaciones/{id}` | Número, capacidad, estado | Igual validación de propiedad |
+| `camas/{id}` | Habitación, estado, residente actual | Asignación atómica con `writeBatch`, valida residente destino |
+| `personal/{id}` | Datos laborales, rol interno, estado | Turnos y licencias validan el padre |
+| `registrosCuidados/{id}` | Tipo, turno, observación, fecha, autor | `autorUid == request.auth.uid`; sin update/delete |
+| `indicacionesMedicacion/{id}` | Residente, fármaco, dosis, vía, horario, profesional | Inmutable salvo baja lógica (`activa: false`) |
+| `administracionesMedicacion/{id}` | Indicación, fecha, resultado, administrador, confirmante | Exige `confirmado`, `confirmadoPor`, `administradoPorUid` e indicación activa de la residencia |
+| `cargosYPagos/{id}` | Residente, concepto, importe, vencimiento, estado | Updates solo de `estado`, `updatedBy`, `updatedAt`; pagos vinculan cargo pendiente propio |
+| `auditoria/{id}` | Usuario, acción, entidad, fecha, referencia | Solo lectura de administrador; eventos de usuarios vía Functions |
+
+## Claims y permisos
+
+Claims esperados: `residenciaId` (string no vacío), `rol` (`Administrador`, `Profesional`, `Cuidador`, `Administrativo`), `activo: true` y `permisos` opcional (si falta se infiere del rol).
+
+`sesionDesdeClaims()` rechaza sesiones inválidas, filtra permisos contra el catálogo `TODOS` y nunca lee autoridad de `localStorage`. `permisosPorRol()` define los defaults; un claim explícito puede ampliarlos pero no introducir permisos desconocidos.
+
+## Reglas de seguridad
+
+- `actualizacionPropia()` exige `resource.data.residenciaId == claim` **y** `request.resource.data.residenciaId == claim`.
+- `borradoPropio()` exige propiedad del documento existente.
+- Helpers de integridad: `residenteDeMiResidencia()`, `habitacionDeMiResidencia()`, `personalDeMiResidencia()`, `indicacionValidaParaAdministrar()`, `cargoReferenciadoValido()`.
+- Storage: ruta `residencias/{residenciaId}/{...}` debe coincidir con el claim; altas requieren `request.resource != null` y tamaño < 5 MB; borrado solo `Administrador`.
+
+Las reglas están escritas y cubiertas por pruebas estáticas (`reglas.spec.ts`), pero **no fueron compiladas en emulador** por falta de proyecto/configuración real.
+
+## Cloud Functions
+
+`crearUsuario` y `actualizarUsuario`:
+
+- Toman `residenciaId` del claim del administrador que llama, nunca del payload.
+- Validan rol contra catálogo y permisos contra `PERMISOS_VALIDOS`.
+- Impiden auto-desactivación y auto-democión de administrador.
+- Escriben evento en `auditoria`.
+
+Pendiente conocido: `crearUsuario` crea el usuario en Auth antes de escribir el perfil; si falla la escritura posterior podría quedar un usuario sin perfil. No se agregó borrado automático para evitar operaciones destructivas no autorizadas.
+
+## Entornos
+
+| Configuración | Archivo | Uso | Emuladores |
+|---|---|---|---|
+| `development` (default) | `environment.ts` / `environment.development.ts` | `npm start` | No |
+| `testing` | `environment.emuladores.ts` | `npm run serve:test`, `npm run build:test` | Sí |
+| `local` | `environment.local.ts` (ignorado) | `npm run serve:local` con proyecto de desarrollo real | No |
+| `production` | `environment.production.ts` | `npm run build:prod` | No |
+
+Todos los valores versionados son `REEMPLAZAR_*`. `.firebaserc` y `serviceAccount*.json` están ignorados. `firebase.json` define emuladores Auth 9099, Functions 5001, Firestore 8080, Hosting 5000 y Storage 9199.
+
+## Scripts
+
+```
+npm start           desarrollo
+npm run build       build de producción (usa environment.production.ts)
+npm run build:dev   build Development
+npm run build:test  build Testing (emuladores)
+npm run build:local build con environment.local.ts
+npm test            pruebas en modo watch
+npm test -- --watch=false  pruebas de una sola ejecución
+npm run check:release      build + pruebas + audit
+```
+
+## Índices
+
+`firestore.indexes.json` está vacío de forma intencional: las consultas actuales filtran por un solo `where('residenciaId', '==', ...)` y ordenan/filtran en memoria. No se crearon índices compuestos para no generar cambios innecesarios en Firebase. Si crece el volumen, el primer candidato es `residenciaId` + fecha en cuidados, administraciones y movimientos.
+
+## Hosting, logs y rendimiento
+
+- `firebase.json` incluye rewrites SPA y headers `no-cache` para `index.html`, cache inmutable para assets y headers de seguridad básicos (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`).
+- CSP restrictivo: pendiente de validar en staging contra Firebase Auth/Firestore/Storage y Google Fonts. No se aplicó un policy que pudiera bloquear el login sin prueba real.
+- Rutas lazy-loaded y presupuesto de build (warning 900 kB / error 1.5 MB). Build actual sin advertencias.
+- Logs de auditoría: colección `auditoria`, hoy solo eventos de usuarios. Ampliar a medicación, pagos y exportaciones en la siguiente iteración.
+- Monitoreo de errores/rendimiento: no configurado; revisar en la piloto antes de publicar.
+
+## Accesibilidad y responsive
+
+- Componentes con `aria-label` en búsqueda, diálogo `role="dialog"`/`aria-modal`, botones con texto y estados de carga/error/vacío uniformes.
+- Layout con sidebar colapsable y contenedores fluidos.
+- **Pendiente de validar en equipo real**: navegación por teclado completa, lector de pantalla, contraste y tablas anchas en móvil.
+
+## Backups
+
+Estrategia y comandos (no ejecutados) en `docs/RESPALDOS_Y_RESTAURACION.md`. No existe backup probado ni política de retención definida.
+
+## Estado de verificación
+
+- `npm run build` ✅
+- `npm test -- --watch=false` ✅ 62/62 (16 archivos)
+- `npm audit --audit-level=high` ✅ 0 vulnerabilidades
+- `functions npm run build` ✅
+- Reglas en emulador, A vs B runtime, backup/restauración, CSP y accesibilidad: ⚠️ pendientes

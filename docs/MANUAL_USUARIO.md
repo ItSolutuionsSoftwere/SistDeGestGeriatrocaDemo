@@ -1,0 +1,76 @@
+# Manual breve de usuario
+
+Versión MVP. Los nombres de pantalla pueden variar levemente según los permisos del rol: si una opción no aparece en el menú, el perfil no tiene ese permiso.
+
+## Acceso
+
+1. Ingresá con **correo electrónico y contraseña**.
+2. *Recordar credenciales* mantiene la sesión en el navegador; si no lo marcás, la sesión termina al cerrar la pestaña.
+3. *¿Olvidaste tu contraseña?* envía un correo de restablecimiento. Si el correo no está registrado, el mensaje es neutral por seguridad.
+4. *Cerrar sesión* está en el encabezado.
+
+Si la cuenta está inactiva, no tiene residencia asignada o el rol no es válido, el sistema cierra la sesión y pide contactar al administrador.
+
+## Roles y alcance
+
+| Rol | Alcance principal |
+|---|---|
+| Administrador | Todo el sistema, usuarios, configuración y aprobaciones |
+| Profesional | Residentes, cuidados, indicaciones, administración de medicamentos, informes |
+| Cuidador | Residentes, cuidados y administración de medicamentos indicados |
+| Administrativo | Residentes, habitaciones/camas, personal, cargos/pagos, configuración de solo lectura |
+
+Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol requiere que el usuario cierre e ingrese nuevamente.
+
+## Residentes y contactos
+
+- **Residentes**: alta con datos mínimos, estado (activo/inactivo), ingreso/egreso, búsqueda y filtro por estado.
+- **Ficha del residente**: datos generales y contactos responsables (alta, edición y borrado).
+- No cargues datos clínicos innecesarios: este MVP no es una historia clínica completa.
+
+## Habitaciones y camas
+
+- Creá habitaciones con número, capacidad y estado.
+- En el detalle podés agregar camas, cambiar su estado y asignar/liberar residentes.
+- La asignación es atómica: si falla, no queda una cama ocupada sin residente o viceversa.
+
+## Personal
+
+- Alta de agentes con datos laborales, rol interno y estado.
+- La ficha individual permite registrar turnos (fecha, tipo y horario) y licencias.
+- Cualquier miembro activo puede solicitar una licencia; solo el Administrador la aprueba o rechaza.
+
+## Cuidados
+
+- Registrá por residente: tipo, turno, observaciones/evolución y fecha.
+- El sistema guarda automáticamente quién registró el cuidado.
+- Los registros no se editan ni se borran: son trazables. Para corregir, cargá un nuevo registro aclaratorio.
+
+## Medicamentos
+
+- **Indicación**: la firma un profesional con residente, fármaco, dosis, vía, horario y profesional indicador. El sistema **no calcula ni modifica** la indicación.
+- **Administración**: se registra la dosis administrada, resultado, observaciones y quién la administró. Requiere una **confirmación explícita**; no se marca como administrada automáticamente.
+- Una indicación puede darse de baja lógicamente; no se reescribe su contenido clínico.
+
+## Administración económica
+
+- Cargá un cargo por residente con concepto, importe y vencimiento.
+- Registrá un pago vinculado a un cargo pendiente; el sistema actualiza el estado de forma atómica.
+- Podés anular un cargo pendiente y emitir un recibo simple imprimible.
+- Solo ves los cargos y pagos de tu residencia.
+
+## Dashboard e informes
+
+- El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.
+- En Informes podés filtrar listados y exportar CSV (BOM UTF-8, separador `;`). La exportación respeta los permisos y la residencia de la sesión.
+
+## Configuración
+
+- El Administrador puede cargar nombre, datos de contacto, logo y parámetros de la residencia.
+- El documento pertenece siempre a la residencia del claim; no se puede “cambiar” de residencia desde la pantalla.
+
+## Reglas rápidas de seguridad
+
+- Nunca compartas tu contraseña ni dejes la sesión abierta en un equipo compartido.
+- No ingreses datos de otra residencia ni intentes abrir enlaces copiados de otra cuenta.
+- Ante un error de permiso, cerrá sesión, ingresá de nuevo y contactá al administrador si persiste.
