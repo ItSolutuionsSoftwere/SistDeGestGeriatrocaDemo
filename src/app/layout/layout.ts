@@ -2,11 +2,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { BrandingService } from '../core/services/branding.service';
+import { WhatsappIcon } from '../shared/components/whatsapp-icon/whatsapp-icon';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, WhatsappIcon],
   templateUrl: './layout.html',
   styleUrl: './layout.css',
 })

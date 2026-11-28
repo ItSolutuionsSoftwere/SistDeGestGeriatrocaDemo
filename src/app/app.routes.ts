@@ -18,6 +18,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'ayuda',
+        loadComponent: () => import('./features/ayuda/ayuda').then((m) => m.Ayuda),
+      },
+      {
         path: 'configuracion',
         loadComponent: () => import('./features/configuracion/configuracion').then((m) => m.Configuracion),
       },

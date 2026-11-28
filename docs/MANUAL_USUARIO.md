@@ -8,7 +8,10 @@ Versión MVP. Los nombres de pantalla pueden variar levemente según los permiso
 2. *Recordar credenciales* mantiene la sesión en el navegador; si no lo marcás, la sesión termina al cerrar la pestaña.
 3. *¿Olvidaste tu contraseña?* envía un correo de restablecimiento. Si el correo no está registrado, el mensaje es neutral por seguridad.
 4. La pantalla de ingreso es genérica; el nombre y el logo de la residencia aparecen recién dentro del sistema y podés cambiarlos desde **Configuración**.
-5. *Cerrar sesión* está en el encabezado.
+5. La opción **Ayuda**, al final del sidebar, abre el instructivo completo y el historial de nuevas actualizaciones.
+6. *Cerrar sesión* está al pie del sidebar.
+
+El contacto de soporte (Paez Orellana Jorge Leonardo · 351-7889788) aparece en el encabezado y dentro de **Ayuda**, con acceso directo por WhatsApp.
 
 Si la cuenta está inactiva, no tiene residencia asignada o el rol no es válido, el sistema cierra la sesión y pide contactar al administrador.
 

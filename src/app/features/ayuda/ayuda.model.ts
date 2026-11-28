@@ -1,0 +1,167 @@
+export interface SeccionManual {
+  titulo: string;
+  parrafos: string[];
+  items?: string[];
+}
+
+export interface Novedad {
+  version: string;
+  fecha: string;
+  titulo: string;
+  cambios: string[];
+}
+
+export interface ContactoSoporte {
+  nombre: string;
+  descripcion: string;
+  telefono: string;
+  telefonoLink: string;
+  whatsapp: string;
+}
+
+export const CONTACTO_SOPORTE: ContactoSoporte = {
+  nombre: 'Paez Orellana Jorge Leonardo',
+  descripcion: 'Desarrollos de software a medida',
+  telefono: '351-7889788',
+  telefonoLink: '+543517889788',
+  whatsapp: '5493517889788',
+};
+
+export const SECCIONES_MANUAL: readonly SeccionManual[] = [
+  {
+    titulo: 'Acceso',
+    parrafos: [
+      'Ingresá con correo electrónico y contraseña. Si marcás Recordarme, la sesión permanece en el navegador; si no, termina al cerrar la pestaña.',
+      '¿Olvidaste tu contraseña? envía un correo de restablecimiento. Por seguridad, el mensaje es neutral aunque el correo no esté registrado.',
+      'El login es genérico: el nombre y el logo de la residencia aparecen recién dentro del sistema. Cerrá sesión desde el pie del sidebar.',
+      'Si la cuenta está inactiva, no tiene residencia asignada o el rol no es válido, el acceso se bloquea y hay que contactar al administrador.',
+    ],
+  },
+  {
+    titulo: 'Roles y permisos',
+    parrafos: [
+      'Los permisos reales vienen de los custom claims de Firebase. Si cambia el rol, cerrá sesión e ingresá de nuevo para refrescar el token.',
+      'Si una opción no aparece en el menú, tu perfil no tiene ese permiso.',
+    ],
+    items: [
+      'Administrador: todo el sistema, usuarios, configuración y aprobaciones.',
+      'Profesional: residentes, cuidados, indicaciones, administración de medicamentos e informes.',
+      'Cuidador: residentes, cuidados y administración de medicamentos indicados.',
+      'Administrativo: residentes, habitaciones/camas, personal, cargos/pagos y configuración de solo lectura.',
+    ],
+  },
+  {
+    titulo: 'Residentes y contactos',
+    parrafos: [
+      'Altas con datos mínimos, estado (activo/inactivo), ingreso/egreso, búsqueda y filtro por estado.',
+      'La ficha del residente permite cargar, editar y borrar contactos responsables. No cargues datos clínicos innecesarios: este MVP no es una historia clínica completa.',
+    ],
+  },
+  {
+    titulo: 'Habitaciones y camas',
+    parrafos: [
+      'Creá habitaciones con número, capacidad y estado. En el detalle podés agregar camas, cambiar su estado y asignar o liberar residentes.',
+      'La asignación es atómica: si falla, no queda una cama ocupada sin residente ni un residente sin cama.',
+    ],
+  },
+  {
+    titulo: 'Personal',
+    parrafos: [
+      'Alta de agentes con datos laborales, rol interno y estado. La ficha individual registra turnos (fecha, tipo y horario) y licencias.',
+      'Cualquier miembro activo puede solicitar una licencia; solo el Administrador la aprueba o la rechaza.',
+    ],
+  },
+  {
+    titulo: 'Cuidados',
+    parrafos: [
+      'Registrá por residente el tipo, el turno, las observaciones o la evolución y la fecha.',
+      'El sistema guarda automáticamente quién registró el cuidado. Los registros no se editan ni se borran: para corregir, cargá un nuevo registro aclaratorio.',
+    ],
+  },
+  {
+    titulo: 'Medicamentos',
+    parrafos: [
+      'La indicación la firma un profesional con residente, fármaco, dosis, vía, horario y profesional indicador. El sistema no calcula ni modifica la indicación.',
+      'La administración registra la dosis administrada, el resultado, las observaciones y quién la administró. Requiere confirmación explícita: nunca se marca automáticamente.',
+      'Una indicación puede darse de baja lógicamente; su contenido clínico no se reescribe.',
+    ],
+  },
+  {
+    titulo: 'Administración económica',
+    parrafos: [
+      'Cargá un cargo por residente con concepto, importe y vencimiento. Registrá un pago vinculado a un cargo pendiente; el estado se actualiza de forma atómica.',
+      'Podés anular un cargo pendiente y emitir un recibo simple imprimible. Solo se ven los cargos y pagos de la residencia de la sesión.',
+    ],
+  },
+  {
+    titulo: 'Dashboard e informes',
+    parrafos: [
+      'El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.',
+      'En Informes podés filtrar listados y exportar CSV con BOM UTF-8 y separador «;». La exportación respeta permisos y residencia.',
+    ],
+  },
+  {
+    titulo: 'Configuración',
+    parrafos: [
+      'El Administrador puede cargar nombre, subtítulo, teléfono, email, dirección y logo (imagen de hasta 5 MB o URL).',
+      'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
+      'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
+    ],
+  },
+  {
+    titulo: 'Reglas rápidas de seguridad',
+    parrafos: [
+      'Nunca compartas tu contraseña ni dejes la sesión abierta en un equipo compartido.',
+      'No ingreses datos de otra residencia ni abras enlaces copiados de otra cuenta. Ante un error de permiso, cerrá sesión, ingresá de nuevo y contactá al administrador si persiste.',
+    ],
+  },
+];
+
+export const NOVEDADES: readonly Novedad[] = [
+  {
+    version: '1.4.0',
+    fecha: '2026-11',
+    titulo: 'Ayuda, contacto y navegación',
+    cambios: [
+      'Nueva opción Ayuda con el instructivo completo y el historial de versiones.',
+      'Contacto por WhatsApp en el encabezado y dentro de Ayuda.',
+      'La opción Salir se movió al pie del sidebar.',
+    ],
+  },
+  {
+    version: '1.3.0',
+    fecha: '2026-11',
+    titulo: 'Identidad en el encabezado',
+    cambios: [
+      'Identificación de IT Solutions Software arriba a la derecha del sistema.',
+      'Se retiró el modo oscuro: la interfaz usa siempre la paleta cálida.',
+    ],
+  },
+  {
+    version: '1.2.0',
+    fecha: '2026-11',
+    titulo: 'Branding de la residencia',
+    cambios: [
+      'Nombre y logo de la residencia visibles solo dentro del sistema.',
+      'Carga manual del logo desde Configuración.',
+    ],
+  },
+  {
+    version: '1.1.0',
+    fecha: '2026-11',
+    titulo: 'Seguridad y aislamiento',
+    cambios: [
+      'La sesión se construye desde custom claims de Firebase.',
+      'Reglas de Firestore y Storage por residencia.',
+    ],
+  },
+  {
+    version: '1.0.0',
+    fecha: '2026-11',
+    titulo: 'MVP inicial',
+    cambios: [
+      'Módulos de residentes, habitaciones, personal, cuidados, medicamentos, administración e informes.',
+      'Auditoría de acciones y estados de carga, error y vacío.',
+    ],
+  },
+];

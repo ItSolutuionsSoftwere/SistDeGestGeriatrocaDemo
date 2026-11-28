@@ -41,7 +41,16 @@
       <a routerLink="/informes" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">analytics</span> Informes
       </a>
+      <a routerLink="/ayuda" routerLinkActive="activo" (click)="cerrarMenu()">
+        <span class="material-symbols-outlined">help</span> Ayuda
+      </a>
     </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn logout-sidebar" type="button" (click)="logout()">
+        <span class="material-symbols-outlined">logout</span> Salir
+      </button>
+    </div>
   </aside>
 
   <div class="contenido">
@@ -53,12 +62,12 @@
         <strong>{{ usuario()?.nombre }}</strong>
         <small>{{ usuario()?.rol }} · {{ nombreResidencia() }}</small>
       </div>
-      <button class="logout-btn" type="button" (click)="logout()">
-        <span class="material-symbols-outlined">logout</span> Salir
-      </button>
       <div class="header-marca">
         <strong>- IT Solutions Software -</strong>
         <small>Soluciones integrales en informática - Productos de software a medida</small>
+        <a class="header-whatsapp" href="https://wa.me/5493517889788" target="_blank" rel="noopener noreferrer">
+          <app-whatsapp-icon></app-whatsapp-icon> Contacto: 351-7889788
+        </a>
       </div>
     </header>
 

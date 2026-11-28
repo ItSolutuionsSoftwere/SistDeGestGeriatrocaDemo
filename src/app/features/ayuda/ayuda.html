@@ -1,0 +1,54 @@
+<div class="ayuda-page">
+  <header class="ayuda-header">
+    <div>
+      <h1 class="titulo">Ayuda</h1>
+      <p class="subtitulo">Instructivo completo del sistema y control de las nuevas actualizaciones.</p>
+    </div>
+    <a class="contacto" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
+      <app-whatsapp-icon></app-whatsapp-icon>
+      <span>
+        <strong>{{ contacto.telefono }}</strong>
+        <small>{{ contacto.nombre }} · {{ contacto.descripcion }}</small>
+      </span>
+    </a>
+  </header>
+
+  <section class="bloque">
+    <h2>Instructivo del sistema</h2>
+    <div class="secciones">
+      @for (seccion of secciones; track seccion.titulo) {
+        <article class="seccion">
+          <h3>{{ seccion.titulo }}</h3>
+          @for (parrafo of seccion.parrafos; track parrafo) {
+            <p>{{ parrafo }}</p>
+          }
+          @if (seccion.items) {
+            <ul>
+              @for (item of seccion.items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="bloque">
+    <h2>Control de nuevas actualizaciones</h2>
+    <p class="nota">Cada versión publicada queda registrada acá con su fecha y los cambios incluidos.</p>
+    <ol class="novedades">
+      @for (novedad of novedades; track novedad.version) {
+        <li>
+          <div class="version"><strong>{{ novedad.version }}</strong><span>{{ novedad.fecha }}</span></div>
+          <h3>{{ novedad.titulo }}</h3>
+          <ul>
+            @for (cambio of novedad.cambios; track cambio) {
+              <li>{{ cambio }}</li>
+            }
+          </ul>
+        </li>
+      }
+    </ol>
+  </section>
+</div>
