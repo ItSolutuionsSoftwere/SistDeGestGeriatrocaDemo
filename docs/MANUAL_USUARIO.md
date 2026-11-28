@@ -15,7 +15,7 @@ El contacto de soporte (Paez Orellana Jorge Leonardo · 351-7889788) aparece en 
 
 ## Apariencia
 
-El botón **Tema cálido** del encabezado alterna entre la paleta clásica y una más cálida aplicada a todo el sistema. Tu elección queda guardada en el navegador. No hay modo oscuro.
+El sistema usa un **único tema cálido** en todo el sistema. No hay selector de tema ni modo oscuro, y no se guarda ninguna preferencia visual en el navegador.
 
 Si la cuenta está inactiva, no tiene residencia asignada o el rol no es válido, el sistema cierra la sesión y pide contactar al administrador.
 

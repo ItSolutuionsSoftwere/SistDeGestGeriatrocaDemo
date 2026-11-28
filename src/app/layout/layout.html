@@ -61,16 +61,6 @@
       <button class="menu-btn" type="button" (click)="toggleMenu()" aria-label="Abrir menú">
         <span class="material-symbols-outlined">menu</span>
       </button>
-      <button
-        class="tema-btn"
-        type="button"
-        (click)="tema.alternar()"
-        [attr.aria-label]="tema.esCalido() ? 'Usar tema clásico' : 'Usar tema cálido'"
-        [title]="tema.esCalido() ? 'Usar tema clásico' : 'Usar tema cálido'"
-      >
-        <span class="material-symbols-outlined">{{ tema.esCalido() ? 'wb_sunny' : 'palette' }}</span>
-        <span class="tema-label">{{ tema.esCalido() ? 'Tema clásico' : 'Tema cálido' }}</span>
-      </button>
       <div class="header-info">
         <strong>{{ usuario()?.nombre }}</strong>
         <small>{{ usuario()?.rol }} · {{ nombreResidencia() }}</small>

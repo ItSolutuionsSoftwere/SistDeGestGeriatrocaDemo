@@ -112,8 +112,8 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
   {
     titulo: 'Apariencia',
     parrafos: [
-      'El botón Tema cálido del encabezado alterna entre la paleta clásica y una más cálida en todo el sistema: login, menú, formularios, tablas e informes.',
-      'La preferencia se guarda solo en el navegador y no tiene ningún efecto sobre usuarios, permisos ni datos. No hay modo oscuro.',
+      'El sistema usa un único tema cálido en login, menú, formularios, tablas e informes.',
+      'No hay selector de tema ni modo oscuro, y no se guarda ninguna preferencia visual en el navegador.',
     ],
   },
   {
@@ -129,9 +129,9 @@ export const NOVEDADES: readonly Novedad[] = [
   {
     version: '1.5.0',
     fecha: '2026-11',
-    titulo: 'Tema cálido opcional y accesos rápidos',
+    titulo: 'Tema cálido único y accesos rápidos',
     cambios: [
-      'Nuevo botón Tema cálido en el encabezado: alterna la paleta de todo el sistema sin activar un modo oscuro.',
+      'Tema cálido único aplicado a todo el sistema, con tonos más templados y profesionales.',
       'Los accesos rápidos del dashboard usan el mismo estilo de botones que el resto del sistema.',
       'Configuración se reubicó entre Informes y Ayuda, y Usuarios pasó a gestionarse dentro de Configuración.',
     ],

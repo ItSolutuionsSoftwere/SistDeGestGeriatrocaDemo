@@ -1,50 +1,26 @@
+/* Tema cálido único: paleta templada y profesional aplicada a todo el sistema. */
 :root {
-  --fondo: #fbf6ef;
-  --superficie: #ffffff;
-  --superficie-clara: #fffdf9;
-  --superficie-suave: #f7ede2;
-  --borde: #e9ddd0;
-  --borde-control: #e0d1c2;
-  --borde-suave: #f1f5f9;
-  --texto: #3e332c;
-  --texto-suave: #7c6a5e;
-  --texto-muy-suave: #a08d7e;
-  --texto-medio: #5a4c43;
-  --primario: #a84e32;
-  --primario-oscuro: #8f412d;
-  --primario-claro: #f7ede2;
-  --sidebar-inicio: #b85f42;
-  --sidebar-fin: #8f412d;
-  --acento: #f2b58f;
-  --acento-claro: #eac9b6;
-  --logo-fondo: #fff8ef;
-  --aviso-fondo: #f0fdfa;
-  --aviso-texto: #115e59;
-}
-
-/* Tema cálido opcional: misma jerarquía visual, tonos más templados y profesionales. */
-[data-tema='calido'] {
-  --fondo: #fdf4e9;
-  --superficie: #fffaf4;
-  --superficie-clara: #fff8f0;
-  --superficie-suave: #f8e7d4;
-  --borde: #e7cfb8;
-  --borde-control: #ddbd9f;
-  --borde-suave: #f2e2d2;
-  --texto: #38291f;
-  --texto-suave: #745746;
-  --texto-muy-suave: #96735d;
-  --texto-medio: #5c4233;
-  --primario: #a24b31;
-  --primario-oscuro: #803625;
-  --primario-claro: #f6e3d0;
-  --sidebar-inicio: #ac5438;
-  --sidebar-fin: #783323;
+  --fondo: #fdf5ea;
+  --superficie: #fffcf7;
+  --superficie-clara: #fff9f1;
+  --superficie-suave: #f8e9d8;
+  --borde: #e8d5c1;
+  --borde-control: #dfc3a8;
+  --borde-suave: #f3e6d9;
+  --texto: #372a22;
+  --texto-suave: #765a49;
+  --texto-muy-suave: #987863;
+  --texto-medio: #5d4436;
+  --primario: #a34c33;
+  --primario-oscuro: #873a28;
+  --primario-claro: #f7e5d3;
+  --sidebar-inicio: #ad5338;
+  --sidebar-fin: #7e3527;
   --acento: #e9a476;
-  --acento-claro: #e3b38f;
-  --logo-fondo: #fff4e7;
-  --aviso-fondo: #f9ede0;
-  --aviso-texto: #6f422f;
+  --acento-claro: #e6b994;
+  --logo-fondo: #fff5e9;
+  --aviso-fondo: #f9eee1;
+  --aviso-texto: #70432f;
 }
 
 * { box-sizing: border-box; }
@@ -177,8 +153,16 @@ body .login-page .login-title span { display: block; }
   padding-top: 18px;
   border-top: 1px solid var(--borde);
 }
-.login-sistema h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--primario-oscuro); }
-.login-sistema p { margin: 2px 0; font-size: 12px; color: var(--texto-suave); }
+.login-sistema h2,
+.login-sistema p {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1.35;
+  color: var(--primario-oscuro);
+}
+.login-sistema h2 { margin: 0 0 6px; font-size: 17px; }
+.login-sistema p { margin: 2px 0; font-size: 13px; }
 .login-frase {
   position: relative;
   z-index: 1;

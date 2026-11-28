@@ -117,29 +117,7 @@
 
 .menu-btn { display: none; }
 
-.tema-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid var(--borde-control);
-  border-radius: 8px;
-  background: var(--superficie);
-  color: var(--primario-oscuro);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.tema-btn:hover { background: var(--primario-claro); border-color: var(--primario); }
-.tema-btn .material-symbols-outlined { font-size: 18px; }
-
 .main { padding: 24px; flex: 1; }
-
-@media (max-width: 1100px) {
-  .tema-label { display: none; }
-}
 
 @media (max-width: 800px) {
   .sidebar {
