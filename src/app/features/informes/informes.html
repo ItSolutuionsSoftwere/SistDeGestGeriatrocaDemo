@@ -1,0 +1,35 @@
+<h1 class="titulo">Informes básicos</h1>
+<p class="subtitulo">Listados de solo lectura generados con los datos de la residencia. Podés exportarlos a CSV.</p>
+
+<div class="barra">
+  <label>
+    Informe
+    <select [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+      @for (opcion of opciones(); track opcion.valor) {
+        <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+      }
+    </select>
+  </label>
+  <button type="button" (click)="exportarCsv()" [disabled]="cargando() || filas().length === 0">Exportar CSV</button>
+</div>
+
+<app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filas().length === 0"></app-state-view>
+
+@if (!cargando() && filas().length > 0) {
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          @for (columna of columnas(); track columna.clave) { <th>{{ columna.titulo }}</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas(); track $index) {
+          <tr>
+            @for (columna of columnas(); track columna.clave) { <td>{{ fila[columna.clave] || '—' }}</td> }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

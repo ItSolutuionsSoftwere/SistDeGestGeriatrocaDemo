@@ -55,6 +55,12 @@ export class HabitacionesService {
     });
   }
 
+  async listarTodasLasCamas(): Promise<Cama[]> {
+    const q = query(collection(db, 'camas'), where('residenciaId', '==', this.residenciaId));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Cama);
+  }
+
   async listarCamas(habitacionId: string): Promise<Cama[]> {
     const q = query(
       collection(db, 'camas'),

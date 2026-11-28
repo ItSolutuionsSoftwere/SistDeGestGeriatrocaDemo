@@ -26,6 +26,8 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - Cuidados: registro diario por residente con tipo, turno, observaciones, evolución, autor y fecha; inmutable (sin edición ni borrado)
 - Medicamentos: indicaciones firmadas por profesional (sin cálculos automáticos) y administraciones que requieren confirmación explícita; se registran indicador y confirmante
 - Administración: cargos, pagos vinculados al cargo (operación atómica), anulación, saldo pendiente y recibo simple imprimible
+- Dashboard: métricas reales respetando permisos (residentes activos, ocupación, saldo pendiente, cuidados e indicaciones)
+- Informes: listados básicos de residentes, ocupación, cargos, pagos, cuidados y administraciones con exportación CSV
 - Cloud Functions `crearUsuario` y `actualizarUsuario`: la residencia siempre se toma del claim del administrador, nunca del cliente
 - Componentes compartidos: `state-view`, `confirm-dialog` y `search-field`
 - Reglas de Firestore y Storage con aislamiento por `residenciaId`

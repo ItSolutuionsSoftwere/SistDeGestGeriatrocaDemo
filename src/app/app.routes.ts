@@ -71,6 +71,11 @@ export const routes: Routes = [
         canActivate: [permisoGuard('administracion.ver')],
         loadComponent: () => import('./features/administracion/administracion').then((m) => m.Administracion),
       },
+      {
+        path: 'informes',
+        canActivate: [permisoGuard('reportes.ver')],
+        loadComponent: () => import('./features/informes/informes').then((m) => m.Informes),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

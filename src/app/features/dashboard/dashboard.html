@@ -1,31 +1,102 @@
 <h1 class="titulo">Dashboard</h1>
-<p class="bienvenida">Hola, {{ usuario()?.nombre }}. Esta es la base operativa del sistema.</p>
+<p class="bienvenida">Hola, {{ usuario()?.nombre }}. Resumen operativo de la residencia.</p>
 
-<section class="tarjetas">
-  <article class="tarjeta">
-    <span class="material-symbols-outlined">groups</span>
-    <h2>Residentes</h2>
-    <p class="vacio">Sin datos cargados todavía.</p>
-  </article>
-  <article class="tarjeta">
-    <span class="material-symbols-outlined">bed</span>
-    <h2>Ocupación</h2>
-    <p class="vacio">Sin datos cargados todavía.</p>
-  </article>
-  <article class="tarjeta">
-    <span class="material-symbols-outlined">payments</span>
-    <h2>Pagos pendientes</h2>
-    <p class="vacio">Sin datos cargados todavía.</p>
-  </article>
-</section>
+@if (cargando()) {
+  <p class="estado">Cargando resumen…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <section class="tarjetas">
+    @if (verResidentes()) {
+      <article class="tarjeta">
+        <span class="material-symbols-outlined">groups</span>
+        <h2>Residentes activos</h2>
+        <p class="dato">{{ activos() }}</p>
+        <a routerLink="/residentes" class="enlace">Ver residentes</a>
+      </article>
+    }
 
-<section class="pasos">
-  <h2>Próximos pasos del MVP</h2>
-  <ol>
-    <li>Configurar los datos de la residencia.</li>
-    <li>Alta de usuarios y roles (Firebase Auth + claims).</li>
-    <li>Residentes, contactos, habitaciones y camas.</li>
-    <li>Cuidados, medicamentos y administración.</li>
-  </ol>
-  <a routerLink="/configuracion" class="enlace">Ir a Configuración</a>
-</section>
+    @if (verHabitaciones()) {
+      <article class="tarjeta">
+        <span class="material-symbols-outlined">bed</span>
+        <h2>Ocupación de camas</h2>
+        <p class="dato">{{ porcentajeOcupacion() }}%</p>
+        <small>{{ ocupadas() }} de {{ totalCamas() }} camas ocupadas</small>
+        <a routerLink="/habitaciones" class="enlace">Ver habitaciones</a>
+      </article>
+    }
+
+    @if (verAdministracion()) {
+      <article class="tarjeta">
+        <span class="material-symbols-outlined">payments</span>
+        <h2>Saldo pendiente</h2>
+        <p class="dato">{{ monto(saldoPendiente()) }}</p>
+        <small>{{ cargosPendientes() }} cargos pendientes</small>
+        <a routerLink="/administracion" class="enlace">Ver administración</a>
+      </article>
+    }
+
+    @if (verCuidados()) {
+      <article class="tarjeta">
+        <span class="material-symbols-outlined">monitoring</span>
+        <h2>Cuidados de hoy</h2>
+        <p class="dato">{{ cuidadosHoy() }}</p>
+        <a routerLink="/cuidados" class="enlace">Ver cuidados</a>
+      </article>
+    }
+
+    @if (verMedicamentos()) {
+      <article class="tarjeta">
+        <span class="material-symbols-outlined">medication</span>
+        <h2>Indicaciones activas</h2>
+        <p class="dato">{{ indicacionesActivas() }}</p>
+        <small>{{ administracionesHoy() }} administraciones registradas hoy</small>
+        <a routerLink="/medicamentos" class="enlace">Ver medicamentos</a>
+      </article>
+    }
+  </section>
+
+  <section class="listados">
+    @if (verCuidados()) {
+      <article>
+        <h2>Últimos cuidados</h2>
+        @if (ultimosCuidados().length === 0) {
+          <p class="estado">Sin registros todavía.</p>
+        } @else {
+          <ul>
+            @for (registro of ultimosCuidados(); track registro.id) {
+              <li>
+                <strong>{{ registro.residenteNombre }}</strong>
+                <span>{{ registro.tipo }} · {{ registro.fecha }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    }
+
+    @if (verAdministracion()) {
+      <article>
+        <h2>Últimos movimientos</h2>
+        @if (ultimosMovimientos().length === 0) {
+          <p class="estado">Sin movimientos todavía.</p>
+        } @else {
+          <ul>
+            @for (movimiento of ultimosMovimientos(); track movimiento.id) {
+              <li>
+                <strong>{{ movimiento.residenteNombre }}</strong>
+                <span>{{ movimiento.tipo }} · {{ monto(movimiento.monto) }} · {{ movimiento.fecha }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    }
+  </section>
+
+  <section class="accesos">
+    <h2>Accesos rápidos</h2>
+    <a routerLink="/informes" class="boton">Ver informes básicos</a>
+    <a routerLink="/configuracion" class="boton">Configuración</a>
+  </section>
+}
