@@ -2,7 +2,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ThemeService } from '../../services/theme.service';
 import { AuthService } from '../auth.service';
 
 @Component({
@@ -16,10 +15,6 @@ export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly themeService = inject(ThemeService);
-
-  readonly tema = this.themeService.tema;
-
   form!: FormGroup;
   showPassword = false;
   loading = false;
@@ -46,10 +41,6 @@ export class LoginComponent implements OnInit {
   }
 
   get f() { return this.form.controls; }
-
-  alternarTema(): void {
-    this.themeService.alternar();
-  }
 
   onSubmit(): void {
     this.loginError = '';

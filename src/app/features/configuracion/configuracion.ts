@@ -3,7 +3,6 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandingService } from '../../core/services/branding.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
-import { ThemeService, Tema } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-configuracion',
@@ -17,8 +16,6 @@ export class Configuracion implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly configService = inject(ConfiguracionService);
   private readonly branding = inject(BrandingService);
-  private readonly themeService = inject(ThemeService);
-
   form!: FormGroup;
   cargando = signal(true);
   guardando = signal(false);
@@ -28,7 +25,6 @@ export class Configuracion implements OnInit {
   previsualizacion = signal(this.branding.urlLogo);
 
   readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
-  readonly tema = this.themeService.tema;
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -99,9 +95,5 @@ export class Configuracion implements OnInit {
       })
       .catch((e: Error) => this.error.set(e.message))
       .finally(() => this.guardando.set(false));
-  }
-
-  cambiarTema(tema: Tema): void {
-    this.themeService.establecer(tema);
   }
 }

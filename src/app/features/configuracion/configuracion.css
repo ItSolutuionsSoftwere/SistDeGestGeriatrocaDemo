@@ -81,23 +81,3 @@ button.secundario {
   color: #92400e;
   font-size: 12px;
 }
-
-.tema h2 { margin: 0 0 4px; font-size: 18px; }
-.tema p { margin: 0 0 14px; font-size: 13px; color: #7c6a5e; }
-
-.opciones-tema { display: flex; gap: 10px; }
-
-.opciones-tema button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #fff;
-  color: #5a4c43;
-  border: 1px solid #e0d1c2;
-}
-
-.opciones-tema button.activo {
-  background: #a84e32;
-  border-color: #a84e32;
-  color: #fff;
-}

@@ -69,17 +69,4 @@
       {{ guardando() ? 'Guardando…' : 'Guardar' }}
     </button>
   </form>
-
-  <section class="formulario tema">
-    <h2>Apariencia</h2>
-    <p>Elegí cómo se ve la aplicación en este dispositivo.</p>
-    <div class="opciones-tema">
-      <button type="button" [class.activo]="tema() === 'claro'" (click)="cambiarTema('claro')">
-        <span class="material-symbols-outlined">light_mode</span> Claro
-      </button>
-      <button type="button" [class.activo]="tema() === 'oscuro'" (click)="cambiarTema('oscuro')">
-        <span class="material-symbols-outlined">dark_mode</span> Oscuro
-      </button>
-    </div>
-  </section>
 }
