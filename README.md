@@ -9,13 +9,15 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - TypeScript 6.0, Node 24.17, npm 11.13
 - CSS propio (sin CoreUI)
 
-## Estado actual — Etapa 1 (base) + Módulo 1 (usuarios/permisos)
+## Estado actual — Etapa 1 (base) + Módulos 1 y 2 del MVP
 
 - Login copiado y adaptado a Firebase Authentication
 - Guard de sesión y guard por permiso, layout responsive con sidebar/header y logout
 - Dashboard inicial y pantalla de configuración institucional persistida en `residencias/{residenciaId}`
 - Modelo de roles/permisos y servicio de sesión basado en **custom claims**
 - Alta, edición, activación y desactivación de usuarios desde la UI (listado, búsqueda, validaciones, estados y confirmación)
+- Residentes: alta, edición, estados, ingreso/egreso, búsqueda, filtro por estado y ficha general
+- Contactos responsables: alta, edición y borrado dentro de la ficha del residente
 - Cloud Functions `crearUsuario` y `actualizarUsuario`: la residencia siempre se toma del claim del administrador, nunca del cliente
 - Componentes compartidos: `state-view`, `confirm-dialog` y `search-field`
 - Reglas de Firestore y Storage con aislamiento por `residenciaId`

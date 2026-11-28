@@ -26,6 +26,16 @@ export const routes: Routes = [
         canActivate: [permisoGuard('usuarios.ver')],
         loadComponent: () => import('./features/usuarios/usuarios').then((m) => m.Usuarios),
       },
+      {
+        path: 'residentes',
+        canActivate: [permisoGuard('residentes.ver')],
+        loadComponent: () => import('./features/residentes/residentes').then((m) => m.Residentes),
+      },
+      {
+        path: 'residentes/:id',
+        canActivate: [permisoGuard('residentes.ver')],
+        loadComponent: () => import('./features/residentes/residente-detalle').then((m) => m.ResidenteDetalle),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

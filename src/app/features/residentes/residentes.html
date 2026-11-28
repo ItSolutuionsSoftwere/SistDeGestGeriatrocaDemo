@@ -1,0 +1,96 @@
+<h1 class="titulo">Residentes</h1>
+<p class="subtitulo">Alta, edición, estado, ingreso/egreso y ficha general de cada residente.</p>
+
+<div class="barra">
+  <app-search-field [value]="filtro()" (valueChange)="filtro.set($event)" placeholder="Buscar por apellido, nombre o DNI"></app-search-field>
+
+  <select class="filtro-estado" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+  </select>
+
+  @if (puedeEditar()) {
+    <button type="button" class="primario" (click)="abrirNuevo()">Nuevo residente</button>
+  }
+</div>
+
+@if (error() && !formularioAbierto()) { <p class="error">{{ error() }}</p> }
+
+@if (formularioAbierto()) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h2>{{ editando() ? 'Editar residente' : 'Nuevo residente' }}</h2>
+
+    <div class="campos">
+      <label>Nombre<input type="text" formControlName="nombre" autocomplete="given-name"></label>
+      <label>Apellido<input type="text" formControlName="apellido" autocomplete="family-name"></label>
+      <label>DNI<input type="text" formControlName="dni"></label>
+      <label>Fecha de nacimiento<input type="date" formControlName="fechaNacimiento"></label>
+      <label>Fecha de ingreso<input type="date" formControlName="fechaIngreso"></label>
+      <label>Fecha de egreso<input type="date" formControlName="fechaEgreso"></label>
+      <label>Habitación (ID)<input type="text" formControlName="habitacionId" placeholder="Opcional"></label>
+      <label>Estado
+        <select formControlName="estado">
+          @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+        </select>
+      </label>
+      <label class="ancho">Observaciones<textarea formControlName="observaciones" rows="2"></textarea></label>
+    </div>
+
+    @if (error()) { <p class="error">{{ error() }}</p> }
+
+    <div class="acciones">
+      <button type="button" (click)="cerrarFormulario()">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filtrados().length === 0"></app-state-view>
+
+  @if (!cargando() && filtrados().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>Apellido y nombre</th>
+          <th>DNI</th>
+          <th>Ingreso</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (residente of filtrados(); track residente.id) {
+          <tr>
+            <td>{{ residente.apellido }}, {{ residente.nombre }}</td>
+            <td>{{ residente.dni || '—' }}</td>
+            <td>{{ residente.fechaIngreso }}</td>
+            <td>
+              <span class="chip" [class.activo]="residente.estado === 'Activo'">{{ residente.estado }}</span>
+            </td>
+            <td>
+              <a class="enlace" [routerLink]="['/residentes', residente.id]">Ficha</a>
+              @if (puedeEditar()) {
+                <button type="button" class="enlace" (click)="abrirEditar(residente)">Editar</button>
+                @if (residente.estado !== 'Egresado') {
+                  <button type="button" class="enlace" (click)="pedirEgreso(residente)">Egreso</button>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+<app-confirm-dialog
+  [abierto]="!!confirmando()"
+  titulo="Registrar egreso"
+  mensaje="¿Confirmás el egreso de este residente?"
+  textoConfirmar="Confirmar egreso"
+  (confirmar)="confirmarEgreso()"
+  (cancelar)="confirmando.set(null)">
+</app-confirm-dialog>

@@ -60,8 +60,7 @@ service cloud.firestore {
 
     match /contactos/{id} {
       allow read: if lecturaPropia();
-      allow create, update: if escrituraPropia();
-      allow delete: if false;
+      allow create, update, delete: if escrituraPropia();
     }
 
     match /habitaciones/{id} {

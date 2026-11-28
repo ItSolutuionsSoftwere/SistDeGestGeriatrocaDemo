@@ -1,0 +1,84 @@
+<a routerLink="/residentes" class="volver">← Volver a residentes</a>
+
+@if (cargando()) {
+  <app-state-view [cargando]="true"></app-state-view>
+} @else {
+  @if (error() && !residente()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (residente(); as r) {
+  <h1 class="titulo">{{ r.apellido }}, {{ r.nombre }}</h1>
+  <p class="subtitulo">Ficha general · Estado: <strong>{{ r.estado }}</strong></p>
+
+  <section class="datos">
+    <div><span>DNI</span><strong>{{ r.dni || '—' }}</strong></div>
+    <div><span>Nacimiento</span><strong>{{ r.fechaNacimiento || '—' }}</strong></div>
+    <div><span>Ingreso</span><strong>{{ r.fechaIngreso }}</strong></div>
+    <div><span>Egreso</span><strong>{{ r.fechaEgreso || '—' }}</strong></div>
+    <div><span>Habitación</span><strong>{{ r.habitacionId || '—' }}</strong></div>
+    <div class="ancho"><span>Observaciones</span><strong>{{ r.observaciones || '—' }}</strong></div>
+  </section>
+
+  <section class="contactos">
+    <div class="cabecera">
+      <h2>Contactos responsables</h2>
+      @if (puedeEditar()) {
+        <button type="button" class="primario" (click)="abrirNuevo()">Nuevo contacto</button>
+      }
+    </div>
+
+    @if (error()) { <p class="error">{{ error() }}</p> }
+
+    @if (formularioAbierto()) {
+      <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+        <h3>{{ editando() ? 'Editar contacto' : 'Nuevo contacto' }}</h3>
+        <div class="campos">
+          <label>Nombre<input type="text" formControlName="nombre"></label>
+          <label>Vínculo<input type="text" formControlName="vinculo" placeholder="Hijo/a, esposo/a, tutor…"></label>
+          <label>Teléfono<input type="tel" formControlName="telefono"></label>
+          <label>Email<input type="email" formControlName="email"></label>
+        </div>
+        <div class="acciones">
+          <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+          <button type="submit" class="primario" [disabled]="guardando()">Guardar</button>
+        </div>
+      </form>
+    }
+
+    <app-state-view [error]="error()" [vacio]="contactos().length === 0"></app-state-view>
+
+    @if (contactos().length > 0) {
+      <table>
+        <thead>
+          <tr><th>Nombre</th><th>Vínculo</th><th>Teléfono</th><th>Email</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (contacto of contactos(); track contacto.id) {
+            <tr>
+              <td>{{ contacto.nombre }}</td>
+              <td>{{ contacto.vinculo }}</td>
+              <td>{{ contacto.telefono || '—' }}</td>
+              <td>{{ contacto.email || '—' }}</td>
+              <td>
+                @if (puedeEditar()) {
+                  <button type="button" class="enlace" (click)="abrirEditar(contacto)">Editar</button>
+                  <button type="button" class="enlace" (click)="pedirBorrar(contacto)">Eliminar</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+  }
+}
+
+<app-confirm-dialog
+  [abierto]="!!confirmando()"
+  titulo="Eliminar contacto"
+  mensaje="¿Eliminás este contacto de la ficha?"
+  textoConfirmar="Eliminar"
+  (confirmar)="confirmarBorrar()"
+  (cancelar)="confirmando.set(null)">
+</app-confirm-dialog>

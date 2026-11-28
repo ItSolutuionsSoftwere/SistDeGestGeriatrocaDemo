@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { collection, getDocs, query, orderBy, where } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
@@ -15,13 +15,10 @@ export class UsuariosService {
     const residenciaId = this.auth.residenciaId();
     if (!residenciaId) throw new Error('No hay una residencia asociada a la sesión.');
 
-    const q = query(
-      collection(db, 'usuarios'),
-      where('residenciaId', '==', residenciaId),
-      orderBy('nombre')
-    );
+    const q = query(collection(db, 'usuarios'), where('residenciaId', '==', residenciaId));
     const snap = await getDocs(q);
-    return snap.docs.map((doc) => ({ uid: doc.id, ...doc.data() }) as UsuarioDoc);
+    const usuarios = snap.docs.map((doc) => ({ uid: doc.id, ...doc.data() }) as UsuarioDoc);
+    return usuarios.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }
 
   async crear(datos: DatosNuevoUsuario): Promise<void> {
