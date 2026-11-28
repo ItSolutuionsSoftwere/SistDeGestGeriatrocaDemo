@@ -61,6 +61,11 @@ export const routes: Routes = [
         canActivate: [permisoGuard('cuidados.ver')],
         loadComponent: () => import('./features/cuidados/cuidados').then((m) => m.Cuidados),
       },
+      {
+        path: 'medicamentos',
+        canActivate: [permisoGuard('medicamentos.ver')],
+        loadComponent: () => import('./features/medicamentos/medicamentos').then((m) => m.Medicamentos),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

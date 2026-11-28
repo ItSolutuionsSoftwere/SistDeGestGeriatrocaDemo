@@ -124,18 +124,28 @@ service cloud.firestore {
     }
 
     // Medicación: indicación la firma un profesional; administración requiere confirmación.
+    // El autor de la indicación y el residente son inmutables después del alta.
     match /indicacionesMedicacion/{id} {
       allow read: if lecturaPropia();
-      allow create, update: if escrituraPropia()
-                            && rolEn(['Administrador', 'Profesional']);
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional'])
+                    && request.resource.data.indicadoPorUid == request.auth.uid;
+      allow update: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional'])
+                    && request.resource.data.indicadoPorUid == resource.data.indicadoPorUid
+                    && request.resource.data.residenteId == resource.data.residenteId;
       allow delete: if false;
     }
 
+    // No se puede marcar una dosis como administrada sin confirmación explícita del usuario autorizado.
     match /administracionesMedicacion/{id} {
       allow read: if lecturaPropia();
       allow create: if escrituraPropia()
                     && rolEn(['Administrador', 'Profesional', 'Cuidador'])
-                    && request.resource.data.confirmadoPor == request.auth.uid;
+                    && request.resource.data.confirmado == true
+                    && request.resource.data.confirmadoPor == request.auth.uid
+                    && get(/databases/$(database)/documents/indicacionesMedicacion/$(request.resource.data.indicacionId)).data.residenciaId
+                       == residenciaDelUsuario();
       allow update, delete: if false;
     }
 

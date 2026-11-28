@@ -1,0 +1,179 @@
+<h1 class="titulo">Medicamentos</h1>
+<p class="subtitulo">Indicaciones cargadas por profesionales y administraciones confirmadas por el usuario autorizado. El sistema no calcula dosis ni modifica indicaciones automáticamente.</p>
+
+<div class="tabs">
+  <button type="button" [class.activo]="vista() === 'indicaciones'" (click)="vista.set('indicaciones')">Indicaciones</button>
+  <button type="button" [class.activo]="vista() === 'administraciones'" (click)="vista.set('administraciones')">Administraciones</button>
+</div>
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+@if (vista() === 'indicaciones') {
+  <div class="barra">
+    <app-search-field [value]="textoIndicacion()" (valueChange)="textoIndicacion.set($event)" placeholder="Buscar por residente o medicamento"></app-search-field>
+    @if (puedeIndicar()) {
+      <button type="button" class="primario" (click)="abrirIndicacion()">Nueva indicación</button>
+    }
+  </div>
+
+  @if (formularioIndicacion()) {
+    <form class="panel" [formGroup]="indicacionForm" (ngSubmit)="guardarIndicacion()">
+      <h2>Nueva indicación</h2>
+      <div class="campos">
+        <label>Residente
+          <select formControlName="residenteId">
+            <option value="">Seleccionar residente…</option>
+            @for (residente of residentes(); track residente.id) {
+              <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>Medicamento<input type="text" formControlName="medicamento"></label>
+        <label>Dosis (texto libre)<input type="text" formControlName="dosis" placeholder="Ej.: 1 comprimido"></label>
+        <label>Vía
+          <select formControlName="via">
+            @for (via of vias; track via) { <option [value]="via">{{ via }}</option> }
+          </select>
+        </label>
+        <label>Frecuencia<input type="text" formControlName="frecuencia" placeholder="Ej.: cada 8 horas"></label>
+        <label>Horarios (separados por coma)<input type="text" formControlName="horarios" placeholder="08:00, 16:00, 00:00"></label>
+        <label>Fecha de inicio<input type="date" formControlName="fechaInicio"></label>
+        <label>Fecha de fin (opcional)<input type="date" formControlName="fechaFin"></label>
+        <label class="ancho">Observaciones<textarea formControlName="observaciones" rows="2"></textarea></label>
+      </div>
+      @if (error()) { <p class="error">{{ error() }}</p> }
+      <div class="acciones">
+        <button type="button" (click)="formularioIndicacion.set(false)">Cancelar</button>
+        <button type="submit" class="primario" [disabled]="guardando()">Guardar indicación</button>
+      </div>
+    </form>
+  }
+
+  <div class="tabla">
+    <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="indicacionesFiltradas().length === 0"></app-state-view>
+    @if (!cargando() && indicacionesFiltradas().length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th>Residente</th><th>Medicamento</th><th>Dosis</th><th>Vía</th>
+            <th>Frecuencia</th><th>Horarios</th><th>Indicado por</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (indicacion of indicacionesFiltradas(); track indicacion.id) {
+            <tr>
+              <td>{{ indicacion.residenteNombre }}</td>
+              <td>{{ indicacion.medicamento }}</td>
+              <td>{{ indicacion.dosis }}</td>
+              <td>{{ indicacion.via }}</td>
+              <td>{{ indicacion.frecuencia }}</td>
+              <td>{{ indicacion.horarios.join(', ') }}</td>
+              <td>{{ indicacion.indicadoPorNombre }}<small>{{ indicacion.createdAt }}</small></td>
+              <td>
+                <span class="chip" [class.activa]="indicacion.activa">{{ indicacion.activa ? 'Activa' : 'Inactiva' }}</span>
+              </td>
+              <td>
+                @if (indicacion.activa) {
+                  @if (puedeAdministrar()) {
+                    <button type="button" class="enlace" (click)="abrirAdministracion(indicacion)">Administrar</button>
+                  }
+                  @if (puedeIndicar()) {
+                    <button type="button" class="enlace" (click)="pedirBaja(indicacion)">Dar de baja</button>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+@if (vista() === 'administraciones') {
+  <div class="barra">
+    <app-search-field [value]="textoAdministracion()" (valueChange)="textoAdministracion.set($event)" placeholder="Buscar por residente, medicamento o confirmante"></app-search-field>
+    @if (puedeAdministrar()) {
+      <button type="button" class="primario" (click)="abrirAdministracion()">Registrar administración</button>
+    }
+  </div>
+
+  @if (formularioAdministracion()) {
+    <form class="panel" [formGroup]="administracionForm" (ngSubmit)="prepararAdministracion()">
+      <h2>Registrar administración</h2>
+      <div class="campos">
+        <label>Indicación
+          <select formControlName="indicacionId" (change)="seleccionarIndicacion($event)">
+            <option value="">Seleccionar indicación activa…</option>
+            @for (indicacion of activas(); track indicacion.id) {
+              <option [value]="indicacion.id">
+                {{ indicacion.residenteNombre }} · {{ indicacion.medicamento }} · {{ indicacion.dosis }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>Horario programado
+          <select formControlName="horario">
+            <option value="">Seleccionar horario…</option>
+            @for (horario of indicacionSeleccionada()?.horarios ?? []; track horario) {
+              <option [value]="horario">{{ horario }}</option>
+            }
+          </select>
+        </label>
+        <label>Fecha y hora reales<input type="datetime-local" formControlName="fechaAdministracion"></label>
+        <label class="ancho">Observaciones<textarea formControlName="observaciones" rows="2"></textarea></label>
+      </div>
+      <p class="aviso">El registro se guarda solo después de confirmar explícitamente quién lo realizó.</p>
+      @if (error()) { <p class="error">{{ error() }}</p> }
+      <div class="acciones">
+        <button type="button" (click)="formularioAdministracion.set(false)">Cancelar</button>
+        <button type="submit" class="primario" [disabled]="guardando()">Continuar</button>
+      </div>
+    </form>
+  }
+
+  <div class="tabla">
+    <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="administracionesFiltradas().length === 0"></app-state-view>
+    @if (!cargando() && administracionesFiltradas().length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y hora</th><th>Residente</th><th>Medicamento</th><th>Dosis</th>
+            <th>Horario prog.</th><th>Observaciones</th><th>Administrado y confirmado por</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (administracion of administracionesFiltradas(); track administracion.id) {
+            <tr>
+              <td>{{ administracion.fechaAdministracion.replace('T', ' ') }}</td>
+              <td>{{ administracion.residenteNombre }}</td>
+              <td>{{ administracion.medicamento }}</td>
+              <td>{{ administracion.dosis }}</td>
+              <td>{{ administracion.horarioProgramado }}</td>
+              <td>{{ administracion.observaciones || '—' }}</td>
+              <td>{{ administracion.confirmadoPorNombre }}<small>{{ administracion.createdAt }}</small></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+<app-confirm-dialog
+  [abierto]="!!confirmando()"
+  titulo="Confirmar administración"
+  [mensaje]="'¿Confirmás la administración de ' + confirmando()?.medicamento + ' (' + confirmando()?.dosis + ') a ' + confirmando()?.residenteNombre + '? Quedará registrado a tu nombre.'"
+  textoConfirmar="Confirmar administración"
+  (confirmar)="confirmarAdministracion()"
+  (cancelar)="confirmando.set(null)">
+</app-confirm-dialog>
+
+<app-confirm-dialog
+  [abierto]="!!confirmandoBaja()"
+  titulo="Dar de baja indicación"
+  mensaje="¿Marcás esta indicación como inactiva? La indicación original no se modifica."
+  textoConfirmar="Dar de baja"
+  (confirmar)="confirmarBaja()"
+  (cancelar)="confirmandoBaja.set(null)">
+</app-confirm-dialog>
