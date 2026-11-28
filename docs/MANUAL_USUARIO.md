@@ -7,7 +7,7 @@ Versión MVP. Los nombres de pantalla pueden variar levemente según los permiso
 1. Ingresá con **correo electrónico y contraseña**.
 2. *Recordar credenciales* mantiene la sesión en el navegador; si no lo marcás, la sesión termina al cerrar la pestaña.
 3. *¿Olvidaste tu contraseña?* envía un correo de restablecimiento. Si el correo no está registrado, el mensaje es neutral por seguridad.
-4. El nombre y el logo de la residencia se muestran en la pantalla de ingreso; podés cambiarlos desde **Configuración**.
+4. La pantalla de ingreso es genérica; el nombre y el logo de la residencia aparecen recién dentro del sistema y podés cambiarlos desde **Configuración**.
 5. El botón de luna/sol, tanto en el ingreso como en el encabezado, alterna entre tema claro y oscuro.
 6. *Cerrar sesión* está en el encabezado.
 
@@ -70,7 +70,7 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 
 - El Administrador puede cargar nombre, subtítulo, teléfono, email, dirección y logo (archivo de imagen de hasta 5 MB o URL).
 - Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.
-- Antes del login se muestra lo que indique el archivo público `public/branding.json`; si aún no se configuró, aparece una identidad genérica.
+- `public/branding.json` solo aporta un valor inicial que se reemplaza con los datos de Firestore al iniciar sesión; el login no muestra ninguno de los dos.
 - El documento pertenece siempre a la residencia del claim; no se puede “cambiar” de residencia desde la pantalla.
 - La preferencia de tema claro/oscuro se recuerda en este navegador; no afecta la autoridad de la sesión.
 

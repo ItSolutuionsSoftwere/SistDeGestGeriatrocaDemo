@@ -87,9 +87,12 @@ Todos los valores versionados son `REEMPLAZAR_*`, excepto el entorno de emulador
 
 ## Identidad visual y tema
 
-- `public/branding.json` + `public/branding/logo.svg` definen el nombre, subtítulo y logo que se ven **antes del login**. Son archivos públicos sin datos clínicos; se editan a mano cuando se prepara el despliegue de una residencia.
+- `public/branding.json` + `public/branding/logo.svg` son valores públicos iniciales, sin datos clínicos ni autenticación. Sirven solo como fallback hasta que Firestore responde; **la pantalla de login es genérica y no muestra ni el nombre ni el logo de la residencia**, según el requerimiento final.
 - Después del login, `ConfiguraciónService` lee `residencias/{residenciaId}` y aplica nombre, subtítulo, contacto y logo a `BrandingService` (signal global). El sidebar, el encabezado y el dashboard lo reflejan sin recargar.
+- El login toma como referencia visual una tarjeta dividida sobre un degradado suave con formas orgánicas; en la columna izquierda va la bienvenida del sistema (sin logo de residencia) y en la derecha el formulario. La paleta se adaptó a la identidad cálida del MVP.
 - La carga de logo usa Storage en `residencias/{residenciaId}/logo-*.{ext}`; la ruta la fija el claim, no el formulario. Las reglas limitan el archivo a 5 MB y la UI valida que sea imagen.
+- `public/branding/logo-hd.jpg` es la versión restaurada del logo enviado para el sistema (1584×1596, remuestreo Lanczos, contraste/saturación suaves y máscara de enfoque). Se guardó también `logo-hd.png` como master sin comprimir.
+- La paleta es cálida: terracota `#a84e32`, crema `#fbf6ef` y textos marrones; en oscuro se usan marrones profundos con acento durazno `#f2b58f`. Los componentes conservan contraste ≥ 4.5 para texto/botones principales.
 - `ThemeService` aplica `data-tema` sobre `<html>` y guarda solo la preferencia visual en `localStorage`. Las reglas de estilo oscuro están centralizadas en `src/styles.css`; la autoridad sigue siendo Firebase/claims.
 
 ## Scripts

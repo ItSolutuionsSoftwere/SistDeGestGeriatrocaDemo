@@ -1,8 +1,7 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { BrandingService } from '../../services/branding.service';
 import { ThemeService } from '../../services/theme.service';
 import { AuthService } from '../auth.service';
 
@@ -17,11 +16,8 @@ export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly brandingService = inject(BrandingService);
   private readonly themeService = inject(ThemeService);
 
-  readonly branding = this.brandingService.datos;
-  readonly logoUrl = computed(() => this.brandingService.urlLogo);
   readonly tema = this.themeService.tema;
 
   form!: FormGroup;

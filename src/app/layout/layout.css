@@ -1,14 +1,14 @@
 .shell {
   min-height: 100vh;
   display: flex;
-  background: #f7f9fb;
+  background: #fbf6ef;
   font-family: 'Inter', sans-serif;
 }
 
 .sidebar {
   width: 250px;
   flex: 0 0 250px;
-  background: #0d9488;
+  background: #a84e32;
   color: #fff;
   padding: 24px 16px;
   display: flex;
@@ -48,7 +48,7 @@
 }
 
 .nav a:hover { background: rgba(255,255,255,.12); }
-.nav a.activo { background: #fff; color: #0d9488; font-weight: 600; }
+.nav a.activo { background: #fff; color: #a84e32; font-weight: 600; }
 .nav-pendiente { opacity: .45; cursor: default; }
 
 .nav-titulo {
@@ -64,7 +64,7 @@
 .header {
   height: 64px;
   background: #fff;
-  border-bottom: 1px solid #eceef0;
+  border-bottom: 1px solid #e9ddd0;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -73,7 +73,7 @@
 
 .header-info { margin-left: auto; text-align: right; }
 .header-info strong { display: block; font-size: 14px; }
-.header-info small { display: block; font-size: 11px; color: #64748b; }
+.header-info small { display: block; font-size: 11px; color: #7c6a5e; }
 
 .menu-btn, .logout-btn, .tema-btn {
   display: flex;
@@ -84,11 +84,11 @@
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
-  color: #0f766e;
+  color: #8f412d;
 }
 
 .tema-btn { padding: 6px; border-radius: 8px; }
-.tema-btn:hover { background: rgba(13,148,136,.1); }
+.tema-btn:hover { background: rgba(168,78,50,.1); }
 
 .menu-btn { display: none; }
 
