@@ -153,8 +153,11 @@ body .login-page .login-title span { display: block; }
   font-style: italic;
   color: #a84e32;
 }
+body .login-page .login-right { flex-direction: column; justify-content: flex-start; }
+body .login-page .login-form-wrapper { margin: auto 0; }
 .login-firma {
-  margin: 8px 0 0;
+  align-self: flex-end;
+  margin: 0 0 8px;
   text-align: right;
   font-size: 9px;
   font-weight: 700;
