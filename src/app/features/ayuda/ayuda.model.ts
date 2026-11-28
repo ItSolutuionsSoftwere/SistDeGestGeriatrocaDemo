@@ -133,7 +133,7 @@ export const NOVEDADES: readonly Novedad[] = [
     cambios: [
       'Tema cálido único aplicado a todo el sistema, con tonos más templados y profesionales.',
       'Los accesos rápidos del dashboard usan el mismo estilo de botones que el resto del sistema.',
-      'Configuración se reubicó entre Informes y Ayuda, y Usuarios pasó a gestionarse dentro de Configuración.',
+      'Configuración se reubicó entre Ayuda y Usuarios, y Usuarios pasó a gestionarse dentro de Configuración.',
     ],
   },
   {
@@ -143,7 +143,7 @@ export const NOVEDADES: readonly Novedad[] = [
     cambios: [
       'Nueva opción Ayuda con el instructivo completo y el historial de versiones.',
       'Contacto por WhatsApp en el encabezado y dentro de Ayuda.',
-      'La opción Cerrar sesión (Salir) está al pie del sidebar.',
+      'La opción Cerrar sesión (Salir) está al pie del sidebar y también en el encabezado.',
     ],
   },
   {

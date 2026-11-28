@@ -35,6 +35,9 @@
       <a routerLink="/informes" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">analytics</span> Informes
       </a>
+      <a routerLink="/ayuda" routerLinkActive="activo" (click)="cerrarMenu()">
+        <span class="material-symbols-outlined">help</span> Ayuda
+      </a>
       <a routerLink="/configuracion" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">settings</span> Configuración
       </a>
@@ -44,9 +47,6 @@
           <span class="material-symbols-outlined">manage_accounts</span> Usuarios
         </a>
       }
-      <a routerLink="/ayuda" routerLinkActive="activo" (click)="cerrarMenu()">
-        <span class="material-symbols-outlined">help</span> Ayuda
-      </a>
     </nav>
 
     <div class="sidebar-footer">
@@ -73,6 +73,10 @@
           <app-whatsapp-icon></app-whatsapp-icon> Contacto: 351-7889788
         </a>
       </div>
+      <button class="logout-btn logout-header" type="button" (click)="logout()"
+              aria-label="Cerrar sesión" title="Cerrar sesión">
+        <span class="material-symbols-outlined">logout</span> Cerrar sesión
+      </button>
     </header>
 
     <main class="main">

@@ -7,9 +7,9 @@ Versión MVP. Los nombres de pantalla pueden variar levemente según los permiso
 1. Ingresá con **correo electrónico y contraseña**.
 2. *Recordar credenciales* mantiene la sesión en el navegador; si no lo marcás, la sesión termina al cerrar la pestaña.
 3. *¿Olvidaste tu contraseña?* envía un correo de restablecimiento. Si el correo no está registrado, el mensaje es neutral por seguridad.
-4. La pantalla de ingreso es genérica; el nombre y el logo de la residencia aparecen recién dentro del sistema y podés cambiarlos desde **Configuración**, que está entre **Informes** y **Ayuda** en el sidebar. Dentro de Configuración, la pestaña **Usuarios y permisos** permite dar de alta, editar y desactivar usuarios.
+4. La pantalla de ingreso es genérica; el nombre y el logo de la residencia aparecen recién dentro del sistema y podés cambiarlos desde **Configuración**, que está entre **Ayuda** y **Usuarios** en el sidebar. Dentro de Configuración, la pestaña **Usuarios y permisos** permite dar de alta, editar y desactivar usuarios.
 5. La opción **Ayuda**, al final del sidebar, abre el instructivo completo y el historial de nuevas actualizaciones.
-6. *Cerrar sesión* está al pie del sidebar.
+6. *Cerrar sesión* está al pie del sidebar y también en el encabezado, a la derecha del contacto.
 
 El contacto de soporte (Paez Orellana Jorge Leonardo · 351-7889788) aparece en el encabezado y dentro de **Ayuda**, con acceso directo por WhatsApp.
 
