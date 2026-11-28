@@ -43,6 +43,12 @@ testem.log
 /typings
 __screenshots__/
 
+# Configuración local con valores reales: NUNCA versionar
+src/environments/environment.local.ts
+.firebaserc
+serviceAccount*.json
+**/serviceAccount*.json
+
 # System files
 .DS_Store
 Thumbs.db

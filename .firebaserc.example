@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "REEMPLAZAR_PROYECTO_DESARROLLO",
+    "desarrollo": "REEMPLAZAR_PROYECTO_DESARROLLO",
+    "pruebas": "REEMPLAZAR_PROYECTO_PRUEBAS",
+    "produccion": "REEMPLAZAR_PROYECTO_PRODUCCION"
+  }
+}

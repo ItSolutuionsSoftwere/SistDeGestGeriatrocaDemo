@@ -30,6 +30,12 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.production.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -45,8 +51,34 @@
               "outputHashing": "all"
             },
             "development": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ],
               "optimization": false,
               "extractLicenses": false,
+              "sourceMap": true
+            },
+            "testing": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.emuladores.ts"
+                }
+              ],
+              "optimization": false,
+              "sourceMap": true
+            },
+            "local": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local.ts"
+                }
+              ],
+              "optimization": false,
               "sourceMap": true
             }
           },
@@ -60,6 +92,12 @@
             },
             "development": {
               "buildTarget": "gestion-geriatrica:build:development"
+            },
+            "testing": {
+              "buildTarget": "gestion-geriatrica:build:testing"
+            },
+            "local": {
+              "buildTarget": "gestion-geriatrica:build:local"
             }
           },
           "defaultConfiguration": "development"

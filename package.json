@@ -5,8 +5,15 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:dev": "ng build --configuration development",
+    "build:test": "ng build --configuration testing",
+    "build:prod": "ng build --configuration production",
+    "build:local": "ng build --configuration local",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "serve:test": "ng serve --configuration testing",
+    "serve:local": "ng serve --configuration local",
+    "check:release": "npm run build && npm test -- --watch=false && npm audit --audit-level=high"
   },
   "private": true,
   "packageManager": "npm@11.13.0",
