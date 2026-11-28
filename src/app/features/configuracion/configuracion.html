@@ -58,7 +58,10 @@
 
     <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
       <div class="version-sistema" aria-label="Versión del sistema">
-        <span>Versión actual del sistema</span>
+        <span>
+          Versión actual del sistema
+          <small>Registrada el {{ fechaVersionSistema }}</small>
+        </span>
         <strong>{{ versionSistema }}</strong>
       </div>
 

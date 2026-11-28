@@ -23,6 +23,7 @@
   color: var(--primario-oscuro);
 }
 .detalle { margin: 6px 0 0; color: var(--texto-suave); font-size: 12px; text-transform: capitalize; }
+.version-sistema { margin: 4px 0 0; font-size: 11px; color: var(--texto-muy-suave); }
 .reloj {
   display: flex;
   flex-direction: column;

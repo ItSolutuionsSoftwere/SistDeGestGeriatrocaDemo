@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VERSION_SISTEMA } from '../../core/version';
+import { FECHA_VERSION_SISTEMA, VERSION_SISTEMA } from '../../core/version';
 import { CONTACTO_SOPORTE, NOVEDADES, SECCIONES_MANUAL } from './ayuda.model';
 
 describe('contenido de ayuda', () => {

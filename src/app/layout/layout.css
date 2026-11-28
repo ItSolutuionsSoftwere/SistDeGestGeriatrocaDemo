@@ -81,6 +81,7 @@
 }
 
 .sidebar-footer { flex: 0 0 auto; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.2); }
+.sidebar-version { padding: 0 12px 10px; font-size: 10px; letter-spacing: .02em; color: rgba(255,255,255,.7); }
 .logout-sidebar {
   width: 100%;
   justify-content: flex-start;
@@ -118,6 +119,7 @@
 }
 .header-marca strong { display: block; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .header-marca small { display: block; font-size: 10px; white-space: nowrap; }
+.header-version { color: var(--texto-muy-suave); }
 .header-whatsapp {
   display: flex;
   align-items: center;

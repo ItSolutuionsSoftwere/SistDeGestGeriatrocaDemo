@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../core/auth/auth.service';
 import { BrandingService } from '../core/services/branding.service';
 import { ConfiguracionService } from '../core/services/configuracion.service';
+import { FECHA_VERSION_SISTEMA, VERSION_SISTEMA } from '../core/version';
 import { WhatsappIcon } from '../shared/components/whatsapp-icon/whatsapp-icon';
 
 @Component({
@@ -23,6 +24,8 @@ export class Layout implements OnInit {
   readonly subtituloResidencia = computed(() => this.branding.datos().subtitulo || 'Gestión geriátrica');
   readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
   readonly logoUrl = computed(() => this.branding.urlLogo);
+  readonly versionSistema = VERSION_SISTEMA;
+  readonly fechaVersionSistema = FECHA_VERSION_SISTEMA;
 
   ngOnInit(): void {
     // Aplica la configuración guardada en Firestore apenas se abre el sistema.

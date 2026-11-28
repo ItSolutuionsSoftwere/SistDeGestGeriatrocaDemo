@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, inject, computed, signal } from '@angular
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandingService } from '../../core/services/branding.service';
+import { FECHA_VERSION_SISTEMA, VERSION_SISTEMA } from '../../core/version';
 import { saludoPorHora } from './saludo';
 import { AdministracionService } from '../administracion/administracion.service';
 import { MovimientoEconomico } from '../administracion/movimiento.model';
@@ -37,6 +38,8 @@ export class Dashboard implements OnInit, OnDestroy {
     return datos.razonSocial.trim() || datos.nombre;
   });
   readonly nombreSistema = computed(() => this.branding.datos().nombreSistema);
+  readonly versionSistema = VERSION_SISTEMA;
+  readonly fechaVersionSistema = FECHA_VERSION_SISTEMA;
   readonly ahora = signal(new Date());
   private reloj?: ReturnType<typeof setInterval>;
   readonly hora = computed(() =>

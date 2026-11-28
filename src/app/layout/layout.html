@@ -57,6 +57,7 @@
     </nav>
 
     <div class="sidebar-footer">
+      <div class="sidebar-version">Versión {{ versionSistema }} · {{ fechaVersionSistema }}</div>
       <button class="logout-btn logout-sidebar" type="button" (click)="logout()"
               aria-label="Cerrar sesión" title="Salir">
         <span class="material-symbols-outlined">logout</span> Cerrar sesión
@@ -79,6 +80,7 @@
         <a class="header-whatsapp" href="https://wa.me/5493517889788" target="_blank" rel="noopener noreferrer">
           <app-whatsapp-icon></app-whatsapp-icon> Contacto: 351-7889788
         </a>
+        <small class="header-version">Versión {{ versionSistema }} · {{ fechaVersionSistema }}</small>
       </div>
       <button class="logout-btn logout-header" type="button" (click)="logout()"
               aria-label="Cerrar sesión" title="Cerrar sesión">

@@ -86,6 +86,7 @@ button.primario:active:not(:disabled) { transform: translateY(0); }
 
 .version-sistema { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie-clara); font-size: 13px; color: var(--texto-suave); }
 .version-sistema strong { font-size: 15px; color: var(--primario-oscuro); }
+.version-sistema small { display: block; margin-top: 2px; font-size: 11px; color: var(--texto-muy-suave); }
 
 button.logo-click { align-self: center; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 button.logo-click:hover { filter: brightness(.96); }

@@ -81,7 +81,7 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 
 - El Administrador puede cargar nombre del sistema, saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (archivo de imagen de hasta 5 MB).
 - El sistema arranca sin imagen: muestra la marca **IT / Solutions - Software**. Para reemplazarla, usá el único bloque **Logo de la institución**: presioná **Examinar** o hacé clic sobre el logo del panel *Datos de la institución*, arriba; elegí el archivo y guardá. La imagen se ve en el sidebar izquierdo.
-- Desde ese mismo bloque podés **Quitar imagen** para volver a la marca por defecto. Arriba del formulario, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada, y justo debajo indica la **versión actual del sistema**.
+- Desde ese mismo bloque podés **Quitar imagen** para volver a la marca por defecto. Arriba del formulario, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada, y justo debajo indica la **versión actual del sistema** con su fecha de registro (1.10.0 · 28/11/2026). Esa misma referencia aparece en el sidebar, el encabezado y el dashboard.
 - Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.
 - `public/branding.json` solo aporta un valor inicial que se reemplaza con los datos de Firestore al iniciar sesión; el login no muestra ninguno de los dos.
 - El documento pertenece siempre a la residencia del claim; no se puede “cambiar” de residencia desde la pantalla.
