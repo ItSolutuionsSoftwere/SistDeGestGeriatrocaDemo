@@ -54,6 +54,12 @@
           <span class="material-symbols-outlined">manage_accounts</span> Usuarios
         </a>
       }
+      @if (esPersonalITs()) {
+        <a class="nav-sub" routerLink="/configuracion" [queryParams]="{ seccion: 'control-interno' }"
+           routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">schedule</span> Control interno
+        </a>
+      }
     </nav>
 
     <div class="sidebar-footer">

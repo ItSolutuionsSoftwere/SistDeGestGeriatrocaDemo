@@ -47,12 +47,16 @@ Todas las colecciones llevan `residenciaId` excepto `residencias`, cuyo document
 | `administracionesMedicacion/{id}` | Indicación, fecha, resultado, administrador, confirmante | Exige `confirmado`, `confirmadoPor`, `administradoPorUid` e indicación activa de la residencia |
 | `cargosYPagos/{id}` | Residente, concepto, importe, vencimiento, estado | Updates solo de `estado`, `updatedBy`, `updatedAt`; pagos vinculan cargo pendiente propio |
 | `auditoria/{id}` | Usuario, acción, entidad, fecha, referencia | Solo lectura de administrador; eventos de usuarios vía Functions |
+| `horasDesarrollo/{id}` | Proyecto, fecha, horarios, módulo, actividad, descripción, horas/minutos, estado, autor | Solo personal IT (`itSolutions: true`); `residenciaId` y `autorUid` del claim; borrado permitido solo a IT |
+| `configuracionDesarrollo/referencia` | Valor de referencia por hora, moneda, auditoría | Lectura/escritura exclusiva de personal IT |
 
 ## Claims y permisos
 
-Claims esperados: `residenciaId` (string no vacío), `rol` (`Administrador`, `Profesional`, `Cuidador`, `Administrativo`), `activo: true` y `permisos` opcional (si falta se infiere del rol).
+Claims esperados: `residenciaId` (string no vacío), `rol` (`Administrador`, `Profesional`, `Cuidador`, `Administrativo`), `activo: true`, `permisos` opcional (si falta se infiere del rol) e `itSolutions: true` solo para personal interno de IT Solutions. Los clientes nunca reciben este último claim, por lo que no pueden ver *Configuración → Control interno* ni leer `horasDesarrollo`.
 
 `sesionDesdeClaims()` rechaza sesiones inválidas, filtra permisos contra el catálogo `TODOS` y nunca lee autoridad de `localStorage`. `permisosPorRol()` define los defaults; un claim explícito puede ampliarlos pero no introducir permisos desconocidos.
+
+El módulo `features/control-interno` vive dentro de Configuración como tercera pestaña y no agrega rutas propias. `horas-desarrollo.model.ts` contiene cálculos puros (duración, totales, filtros, estimativo y duplicados); `horas-desarrollo.service.ts` concentra el CRUD y el cronómetro en Firestore; `horas-desarrollo.pdf.ts` genera el informe con `jspdf`. El cronómetro persiste `cronometroInicioMs`, `cronometroAcumuladoMs` y `cronometroPausado` en el propio registro, por lo que una recarga no pierde el estado. El valor económico es solo informativo: nunca se escriben colecciones de administración, ventas ni caja.
 
 ## Reglas de seguridad
 

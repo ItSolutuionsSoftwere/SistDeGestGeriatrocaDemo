@@ -1,0 +1,245 @@
+<section class="cabecera">
+  <div>
+    <h1>Registro de horas de desarrollo</h1>
+    <p>Control interno de IT Solutions. Información exclusiva del equipo de desarrollo.</p>
+  </div>
+  <button type="button" class="primario" (click)="descargarInforme()">Generar informe PDF</button>
+</section>
+
+<app-confirm-dialog
+  [abierto]="!!confirmandoId()"
+  titulo="Eliminar registro"
+  mensaje="¿Querés eliminar este registro de horas?"
+  textoConfirmar="Eliminar"
+  (confirmar)="confirmarEliminar()"
+  (cancelar)="cancelarEliminar()">
+</app-confirm-dialog>
+
+@if (cargando()) {
+  <p class="estado">Cargando registros…</p>
+}
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (mensaje()) { <p class="ok">{{ mensaje() }}</p> }
+
+<section class="panel cronometro" aria-label="Cronómetro de tareas">
+  <div class="cronometro-info">
+    <strong>{{ tiempoCronometro() }}</strong>
+    @if (registroEnCurso()) {
+      <span>{{ registroEnCurso()!.proyecto }} · {{ registroEnCurso()!.modulo }}</span>
+      <small>{{ registroEnCurso()!.cronometroPausado ? 'Pausado' : 'En curso' }}</small>
+    } @else {
+      <span>Sin tarea en curso</span>
+      <small>El estado se guarda en Firestore y sobrevive a una recarga.</small>
+    }
+  </div>
+  <div class="acciones">
+    @if (!registroEnCurso()) {
+      <button type="button" class="secundario" (click)="iniciarCronometro()" [disabled]="guardando()">
+        Iniciar tarea
+      </button>
+    } @else if (registroEnCurso()!.cronometroPausado) {
+      <button type="button" class="secundario" (click)="reanudarCronometro()">Reanudar</button>
+      <button type="button" class="primario" (click)="finalizarCronometro()">Finalizar</button>
+    } @else {
+      <button type="button" class="secundario" (click)="pausarCronometro()">Pausar</button>
+      <button type="button" class="primario" (click)="finalizarCronometro()">Finalizar</button>
+    }
+  </div>
+</section>
+
+@if (formularioAbierto()) {
+  <section class="panel">
+    <div class="panel-head">
+      <h2>{{ editando() ? 'Editar registro' : 'Cargar registro manual' }}</h2>
+      <button type="button" class="secundario" (click)="abrirNuevo()">Nuevo registro</button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="campos">
+      <label>
+        Proyecto o sistema
+        <input type="text" formControlName="proyecto" list="proyectos-conocidos"
+               placeholder="Ej.: Gestión Comercial">
+      </label>
+      <datalist id="proyectos-conocidos">
+        @for (proyecto of proyectos(); track proyecto) { <option [value]="proyecto"></option> }
+      </datalist>
+
+      <label>
+        Fecha de trabajo
+        <input type="date" formControlName="fecha">
+      </label>
+      <label>
+        Hora de inicio
+        <input type="time" formControlName="horaInicio">
+      </label>
+      <label>
+        Hora de finalización
+        <input type="time" formControlName="horaFin">
+      </label>
+      <label>
+        Módulo trabajado
+        <input type="text" formControlName="modulo" list="modulos-conocidos"
+               placeholder="Ej.: Ventas, Cuidados, Configuración">
+      </label>
+      <datalist id="modulos-conocidos">
+        @for (modulo of modulos(); track modulo) { <option [value]="modulo"></option> }
+      </datalist>
+
+      <label>
+        Tipo de actividad
+        <select formControlName="actividad">
+          @for (actividad of actividades; track actividad) { <option [value]="actividad">{{ actividad }}</option> }
+        </select>
+      </label>
+      <label>
+        Horas trabajadas
+        <input type="number" formControlName="horas" min="0">
+      </label>
+      <label>
+        Minutos adicionales
+        <input type="number" formControlName="minutos" min="0" max="59">
+      </label>
+
+      <label class="ancho">
+        Descripción del trabajo realizado
+        <textarea formControlName="descripcion" rows="3"></textarea>
+      </label>
+      <label class="ancho">
+        Observaciones
+        <textarea formControlName="observaciones" rows="2"></textarea>
+      </label>
+
+      <div class="acciones ancho">
+        <button type="button" class="secundario" (click)="calcularDesdeHorarios()">
+          Calcular desde horarios
+        </button>
+        <button type="button" class="secundario" (click)="cerrarFormulario()">Cerrar</button>
+        <button type="submit" class="primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar registro' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="panel">
+  <h2>Filtros</h2>
+  <div class="filtros">
+    <label>
+      Proyecto
+      <select [ngModel]="filtros().proyecto" (ngModelChange)="filtros.set({ ...filtros(), proyecto: $event })">
+        <option value="">Todos</option>
+        @for (proyecto of proyectos(); track proyecto) { <option [value]="proyecto">{{ proyecto }}</option> }
+      </select>
+    </label>
+    <label>
+      Desde
+      <input type="date" [ngModel]="filtros().desde" (ngModelChange)="filtros.set({ ...filtros(), desde: $event })">
+    </label>
+    <label>
+      Hasta
+      <input type="date" [ngModel]="filtros().hasta" (ngModelChange)="filtros.set({ ...filtros(), hasta: $event })">
+    </label>
+    <label>
+      Módulo
+      <select [ngModel]="filtros().modulo" (ngModelChange)="filtros.set({ ...filtros(), modulo: $event })">
+        <option value="">Todos</option>
+        @for (modulo of modulos(); track modulo) { <option [value]="modulo">{{ modulo }}</option> }
+      </select>
+    </label>
+    <label>
+      Actividad
+      <select [ngModel]="filtros().actividad" (ngModelChange)="filtros.set({ ...filtros(), actividad: $event })">
+        <option value="">Todas</option>
+        @for (actividad of actividades; track actividad) { <option [value]="actividad">{{ actividad }}</option> }
+      </select>
+    </label>
+    <button type="button" class="secundario" (click)="limpiarFiltros()">Limpiar</button>
+  </div>
+</section>
+
+<section class="resumen">
+  <article><span>Total general</span><strong>{{ formatearDuracion(totalGeneral()) }}</strong></article>
+  <article><span>Valor estimativo</span><strong>{{ formatearMonto(estimado(), moneda()) }}</strong></article>
+  <article><span>Resumen mensual</span><strong>{{ formatearDuracion(resumenMensual()) }}</strong></article>
+  <article><span>Resumen anual</span><strong>{{ formatearDuracion(resumenAnual()) }}</strong></article>
+</section>
+
+<section class="panel">
+  <h2>Totales</h2>
+  <div class="totales">
+    <div>
+      <h3>Por proyecto</h3>
+      @for (item of porProyecto(); track item.clave) {
+        <p><span>{{ item.clave }}</span><strong>{{ formatearDuracion(item.minutos) }}</strong></p>
+      } @empty { <p class="estado">Sin datos.</p> }
+    </div>
+    <div>
+      <h3>Por módulo</h3>
+      @for (item of porModulo(); track item.clave) {
+        <p><span>{{ item.clave }}</span><strong>{{ formatearDuracion(item.minutos) }}</strong></p>
+      } @empty { <p class="estado">Sin datos.</p> }
+    </div>
+    <div>
+      <h3>Por actividad</h3>
+      @for (item of porActividad(); track item.clave) {
+        <p><span>{{ item.clave }}</span><strong>{{ formatearDuracion(item.minutos) }}</strong></p>
+      } @empty { <p class="estado">Sin datos.</p> }
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Valor de referencia por hora</h2>
+    <form [formGroup]="formValorHora" (ngSubmit)="guardarValorHora()" class="valor-hora">
+      <input type="number" formControlName="valorHora" min="1">
+      <button type="submit" class="secundario">Guardar</button>
+    </form>
+  </div>
+  <p class="aclaracion">
+    Valor estimativo del tiempo de desarrollo. Importe informativo interno, no constituye una operación comercial.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>Historial de registros</h2>
+  @if (filtrados().length === 0) {
+    <p class="estado">No hay registros para los filtros seleccionados.</p>
+  } @else {
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Proyecto</th><th>Módulo</th><th>Actividad</th>
+            <th>Descripción</th><th>Tiempo</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (registro of filtrados(); track registro.id) {
+            <tr>
+              <td>{{ registro.fecha }}</td>
+              <td>{{ registro.proyecto }}</td>
+              <td>{{ registro.modulo }}</td>
+              <td>{{ registro.actividad }}</td>
+              <td>{{ registro.descripcion }}</td>
+              <td>
+                @if (registro.estado === 'Finalizado') {
+                  {{ formatearDuracion(registro.horas * 60 + registro.minutos) }}
+                } @else {
+                  <span class="pendiente">Pendiente</span>
+                }
+              </td>
+              <td class="acciones-tabla">
+                @if (registro.estado === 'Finalizado') {
+                  <button type="button" class="enlace" (click)="abrirEditar(registro)">Editar</button>
+                }
+                <button type="button" class="enlace" (click)="pedirEliminar(registro)">Eliminar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

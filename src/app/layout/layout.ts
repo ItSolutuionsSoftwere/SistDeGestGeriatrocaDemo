@@ -23,6 +23,7 @@ export class Layout implements OnInit {
   readonly nombreResidencia = computed(() => this.branding.datos().nombre);
   readonly subtituloResidencia = computed(() => this.branding.datos().subtitulo || 'Gestión geriátrica');
   readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
+  readonly esPersonalITs = computed(() => this.auth.esPersonalITs());
   readonly logoUrl = computed(() => this.branding.urlLogo);
   readonly versionSistema = VERSION_SISTEMA;
   readonly fechaVersionSistema = FECHA_VERSION_SISTEMA;

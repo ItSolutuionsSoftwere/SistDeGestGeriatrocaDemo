@@ -6,11 +6,12 @@ import { FECHA_VERSION_SISTEMA, VERSION_SISTEMA } from '../../core/version';
 import { BrandingService } from '../../core/services/branding.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
 import { Usuarios } from '../usuarios/usuarios';
+import { HorasDesarrollo } from '../control-interno/horas-desarrollo';
 
 @Component({
   selector: 'app-configuracion',
   standalone: true,
-  imports: [ReactiveFormsModule, Usuarios],
+  imports: [ReactiveFormsModule, Usuarios, HorasDesarrollo],
   templateUrl: './configuracion.html',
   styleUrl: './configuracion.css',
 })
@@ -32,7 +33,8 @@ export class Configuracion implements OnInit {
   readonly fechaVersionSistema = FECHA_VERSION_SISTEMA;
   readonly puedeEditar = computed(() => this.auth.usuario()?.rol === 'Administrador');
   readonly puedeVerUsuarios = computed(() => this.auth.tienePermiso('usuarios.ver'));
-  readonly seccion = signal<'datos' | 'usuarios'>('datos');
+  readonly puedeVerControlInterno = computed(() => this.auth.esPersonalITs());
+  readonly seccion = signal<'datos' | 'usuarios' | 'control-interno'>('datos');
   readonly nombreResidencia = computed(() => this.branding.datos().nombre);
   readonly razonSocial = computed(() => this.branding.datos().razonSocial);
   readonly sitioWebTexto = computed(() => this.branding.datos().sitioWeb);
@@ -44,7 +46,10 @@ export class Configuracion implements OnInit {
 
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
-      this.seccion.set(params.get('seccion') === 'usuarios' && this.puedeVerUsuarios() ? 'usuarios' : 'datos');
+      const seccion = params.get('seccion');
+      if (seccion === 'usuarios' && this.puedeVerUsuarios()) this.seccion.set('usuarios');
+      else if (seccion === 'control-interno' && this.puedeVerControlInterno()) this.seccion.set('control-interno');
+      else this.seccion.set('datos');
     });
   }
 

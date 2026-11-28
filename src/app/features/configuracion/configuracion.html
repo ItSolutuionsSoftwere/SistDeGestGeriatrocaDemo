@@ -12,6 +12,12 @@
       Usuarios y permisos
     </button>
   }
+  @if (puedeVerControlInterno()) {
+    <button type="button" role="tab" [attr.aria-selected]="seccion() === 'control-interno'"
+            [class.activo]="seccion() === 'control-interno'" (click)="seccion.set('control-interno')">
+      Control interno
+    </button>
+  }
 </div>
 
 @if (seccion() === 'datos') {
@@ -180,6 +186,16 @@
       <app-usuarios [incrustado]="true"></app-usuarios>
     } @else {
       <p class="aviso">No tenés permiso para gestionar usuarios. Contactá al administrador.</p>
+    }
+  </section>
+}
+
+@if (seccion() === 'control-interno') {
+  <section class="control-interno-embed">
+    @if (puedeVerControlInterno()) {
+      <app-horas-desarrollo></app-horas-desarrollo>
+    } @else {
+      <p class="aviso">Esta sección es de uso exclusivo de IT Solutions.</p>
     }
   </section>
 }

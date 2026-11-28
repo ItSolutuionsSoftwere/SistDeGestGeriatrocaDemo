@@ -115,6 +115,7 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
       'Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.',
       'El documento pertenece siempre a la residencia del claim: no se puede cambiar de residencia desde la pantalla.',
       'En la pestaña Usuarios y permisos se dan de alta, editan y desactivan los usuarios de la residencia. Solo aparece si tu perfil tiene el permiso usuarios.ver.',
+      'La pestaña *Control interno* aparece solo para IT Solutions y contiene el registro de horas de desarrollo.',
     ],
   },
   {
@@ -122,6 +123,27 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
     parrafos: [
       'El sistema usa un único tema cálido en login, menú, formularios, tablas e informes.',
       'No hay selector de tema ni modo oscuro, y no se guarda ninguna preferencia visual en el navegador.',
+    ],
+  },
+  {
+    titulo: 'Registro de horas de desarrollo – IT Solutions',
+    parrafos: [
+      'Herramienta interna para conocer el tiempo invertido en crear, personalizar, modificar, corregir, mantener y actualizar los sistemas de IT Solutions.',
+      'Se abre desde Configuración → Control interno → Registro de horas de desarrollo. Solo aparece para usuarios autorizados de IT Solutions; ningún cliente del sistema puede ver estos datos.',
+      'El primer antecedente histórico quedó cargado con fecha 28/11/2026, inicio 09:30, proyecto "Sistema de gestión y administración para residencias geriátricas (IT Solutions)", actividad "Personalización" y finalización pendiente.',
+    ],
+    items: [
+      '1. Para qué sirve: lleva un control interno del tiempo de desarrollo. No genera ventas, facturas, deudas, presupuestos, ingresos ni movimientos de caja.',
+      '2. Crear un proyecto: escribí un nombre nuevo en el campo *Proyecto o sistema* y guardá el primer registro. Ese nombre queda disponible en la lista para futuras cargas; por ejemplo "Gestión Comercial".',
+      '3. Registrar horas manualmente: completá proyecto, fecha, hora de inicio y finalización, módulo, actividad, descripción y observaciones. Podés cargar horas y minutos a mano o apretar *Calcular desde horarios* y corregir el resultado antes de guardar.',
+      '4. Cronómetro: completá los datos y apretá *Iniciar tarea*. Podés *Pausar*, *Reanudar* y *Finalizar*. El estado queda en Firestore, por lo que sobrevive a una recarga de pantalla; al finalizar se guarda el tiempo acumulado y se abre el registro para revisarlo o corregirlo.',
+      '5. Modificar o eliminar: en el historial usá *Editar* o *Eliminar*. La eliminación pide confirmación. Los registros en curso se gestionan desde el cronómetro, no desde *Editar*.',
+      '6. Consultar el historial: usá los filtros por proyecto, fecha (desde/hasta), módulo y tipo de actividad; *Limpiar* restablece todos.',
+      '7. Consultar horas por proyecto: el bloque *Totales* muestra minutos acumulados por proyecto, módulo y actividad, más el total general, el resumen mensual y el anual.',
+      '8. Configurar el valor de referencia: en *Valor de referencia por hora* ingresá el monto de hora de desarrollo, por ejemplo $40.000, y guardalo.',
+      '9. Interpretar el valor estimativo: es una referencia interna. Ejemplo: 180 horas × $40.000 = $7.200.000. Siempre se muestra la aclaración *Valor estimativo del tiempo de desarrollo. Importe informativo interno, no constituye una operación comercial.*',
+      '10. Generar informes PDF: apretá *Generar informe PDF* para descargar proyecto o período, detalle de actividades, horas, totales, valor estimativo y fecha de generación.',
+      'Advertencia: Esta herramienta permite conocer el tiempo invertido en cada desarrollo de software y calcular un valor económico estimativo. Los datos registrados son exclusivamente informativos y no generan operaciones comerciales ni afectan la administración del sistema.',
     ],
   },
   {
@@ -136,6 +158,16 @@ export const SECCIONES_MANUAL: readonly SeccionManual[] = [
 export const NOVEDADES: readonly Novedad[] = [
   {
     version: VERSION_SISTEMA,
+    fecha: FECHA_VERSION_SISTEMA,
+    titulo: 'Registro de horas de desarrollo',
+    cambios: [
+      'Nueva sección *Configuración → Control interno → Registro de horas de desarrollo*, de uso exclusivo de IT Solutions.',
+      'Carga manual, cronómetro persistente, historial con filtros, resúmenes y valor económico estimativo informativo.',
+      'Informes PDF con el detalle de actividades, totales y la aclaración de uso interno.',
+    ],
+  },
+  {
+    version: '1.10.0',
     fecha: FECHA_VERSION_SISTEMA,
     titulo: 'Marca por defecto y logo en una sola opción',
     cambios: [

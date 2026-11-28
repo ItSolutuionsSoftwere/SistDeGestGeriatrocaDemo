@@ -81,10 +81,28 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 
 - El Administrador puede cargar nombre del sistema, saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (archivo de imagen de hasta 5 MB).
 - El sistema arranca sin imagen: muestra la marca **IT / Solutions - Software**. Para reemplazarla, usá el único bloque **Logo de la institución**: presioná **Examinar** o hacé clic sobre el logo del panel *Datos de la institución*, arriba; elegí el archivo y guardá. La imagen se ve en el sidebar izquierdo.
-- Desde ese mismo bloque podés **Quitar imagen** para volver a la marca por defecto. Arriba del formulario, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada, y justo debajo indica la **versión actual del sistema** con su fecha de registro (1.10.0 · 28/11/2026). Esa misma referencia aparece en el sidebar, el encabezado y el dashboard.
+- Desde ese mismo bloque podés **Quitar imagen** para volver a la marca por defecto. Arriba del formulario, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada, y justo debajo indica la **versión actual del sistema** con su fecha de registro (1.11.0 · 28/11/2026). Esa misma referencia aparece en el sidebar, el encabezado y el dashboard.
 - Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.
 - `public/branding.json` solo aporta un valor inicial que se reemplaza con los datos de Firestore al iniciar sesión; el login no muestra ninguno de los dos.
 - El documento pertenece siempre a la residencia del claim; no se puede “cambiar” de residencia desde la pantalla.
+
+## Registro de horas de desarrollo – IT Solutions
+
+Ubicación: **Configuración → Control interno → Registro de horas de desarrollo**. Solo aparece para usuarios con el claim `itSolutions`; los clientes de la residencia no pueden verlo.
+
+- **Para qué sirve:** control interno del tiempo invertido en desarrollo, personalización, modificación, correcciones, mantenimiento, actualización e investigación. No genera ventas, facturas, deudas, presupuestos, ingresos ni movimientos de caja.
+- **Crear un proyecto:** escribí un nombre nuevo en *Proyecto o sistema* y guardá el primer registro; ese nombre queda en la lista desplegable para futuras cargas. Ejemplo: *Gestión Comercial*.
+- **Registrar horas manualmente:** completá proyecto, fecha, horas de inicio/fin, módulo, actividad, descripción y observaciones. Usá *Calcular desde horarios* si querés la sugerencia de horas y minutos; podés corregirla antes de guardar.
+- **Cronómetro:** *Iniciar tarea*, *Pausar*, *Reanudar* y *Finalizar*. El estado se guarda en Firestore y resiste una recarga. Al finalizar se guarda el tiempo acumulado y el registro se abre para revisarlo.
+- **Modificar o eliminar:** botones *Editar* y *Eliminar* en el historial; la baja pide confirmación. Las tareas en curso se manejan desde el cronómetro.
+- **Consultar el historial:** filtros por proyecto, fecha (desde/hasta), módulo y actividad; *Limpiar* restablece los filtros.
+- **Horas por proyecto:** el bloque *Totales* muestra acumulados por proyecto, módulo y actividad, total general, resumen mensual y anual.
+- **Valor de referencia:** en *Valor de referencia por hora* guardás el monto base, por ejemplo $40.000.
+- **Valor estimativo:** referencia interna. Ejemplo: 180 h × $40.000 = $7.200.000. Se muestra siempre: *Valor estimativo del tiempo de desarrollo. Importe informativo interno, no constituye una operación comercial.*
+- **Informes PDF:** *Generar informe PDF* descarga proyecto/período, detalle de actividades, horas, totales, valor estimativo y fecha de generación.
+- **Registro histórico inicial:** 28/11/2026, inicio 09:30, proyecto *Sistema de gestión y administración para residencias geriátricas (IT Solutions)*, actividad *Personalización*, finalización y duración pendientes; se puede editar para completarlos.
+
+> Advertencia: esta herramienta permite conocer el tiempo invertido en cada desarrollo de software y calcular un valor económico estimativo. Los datos registrados son exclusivamente informativos y no generan operaciones comerciales ni afectan la administración del sistema.
 
 ## Reglas rápidas de seguridad
 
