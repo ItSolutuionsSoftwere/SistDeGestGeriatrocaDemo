@@ -125,7 +125,18 @@ body {
 
 /* Textos de la referencia original, en paleta cálida. */
 body .login-page .login-card { min-height: 800px; }
-body .login-page .login-left { padding: 44px 52px; }
+body .login-page .login-left { padding: 28px 52px; }
+body .login-page .login-features { gap: 10px; }
+body .login-page .login-sistema { padding-top: 12px; }
+body .login-page .login-frase { margin-top: 10px; }
+body .login-page .login-title {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.035em;
+}
+body .login-page .login-title span { display: block; }
 .login-detalle { margin: 0; font-size: 13px; color: #a08d7e; }
 .login-sistema {
   margin-top: 8px;
@@ -143,11 +154,9 @@ body .login-page .login-left { padding: 44px 52px; }
   color: #a84e32;
 }
 .login-firma {
-  position: relative;
-  z-index: 1;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   text-align: right;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   color: #a08d7e;
 }
