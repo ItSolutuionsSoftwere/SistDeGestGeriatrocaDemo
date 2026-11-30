@@ -6,6 +6,7 @@ import { AccesoITService } from '../../core/auth/acceso-it.service';
 import { FECHA_VERSION_SISTEMA, VERSION_SISTEMA } from '../../core/version';
 import { BrandingService } from '../../core/services/branding.service';
 import { ConfiguracionService } from '../../core/services/configuracion.service';
+import { esLogoUrlValida, validarLogoUrl } from '../../core/services/logo-url';
 import { LicenciaService } from '../../core/licencia/licencia.service';
 import { Usuarios } from '../usuarios/usuarios';
 import { HorasDesarrollo } from '../control-interno/horas-desarrollo';
@@ -78,7 +79,7 @@ export class Configuracion implements OnInit {
       email: ['', Validators.email],
       direccion: [''],
       contacto: [''],
-      logoUrl: [''],
+      logoUrl: ['', validarLogoUrl],
       logoPath: [''],
       portalFamiliaresHabilitado: [false],
       nombreCompletoAdministrador: [''],
@@ -113,6 +114,18 @@ export class Configuracion implements OnInit {
     } finally {
       this.subiendoLogo.set(false);
       input.value = '';
+    }
+  }
+
+  /** Actualiza la vista previa al pegar una URL pública (plan Spark sin Storage). */
+  alCambiarLogoUrl(): void {
+    const valor = String(this.form.get('logoUrl')?.value ?? '').trim();
+    if (this.form.get('logoPath')?.value) {
+      // Una URL manual no proviene de Storage: descartamos la ruta anterior.
+      this.form.patchValue({ logoPath: '' }, { emitEvent: false });
+    }
+    if (esLogoUrlValida(valor)) {
+      this.previsualizacion.set(valor);
     }
   }
 

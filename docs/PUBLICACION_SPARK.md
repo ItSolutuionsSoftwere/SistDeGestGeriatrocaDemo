@@ -19,7 +19,8 @@
 | Activación de licencia y credenciales | Cloud Functions | Aviso claro; la licencia se puede iniciar como demo desde IT (escritura directa permitida por reglas). |
 | Auditoría de sesión y de accesos | Cloud Functions | Es *best-effort*: no bloquea login/logout ni la apertura de documentos. |
 | Auditoría automática de escrituras | 10 triggers | No se registra; las escrituras del cliente siguen funcionando. |
-| Logo, adjuntos de novedades y documental | Cloud Storage | La subida falla con un mensaje claro; el resto del módulo sigue operativo. |
+| Logo | Cloud Storage | **Resuelto:** Configuración permite pegar una URL pública https del logo. |
+| Adjuntos de novedades y documental | Cloud Storage | La subida falla con un mensaje claro; el resto del módulo sigue operativo. |
 
 ## Procedimiento
 
@@ -73,5 +74,7 @@
 - Configurar `environment.production.ts` y `.firebaserc` con el proyecto autorizado.
 - Ejecutar y verificar el backup.
 - Validar la CSP en staging real.
-- Decidir si el logo se reemplaza por una URL externa (Storage no está disponible en Spark).
+- Elegir una URL https del logo. **Implementado:** Configuración → Logo de la institución → “URL pública de la imagen”.
+  - La imagen se ve en el sidebar, la ficha institucional y los informes.
+  - Para que también se incruste en los PDF, el servidor de la imagen debe permitir CORS; si no, el PDF se genera sin logo (el resto funciona).
 - Normalizar la codificación de los documentos heredados (`docs/CHECKLIST_PUBLICACION.md` y `README.md` tienen caracteres no UTF-8).

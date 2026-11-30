@@ -31,6 +31,8 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-w
 .logo-carga-opciones { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 button.quitar-logo { align-self: center; padding: 4px; border: 0; background: none; color: var(--primario); font: inherit; font-size: 12px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .carga-logo small { font-size: 11px; color: var(--texto-suave); line-height: 1.4; }
+.carga-logo .logo-url { width: 100%; }
+.carga-logo .logo-url input { width: 100%; box-sizing: border-box; }
 .visually-hidden {
   position: absolute;
   width: 1px;

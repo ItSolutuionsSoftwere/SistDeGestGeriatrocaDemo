@@ -199,7 +199,22 @@
           }
           @if (subiendoLogo()) { <span class="estado">Subiendo imagen…</span> }
         </div>
-        <small>Archivo de imagen de hasta 5 MB. Después de guardar reemplaza la marca por defecto en el sidebar.</small>
+
+        <label class="logo-url">
+          URL pública de la imagen
+          <input type="url" formControlName="logoUrl" autocomplete="url"
+                 placeholder="https://www.ejemplo.com/logo.png"
+                 (input)="alCambiarLogoUrl()">
+        </label>
+        @if (f['logoUrl'].invalid && f['logoUrl'].touched) {
+          <span class="error-campo">Ingresá una URL válida que empiece con https://.</span>
+        }
+
+        <small>
+          En el plan Spark no hay Firebase Storage: pegá una URL pública https de la imagen.
+          También podés subir un archivo si Storage está disponible.
+          Después de guardar reemplaza la marca por defecto en el sidebar.
+        </small>
       </div>
 
       @if (!puedeEditar()) {

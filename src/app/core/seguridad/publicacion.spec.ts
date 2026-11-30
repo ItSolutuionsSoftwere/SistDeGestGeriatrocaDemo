@@ -74,7 +74,9 @@ describe('preparación para publicación controlada', () => {
     expect(claves).toContain('Strict-Transport-Security');
     const csp = headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
     expect(csp).toContain("default-src 'self'");
-    expect(csp).toContain('https://*.googleapis.com');
+    // El logo puede configurarse por URL pública (plan Spark sin Storage).
+    expect(csp).toContain("img-src 'self' data: blob: https:");
+    expect(csp).toContain("connect-src 'self' https:");
     expect(csp).toContain("frame-ancestors 'none'");
   });
 

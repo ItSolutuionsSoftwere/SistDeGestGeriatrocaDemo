@@ -96,7 +96,7 @@
 
 ## 4. Limitaciones de Spark informadas (no reemplazadas sin autorización)
 
-1. **Cloud Storage no está disponible en Spark.** Logo, adjuntos de novedades y documental no se pueden subir. La app muestra un aviso claro y el resto sigue funcionando. Alternativa propuesta: permitir el logo por URL externa (requiere decisión y cambio de UI).
+1. **Cloud Storage no está disponible en Spark.** Adjuntos de novedades y documental no se pueden subir; la app muestra un aviso claro. **Logo resuelto:** Configuración permite pegar una URL pública https (ver `docs/CAMBIOS_PROMPT4.md`).
 2. **Cloud Functions no está disponible en Spark.** Usuarios, activación de licencia, auditoría server-side y triggers no operan. La app degrada con mensajes claros; la creación del administrador queda a cargo de un script con Admin SDK.
 3. **Backups administrados de Firestore** requieren Blaze. Alternativa: export JSON con Admin SDK (documentado).
 
@@ -111,8 +111,7 @@ No se introdujo ningún servicio pago ni se habilitó Blaze.
 - Completar `environment.production.ts` y `.firebaserc` (los genera `deploy:spark`).
 - Ejecutar y verificar el backup de Firestore y Auth.
 - Smoke test real de login, cambio de contraseña, un CRUD y un PDF.
-- Validar la CSP en staging (Auth/Firestore/Google Fonts).
-- Decidir si se agrega logo por URL externa.
+- Validar la CSP en staging (Auth/Firestore/Google Fonts/logo externo).
 
 ### Recomendados (no bloquean)
 - Pruebas de reglas contra el emulador (requiere Java) y un E2E mínimo.
