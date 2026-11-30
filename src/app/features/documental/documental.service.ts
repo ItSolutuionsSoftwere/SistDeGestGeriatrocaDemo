@@ -4,6 +4,7 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions, storage } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
+import { normalizarErrorStorage } from '../../core/firebase-errores';
 import { confirmarResidencia } from '../../core/firestore/propiedad';
 import { NotificacionesService, ROLES_NOTIFICADOS } from '../../core/services/notificaciones.service';
 import {
@@ -106,8 +107,16 @@ export class DocumentalService {
     }
   }
 
+  /**
+   * Registro de acceso auditado. Es complementario: si Cloud Functions no está disponible
+   * (plan Spark), abrir el documento no debe fallar.
+   */
   async registrarAcceso(id: string): Promise<void> {
-    await httpsCallable(functions, 'registrarAccesoDocumento')({ id });
+    try {
+      await httpsCallable(functions, 'registrarAccesoDocumento')({ id });
+    } catch {
+      // La trazabilidad server-side queda pendiente; el acceso al documento continúa.
+    }
   }
 
   async actualizar(id: string, cambios: CambiosDocumento): Promise<void> {
@@ -189,15 +198,19 @@ export class DocumentalService {
   async subirAdjunto(documentoId: string, archivo: File): Promise<AdjuntoDocumento> {
     const nombre = archivo.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80) || 'archivo';
     const path = `residencias/${this.residenciaId}/documentos/${documentoId}/${Date.now()}-${nombre}`;
-    const referencia = ref(storage, path);
-    await uploadBytes(referencia, archivo, { contentType: archivo.type || 'application/octet-stream' });
-    const url = await getDownloadURL(referencia);
-    return {
-      path,
-      url,
-      nombre: archivo.name,
-      contentType: archivo.type || 'application/octet-stream',
-      size: archivo.size,
-    };
+    try {
+      const referencia = ref(storage, path);
+      await uploadBytes(referencia, archivo, { contentType: archivo.type || 'application/octet-stream' });
+      const url = await getDownloadURL(referencia);
+      return {
+        path,
+        url,
+        nombre: archivo.name,
+        contentType: archivo.type || 'application/octet-stream',
+        size: archivo.size,
+      };
+    } catch (error) {
+      throw normalizarErrorStorage(error, 'Adjunto del documento');
+    }
   }
 }

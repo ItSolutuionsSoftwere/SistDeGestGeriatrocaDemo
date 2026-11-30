@@ -110,32 +110,46 @@ export const crearUsuario = onCall(async (request) => {
     throw new HttpsError('invalid-argument', 'La contraseña debe tener al menos 8 caracteres.');
   }
 
-  const usuario = await admin.auth().createUser({
-    email,
-    password,
-    displayName: nombre,
-  });
+  let usuario: { uid: string };
+  try {
+    usuario = await admin.auth().createUser({
+      email,
+      password,
+      displayName: nombre,
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === 'auth/email-already-exists') {
+      throw new HttpsError('already-exists', 'Ya existe un usuario con ese email.');
+    }
+    throw error;
+  }
 
-  await admin.auth().setCustomUserClaims(usuario.uid, {
-    residenciaId: ctx.residenciaId,
-    rol,
-    activo: true,
-    permisos,
-    usuario: aliasUsuario,
-  });
+  try {
+    await admin.auth().setCustomUserClaims(usuario.uid, {
+      residenciaId: ctx.residenciaId,
+      rol,
+      activo: true,
+      permisos,
+      usuario: aliasUsuario,
+    });
 
-  await db.collection('usuarios').doc(usuario.uid).set({
-    uid: usuario.uid,
-    residenciaId: ctx.residenciaId,
-    nombre,
-    email,
-    usuario: aliasUsuario,
-    rol,
-    activo: true,
-    permisos,
-    createdAt: FieldValue.serverTimestamp(),
-    createdBy: ctx.uid,
-  });
+    await db.collection('usuarios').doc(usuario.uid).set({
+      uid: usuario.uid,
+      residenciaId: ctx.residenciaId,
+      nombre,
+      email,
+      usuario: aliasUsuario,
+      rol,
+      activo: true,
+      permisos,
+      createdAt: FieldValue.serverTimestamp(),
+      createdBy: ctx.uid,
+    });
+  } catch (error) {
+    // Rollback: no dejar cuentas de Auth sin claims ni perfil si falla un paso posterior.
+    await admin.auth().deleteUser(usuario.uid).catch(() => undefined);
+    throw error;
+  }
 
   await registrarAuditoriaServer({
     residenciaId: ctx.residenciaId,
@@ -198,6 +212,19 @@ export const actualizarUsuario = onCall(async (request) => {
     permisos: destino.customClaims?.['permisos'] ?? [],
   };
 
+  // Primero los datos de Auth (email/contraseña): si el email ya existe, falla acá y no
+  // se tocan los claims. Así no queda un rol nuevo con un email que no se pudo aplicar.
+  try {
+    await admin.auth().updateUser(uid, {
+      displayName: nombre, email, ...(password ? { password } : {}),
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === 'auth/email-already-exists') {
+      throw new HttpsError('already-exists', 'Ya existe un usuario con ese email.');
+    }
+    throw error;
+  }
+
   await admin.auth().setCustomUserClaims(uid, {
     residenciaId: ctx.residenciaId,
     rol,
@@ -211,9 +238,6 @@ export const actualizarUsuario = onCall(async (request) => {
 
   // Los tokens ya emitidos siguen vigentes hasta que se revocan: un baja de rol/estado
   // debe surtir efecto inmediato también en las reglas de Firestore.
-  await admin.auth().updateUser(uid, {
-    displayName: nombre, email, ...(password ? { password } : {}),
-  });
   await admin.auth().revokeRefreshTokens(uid);
 
   await db.collection('usuarios').doc(uid).set({
@@ -424,7 +448,15 @@ export const marcarDesarrollador = onCall(async (request) => {
     throw new HttpsError('permission-denied', 'Solo el desarrollador actual puede designar otro.');
   }
   const email = texto(request.data?.['email'], 'Email').toLowerCase();
-  const destino = await admin.auth().getUserByEmail(email);
+  let destino: admin.auth.UserRecord;
+  try {
+    destino = await admin.auth().getUserByEmail(email);
+  } catch (error) {
+    if ((error as { code?: string }).code === 'auth/user-not-found') {
+      throw new HttpsError('not-found', 'No existe un usuario con ese email.');
+    }
+    throw error;
+  }
   const claimsAnteriores = destino.customClaims ?? {};
   await admin.auth().setCustomUserClaims(destino.uid, {
     ...claimsAnteriores,

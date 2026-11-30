@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { db, storage } from '../../firebase';
+import { normalizarErrorStorage } from '../firebase-errores';
 import { AuthService } from '../auth/auth.service';
 import { BrandingService, NOMBRE_SISTEMA_DEFECTO, SALUDOS_POR_DEFECTO } from './branding.service';
 
@@ -97,9 +98,13 @@ export class ConfiguracionService {
 
     const extension = (archivo.name.split('.').pop() ?? 'img').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'img';
     const logoPath = `residencias/${id}/logo-${Date.now()}.${extension}`;
-    const referencia = ref(storage, logoPath);
-    await uploadBytes(referencia, archivo, { contentType: archivo.type });
-    const logoUrl = await getDownloadURL(referencia);
-    return { logoUrl, logoPath };
+    try {
+      const referencia = ref(storage, logoPath);
+      await uploadBytes(referencia, archivo, { contentType: archivo.type });
+      const logoUrl = await getDownloadURL(referencia);
+      return { logoUrl, logoPath };
+    } catch (error) {
+      throw normalizarErrorStorage(error, 'Subida del logo');
+    }
   }
 }

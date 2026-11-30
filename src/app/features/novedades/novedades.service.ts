@@ -3,6 +3,7 @@ import { addDoc, collection, doc, getDoc, getDocs, query, setDoc, updateDoc, whe
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { db, storage } from '../../firebase';
 import { AuthService } from '../../core/auth/auth.service';
+import { normalizarErrorStorage } from '../../core/firebase-errores';
 import { confirmarResidencia } from '../../core/firestore/propiedad';
 import {
   AdjuntoNovedad,
@@ -99,16 +100,20 @@ export class NovedadesService {
   async subirAdjunto(novedadId: string, archivo: File): Promise<AdjuntoNovedad> {
     const nombre = archivo.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80) || 'archivo';
     const path = `residencias/${this.residenciaId}/novedades/${novedadId}/${Date.now()}-${nombre}`;
-    const referencia = ref(storage, path);
-    await uploadBytes(referencia, archivo, { contentType: archivo.type });
-    const url = await getDownloadURL(referencia);
-    return {
-      path,
-      url,
-      nombre: archivo.name,
-      contentType: archivo.type || 'application/octet-stream',
-      size: archivo.size,
-    };
+    try {
+      const referencia = ref(storage, path);
+      await uploadBytes(referencia, archivo, { contentType: archivo.type });
+      const url = await getDownloadURL(referencia);
+      return {
+        path,
+        url,
+        nombre: archivo.name,
+        contentType: archivo.type || 'application/octet-stream',
+        size: archivo.size,
+      };
+    } catch (error) {
+      throw normalizarErrorStorage(error, 'Adjunto de la novedad');
+    }
   }
 
   async listarEntregas(): Promise<EntregaTurno[]> {

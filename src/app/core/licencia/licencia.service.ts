@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../../firebase';
+import { normalizarErrorFuncion } from '../firebase-errores';
 import { AuthService } from '../auth/auth.service';
 import {
   LICENCIA_DEMO,
@@ -37,8 +38,10 @@ export class LicenciaService {
       const snap = await getDoc(doc(db, 'licencias', residenciaId));
       const datos = snap.data();
       this.licenciaSignal.set(datos ? this.desdeFirestore(residenciaId, datos) : { ...LICENCIA_FINAL, residenciaId });
-    } catch (e) {
-      this.error.set((e as Error).message);
+    } catch {
+      // El estado mostrado es solo informativo: las reglas de Firestore validan la licencia
+      // en cada escritura, así que un fallo de lectura no habilita nada por sí mismo.
+      this.error.set('No se pudo leer el estado de la licencia. Verificá la conexión y recargá.');
     } finally {
       this.cargando.set(false);
     }
@@ -74,14 +77,22 @@ export class LicenciaService {
     if (!this.auth.esPersonalITs()) {
       throw new Error('Solo IT Solutions puede crear credenciales de activación.');
     }
-    const callable = httpsCallable(functions, 'crearCredencialLicencia');
-    await callable({ usuario, password, residenciaId });
+    try {
+      const callable = httpsCallable(functions, 'crearCredencialLicencia');
+      await callable({ usuario, password, residenciaId });
+    } catch (error) {
+      throw normalizarErrorFuncion(error, 'Creación de credencial de licencia');
+    }
   }
 
   /** El administrador del cliente activa la versión final sin perder sus datos. */
   async activarFinal(usuario: string, password: string): Promise<void> {
-    const callable = httpsCallable(functions, 'activarLicencia');
-    await callable({ usuario, password });
+    try {
+      const callable = httpsCallable(functions, 'activarLicencia');
+      await callable({ usuario, password });
+    } catch (error) {
+      throw normalizarErrorFuncion(error, 'Activación de licencia');
+    }
     await this.cargar();
   }
 

@@ -66,6 +66,37 @@ describe('preparación para publicación controlada', () => {
     expect(firebase['emulators']['functions']['port']).toBe(5001);
   });
 
+  it('endurece Hosting con CSP y HSTS', () => {
+    const firebase = json<Record<string, any>>('firebase.json');
+    const headers = firebase['hosting']['headers'][0]['headers'] as Array<{ key: string; value: string }>;
+    const claves = headers.map((h) => h.key);
+    expect(claves).toContain('Content-Security-Policy');
+    expect(claves).toContain('Strict-Transport-Security');
+    const csp = headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain('https://*.googleapis.com');
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  it('no bloquea el inicio de sesión si la auditoría no está disponible', () => {
+    const auth = leer('src/app/core/auth/auth.service.ts');
+    expect(auth).toContain("void this.registrarAuditoriaSesion('inicio_sesion')");
+    const bloque = auth.slice(
+      auth.indexOf('registrarAuditoriaSesion(accion'),
+      auth.indexOf('recuperarAcceso')
+    );
+    expect(bloque).toContain('try {');
+    expect(bloque).toContain('catch {');
+  });
+
+  it('despliega en Spark solo Hosting, reglas e índices', () => {
+    const script = leer('tools/deploy-spark.js');
+    expect(script).toContain('firestore:rules,firestore:indexes,hosting');
+    expect(script).not.toContain('storage,functions');
+    const pkg = json<{ scripts: Record<string, string> }>('package.json');
+    expect(pkg.scripts['deploy:spark']).toContain('deploy-spark');
+  });
+
   it('ignora archivos con credenciales o configuración local', () => {
     const gitignore = leer('.gitignore');
 

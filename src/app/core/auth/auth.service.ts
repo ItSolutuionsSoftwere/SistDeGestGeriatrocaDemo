@@ -63,7 +63,8 @@ export class AuthService {
           const credencial = await signInWithEmailAndPassword(auth, identificador, password);
           const sesion = await this.perfilDe(credencial.user);
           this.sesion.set(sesion);
-          await this.registrarAuditoriaSesion('inicio_sesion');
+          // La auditoría no debe demorar ni bloquear el ingreso (en Spark no hay Functions).
+          void this.registrarAuditoriaSesion('inicio_sesion');
           return;
         } catch (error: unknown) {
           const code = (error as { code?: string })?.code ?? '';
@@ -87,10 +88,19 @@ export class AuthService {
     this.sesion.set(null);
   }
 
-  /** Evento de sesión vía Cloud Function segura; `auditoria` no es escribible desde el cliente. */
+  /**
+   * Evento de sesión vía Cloud Function segura; `auditoria` no es escribible desde el cliente.
+   *
+   * La auditoría es complementaria: si Cloud Functions no está desplegada (plan Spark) o
+   * falla la red, el inicio/cierre de sesión debe completarse igual. Nunca se propaga el error.
+   */
   private async registrarAuditoriaSesion(accion: 'inicio_sesion' | 'cierre_sesion'): Promise<void> {
     if (!this.sesion()) return;
-    await httpsCallable(functions, 'registrarAuditoria')({ accion });
+    try {
+      await httpsCallable(functions, 'registrarAuditoria')({ accion });
+    } catch {
+      // Sin Functions (Spark) la sesión sigue siendo válida; la auditoría queda pendiente.
+    }
   }
 
   /** Recuperación de acceso con el proveedor de correo/contraseña de Firebase. */
