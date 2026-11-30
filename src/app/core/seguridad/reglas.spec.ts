@@ -80,7 +80,7 @@ describe('reglas de Firestore: invariantes de aislamiento', () => {
 
 describe('reglas de Storage: invariantes de aislamiento', () => {
   it('solo permite rutas de la residencia del claim y borrados de administrador', () => {
-    expect(storage).toContain('request.auth.token.residenciaId == residenciaId');
+    expect(storage).toContain('request.auth.token.residenciaId == resId');
     expect(storage).toContain("request.auth.token.rol == 'Administrador'");
     expect(storage).toContain('request.resource.size < 5 * 1024 * 1024');
     expect(storage).toContain("request.resource.contentType.matches('image/.*')");

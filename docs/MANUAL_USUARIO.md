@@ -1,17 +1,26 @@
 # Manual breve de usuario
 
-Versión MVP. Los nombres de pantalla pueden variar levemente según los permisos del rol: si una opción no aparece en el menú, el perfil no tiene ese permiso.
+Versión 1.12.0 (30/11/2026). Los nombres de pantalla pueden variar levemente según los permisos del rol: si una opción no aparece en el menú, el perfil no tiene ese permiso.
 
 ## Acceso
 
-1. Ingresá con **correo electrónico y contraseña**.
+> **ADMINISTRADOR INICIAL (entorno final/emulador, datos ficticios — DESTACADO):**
+> - **USUARIO:** `Greriatrico.Admin.its`
+> - **Contraseña:** `Geriatrico2026`
+> - **Rol:** `Administrador`, `activo`, `residenciaId`, `permisos: []` → tratado como `TODOS`.
+> - Internamente Firebase Auth usa email; el alias `Greriatrico.Admin.its` se resuelve a un email sintético `@geriatrico.test` (p. ej. `Greriatrico.Admin.its@geriatrico.test`). Podés ingresar **con o sin `@`**. El claim `usuario` guarda `usuarios.usuario = Greriatrico.Admin.its`.
+> - **No hay usuarios `demo`.** No existe contraseña `Demo1234!`. La contraseña **no se guarda en Firestore** ni en auditoría; la gestiona Firebase Auth.
+> - **Cambiala inmediatamente** y no compartas secretos. Esta credencial es inicial solo para emulador/pruebas; no uses datos reales ni clínicos.
+
+1. Ingresá con **correo electrónico (o alias `usuario` sin @) y contraseña**.
 2. *Recordar credenciales* mantiene la sesión en el navegador; si no lo marcás, la sesión termina al cerrar la pestaña.
 3. *¿Olvidaste tu contraseña?* envía un correo de restablecimiento. Si el correo no está registrado, el mensaje es neutral por seguridad.
-4. La pantalla de ingreso es genérica; el nombre y el logo de la residencia aparecen recién dentro del sistema y podés cambiarlos desde **Configuración**, que está entre **Ayuda** y **Usuarios** en el sidebar. Dentro de Configuración, la pestaña **Usuarios y permisos** permite dar de alta, editar y desactivar usuarios.
+4. La pantalla de ingreso es genérica; el nombre y el logo de la residencia aparecen recién dentro del sistema y podés cambiarlos desde **Configuración**. En el sidebar el orden es: **Usuarios** (arriba), **Configuración**, **Ayuda** (abajo). **Usuarios** es una pantalla propia `/usuarios`; **no** está dentro de Configuración.
 5. La opción **Ayuda**, al final del sidebar, abre el instructivo completo y el historial de nuevas actualizaciones.
 6. *Cerrar sesión* está al pie del sidebar y también en el encabezado, a la derecha del contacto.
+7. **Cuenta propia / propio administrador:** el **Administrador** puede cambiar su **propio `nombre`**, **`usuario`**, **`email`** y **`contraseña`**; **no** puede eliminarse a sí mismo ni degradarse/desactivarse. **Administrador** puede, además, **crear** usuarios, **editar** `nombre`/`usuario`/`email`/`contraseña`/`rol`/`permisos`/`activo` de otros y **eliminar otros usuarios**. Todo se valida **server-side**; la contraseña nunca se persiste en Firestore; se revocan tokens (`revokeRefreshTokens`); se registra **auditoría**.
 
-El contacto de soporte (Paez Orellana Jorge Leonardo · 351-7889788) aparece en el encabezado y dentro de **Ayuda**, con acceso directo por WhatsApp.
+El contacto de soporte **IT Solutions - Desarrollo de software**, **WhatsApp**, **logo**, **3517889788** aparece dentro de **Ayuda**; también se muestran datos de contacto de la residencia cargados en Configuración.
 
 ## Apariencia
 
@@ -27,8 +36,9 @@ Si la cuenta está inactiva, no tiene residencia asignada o el rol no es válido
 | Profesional | Residentes, cuidados, indicaciones, administración de medicamentos, informes |
 | Cuidador | Residentes, cuidados y administración de medicamentos indicados |
 | Administrativo | Residentes, habitaciones/camas, personal, cargos/pagos, configuración de solo lectura |
+| Familiar | Portal independiente `/portal-familiares`, **opcional** y solo si la institución lo habilita; **no panel administrativo**, no información clínica ni privada sin autorización expresa + permiso específico. |
 
-Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol requiere que el usuario cierre e ingrese nuevamente.
+Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol requiere que el usuario cierre e ingrese nuevamente (o recargue para refrescar token). `permisos` opcional: si falta **o es `[]`**, se infiere del `rol`; una lista explícita no vacía puede restringir, sin inventar permisos desconocidos. `Familiar` no infiere permisos del panel.
 
 ## Residentes y contactos
 
@@ -57,12 +67,12 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 ## Medicamentos
 
 - **Indicación**: la firma un profesional con residente, fármaco, dosis, vía, horario y profesional indicador. El sistema **no calcula ni modifica** la indicación.
-- **Administración**: se registra la dosis administrada, resultado, observaciones y quién la administró. Requiere una **confirmación explícita**; no se marca como administrada automáticamente.
+- **Administración**: se registra la dosis administrada, horario programado, observaciones y quién la administró/confirma. Requiere una **confirmación explícita**; no se marca como administrada automáticamente. **No hay campo `resultado`.**
 - Una indicación puede darse de baja lógicamente; no se reescribe su contenido clínico.
 
 ## Administración económica
 
-- Cargá un cargo por residente con concepto, importe y vencimiento.
+- Cargá un cargo por residente con concepto e importe. **Nota:** la documentación habla de vencimiento, pero el modelo actual no tiene `fechaVencimiento` en `cargosYPagos`.
 - Registrá un pago vinculado a un cargo pendiente; el sistema actualiza el estado de forma atómica.
 - Podés anular un cargo pendiente y emitir un recibo simple imprimible.
 - Solo ves los cargos y pagos de tu residencia.
@@ -75,16 +85,17 @@ Los permisos reales vienen de los custom claims de Firebase. Un cambio de rol re
 - Los textos *Buen día*, *Buenas tardes*, etc. se cargan en **Configuración → Saludos de la pantalla principal**. Cada franja (mañana, tarde y noche) se edita por separado; si se deja vacía se usa el texto por defecto.
 - El nombre de la empresa del saludo es la **Razón social** si fue cargada; si no, se usa el **Nombre de la institución**.
 - El dashboard muestra residentes activos, ocupación, saldo pendiente, cuidados e indicaciones según tus permisos.
-- En Informes podés filtrar listados y exportar CSV (BOM UTF-8, separador `;`). La exportación respeta los permisos y la residencia de la sesión.
+- En Informes podés filtrar listados y exportar **CSV** (BOM UTF-8, separador `;`, anti CSV injection), **Excel** (`.xls` SpreadsheetML) y **PDF**, con nombre de residencia, logo institucional, fecha de generación, período consultado y usuario. `compras-stock` no tiene datos porque no existe módulo de compras/stock.
 
 ## Configuración
 
 - El Administrador puede cargar nombre del sistema, saludos de mañana/tarde/noche, nombre de la institución, razón social, subtítulo, página web, teléfono, email, dirección, persona de contacto y logo (archivo de imagen de hasta 5 MB).
 - El sistema arranca sin imagen: muestra la marca **IT / Solutions - Software**. Para reemplazarla, usá el único bloque **Logo de la institución**: presioná **Examinar** o hacé clic sobre el logo del panel *Datos de la institución*, arriba; elegí el archivo y guardá. La imagen se ve en el sidebar izquierdo.
-- Desde ese mismo bloque podés **Quitar imagen** para volver a la marca por defecto. Arriba del formulario, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada, y justo debajo indica la **versión actual del sistema** con su fecha de registro (1.11.0 · 28/11/2026). Esa misma referencia aparece en el sidebar, el encabezado y el dashboard.
+- Desde ese mismo bloque podés **Quitar imagen** para volver a la marca por defecto. Arriba del formulario, Configuración muestra un panel de solo lectura *Datos de la institución* con el logo y la información guardada, y justo debajo indica la **versión actual del sistema** con su fecha de registro (1.12.0 · 30/11/2026). Esa misma referencia aparece en el sidebar, el encabezado y el dashboard.
 - Los datos se guardan en Firestore y se muestran en el sidebar, el encabezado y el dashboard apenas se inicia sesión.
 - `public/branding.json` solo aporta un valor inicial que se reemplaza con los datos de Firestore al iniciar sesión; el login no muestra ninguno de los dos.
 - El documento pertenece siempre a la residencia del claim; no se puede “cambiar” de residencia desde la pantalla.
+- **Usuarios** es una pantalla propia **`/usuarios`**, arriba de Configuración y con **Ayuda** abajo; **no** es una pestaña dentro de Configuración. Requiere `usuarios.ver`; crear/editar/eliminar requiere `usuarios.editar` + rol **Administrador** validado en el servidor.
 
 ## Registro de horas de desarrollo – IT Solutions
 
@@ -115,6 +126,28 @@ Ubicación: **Configuración → Control interno → Registro de horas de desarr
 - La activación solo cambia la modalidad de la licencia: **no borra ni reemplaza ningún dato** de la residencia.
 - Las credenciales se guardan hasheadas, se validan en una Cloud Function y solo pueden usarse una vez; opcionalmente se restringen a una residencia.
 - En versión final no hay vencimiento. El estado de la licencia se lee siempre desde Firestore, nunca del navegador.
+
+## Novedades y entrega de turnos (PROMPT 02)
+- `/novedades`: libro de novedades, clasificación, responsables, pendiente/en seguimiento/resuelta, adjuntos, historial, entrega/recepción. No borrado silencioso. `Cuidados` no sustituye.
+
+## Incidentes (PROMPT 03)
+- `/incidentes`: caídas, golpes, lesiones, descompensación, emergencia, cambio comportamiento, salida no programada; prioridad, notificación, correcciones, PDF. No protocolos automáticos.
+
+## Agenda (PROMPT 04)
+- `/agenda`: actividades, vistas, alertas, responsables, finalización, escalamiento. `Vencimiento documental`, `Visita`, `Consulta médica`, etc. No push.
+
+## Documentación (PROMPT 05)
+- `/documentos`: `documentosLegajo`, contratos, autorizaciones, consentimientos, médica, certificados, familiar, personal, adjuntos, vencimiento, acceso, historial, nivel. **No firma digital certificada**; `Aceptación/Conformidad` no es firma electrónica.
+
+## Portal familiar (PROMPT 06)
+- `/portal-familiares`: rol `Familiar`, opcional `portalFamiliaresHabilitado`, autorización/revocación `autorizacionesFamiliares`, permisos, info institucional, visitas, comunicaciones, notificaciones, documentación autorizada, trámites. `/portal-familiares-autorizaciones`. **No clínica/privado sin autorización + permiso.** **No firma certificada.**
+- `Familiar` no `/dashboard`, no `/auditoria`, no `documentosLegajo`, no `Storage` raw.
+
+## Planes individuales (PROMPT 09)
+- `/planes-atencion`: `planesAtencion`, objetivos, actividades, frecuencia, responsables, seguimiento, revisión, historial, validación profesional, agenda/cuidados, cumplimiento. **No diagnósticos ni tratamientos automáticos.** Cuidador no valida.
+
+## Auditoría (PROMPT 08 / 12)
+- `/auditoria` admin `auditoria.ver`. **No editar/borrar.** Inicio/cierre sesión, altas/modificaciones, camas, indicaciones, medicación, cuidados si hay update, incidentes, economía, permisos, documentos acceso/modificación, PIA. `antes/despues`, usuario, `hora`, `registroAfectado`, filtros.
 
 ## Reglas rápidas de seguridad
 

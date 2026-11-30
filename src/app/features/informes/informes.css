@@ -22,3 +22,13 @@ button.primario:active:not(:disabled) { transform: translateY(0); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--borde-suave); white-space: nowrap; }
 th { background: var(--primario-claro); font-size: 12px; color: var(--texto-suave); text-transform: uppercase; }
+
+
+.barra{align-items:end}
+.barra label{font-size:12px}.barra input[type=text]{padding:9px 10px;border:1px solid var(--borde-control);border-radius:8px;font:inherit;font-size:13px}
+.barra input[type=date]{padding:8px;border:1px solid var(--borde-control);border-radius:8px;font:inherit;font-size:12px}
+.acciones{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.encabezado-informe{display:flex;gap:10px;align-items:center;background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:12px;margin-bottom:16px}
+.encabezado-informe strong,.encabezado-informe small{display:block}.encabezado-informe small{font-size:11px;color:var(--texto-suave)}
+.logo{width:36px;height:36px;object-fit:contain;border-radius:6px}
+

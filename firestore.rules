@@ -25,8 +25,16 @@ service cloud.firestore {
       return activo() && request.auth.token.rol in roles;
     }
 
+    function esFamiliar() {
+      return activo() && request.auth.token.rol == 'Familiar';
+    }
+
+    function noEsFamiliar() {
+      return !esFamiliar();
+    }
+
     function lecturaPropia() {
-      return activo() && esDeMiResidencia(resource.data.residenciaId);
+      return activo() && esDeMiResidencia(resource.data.residenciaId) && noEsFamiliar();
     }
 
     // La licencia es la autoridad del servidor: si no hay documento se permite (demo inicial).
@@ -40,7 +48,7 @@ service cloud.firestore {
     }
 
     function escrituraPropia() {
-      return esDeMiResidencia(request.resource.data.residenciaId) && licenciaPermiteEscritura();
+      return esDeMiResidencia(request.resource.data.residenciaId) && licenciaPermiteEscritura() && noEsFamiliar();
     }
 
     // Clave del aislamiento: en updates el documento anterior Y el nuevo deben ser de la misma residencia.
@@ -50,12 +58,12 @@ service cloud.firestore {
     }
 
     function borradoPropio() {
-      return esDeMiResidencia(resource.data.residenciaId) && licenciaPermiteEscritura();
+      return esDeMiResidencia(resource.data.residenciaId) && licenciaPermiteEscritura() && noEsFamiliar();
     }
 
     // Control interno: solo personal de IT Solutions (claim itSolutions), nunca clientes.
     function esPersonalITs() {
-      return activo() && request.auth.token.itSolutions == true;
+      return activo() && noEsFamiliar() && request.auth.token.itSolutions == true;
     }
 
     function residenteDeMiResidencia(residenteId) {
@@ -102,9 +110,15 @@ service cloud.firestore {
                 == 'Pendiente';
     }
 
+    function portalFamiliaresHabilitado(resId) {
+      return exists(/databases/$(database)/documents/residencias/$(resId))
+             && get(/databases/$(database)/documents/residencias/$(resId)).data.portalFamiliaresHabilitado == true;
+    }
+
     // Configuración institucional: solo la residencia dueña.
     match /residencias/{residenciaId} {
-      allow read: if esDeMiResidencia(residenciaId);
+      allow read: if esDeMiResidencia(residenciaId)
+                    && (noEsFamiliar() || portalFamiliaresHabilitado(residenciaId));
       allow create: if escrituraPropia()
                     && esDeMiResidencia(residenciaId)
                     && rolEn(['Administrador']);
@@ -112,6 +126,31 @@ service cloud.firestore {
                     && esDeMiResidencia(residenciaId)
                     && rolEn(['Administrador']);
       allow delete: if false;
+    }
+
+    function esStaff() {
+      return rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo']);
+    }
+
+    function familiarPortalActivo() {
+      return esFamiliar() && portalFamiliaresHabilitado(residenciaDelUsuario());
+    }
+
+    function idAutorizacionFamiliar(residenteId, familiarUid) {
+      return residenciaDelUsuario() + '_' + residenteId + '_' + familiarUid;
+    }
+
+    function familiarAutorizado(residenteId, permiso) {
+      let aut = get(/databases/$(database)/documents/autorizacionesFamiliares/$(idAutorizacionFamiliar(residenteId, request.auth.uid)));
+      return familiarPortalActivo()
+             && residenteId is string
+             && residenteId.size() > 0
+             && aut.exists
+             && aut.data.residenciaId == residenciaDelUsuario()
+             && aut.data.residenteId == residenteId
+             && aut.data.familiarUid == request.auth.uid
+             && aut.data.estado == 'Activa'
+             && permiso in aut.data.permisos;
     }
 
     // Usuarios: lectura de la propia residencia; altas, bajas y claims SOLO desde Cloud Functions.
@@ -281,6 +320,344 @@ service cloud.firestore {
                       'estado', 'updatedBy', 'updatedAt'
                     ])
                     && request.resource.data.estado in ['Pagado', 'Anulado'];
+      allow delete: if false;
+    }
+
+    // Libro de novedades: registro inmutable. El autor, la fecha y la hora los fija el servicio;
+    // solo se puede cambiar el estado y el responsable, y siempre dentro de la propia residencia.
+    match /novedades/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.autorUid == request.auth.uid
+                    && request.resource.data.estado == 'Pendiente'
+                    && request.resource.data.titulo is string
+                    && request.resource.data.titulo.size() > 0
+                    && request.resource.data.observaciones is string
+                    && request.resource.data.observaciones.size() > 0
+                    && request.resource.data.createdAt is string
+                    && request.resource.data.responsableUid is string
+                    && request.resource.data.adjuntos is list
+                    && request.resource.data.adjuntos.size() <= 5
+                    && request.resource.data.get('residenteId', '') == ''
+                    || (escrituraPropia()
+                        && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                        && request.resource.data.autorUid == request.auth.uid
+                        && request.resource.data.estado == 'Pendiente'
+                        && residenteDeMiResidencia(request.resource.data.residenteId));
+      allow update: if actualizacionPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'estado', 'responsableUid', 'responsableNombre', 'updatedAt', 'updatedBy'
+                    ])
+                    && request.resource.data.estado in ['Pendiente', 'En seguimiento', 'Resuelta']
+                    && request.resource.data.autorUid == resource.data.autorUid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.titulo == resource.data.titulo
+                    && request.resource.data.observaciones == resource.data.observaciones
+                    && request.resource.data.adjuntos == resource.data.adjuntos;
+      allow delete: if false;
+    }
+
+    // Entrega y recepción de turnos: quien entrega deja el resumen; quien recibe confirma.
+    // El número de entregas y recepciones queda inmutable para el historial.
+    match /entregasTurno/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.entregadoUid == request.auth.uid
+                    && request.resource.data.confirmada == false
+                    && request.resource.data.recibidoUid == ''
+                    && request.resource.data.resumen is string
+                    && request.resource.data.resumen.size() > 0
+                    && request.resource.data.createdAt is string
+                    && request.resource.data.tareasPendientes is list;
+      allow update: if actualizacionPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'recibidoUid', 'recibidoNombre', 'recibidoEn', 'tareasPendientes',
+                      'observacionesRecepcion', 'confirmada', 'updatedAt'
+                    ])
+                    && request.resource.data.recibidoUid == request.auth.uid
+                    && request.resource.data.confirmada == true
+                    && request.resource.data.entregadoUid == resource.data.entregadoUid
+                    && request.resource.data.entregadoEn == resource.data.entregadoEn
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.resumen == resource.data.resumen;
+      allow delete: if false;
+    }
+
+    // Agenda institucional: actividades y alertas. El escalamiento es acumulativo y auditado.
+    match /actividadesAgenda/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.autorUid == request.auth.uid
+                    && request.resource.data.titulo is string
+                    && request.resource.data.titulo.size() > 0
+                    && request.resource.data.fecha is string
+                    && request.resource.data.hora is string
+                    && request.resource.data.diasAnticipacion is number
+                    && request.resource.data.estadoAlerta in ['Pendiente', 'Próxima a vencer', 'Vencida', 'Urgente', 'Completada']
+                    && request.resource.data.escaladoNivel == 0
+                    && request.resource.data.historialEscalado is list
+                    && request.resource.data.historialEscalado.size() == 0
+                    && request.resource.data.completadaEn == ''
+                    && (request.resource.data.residenteId == ''
+                        || residenteDeMiResidencia(request.resource.data.residenteId));
+      allow update: if actualizacionPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'titulo', 'tipo', 'fecha', 'hora', 'descripcion', 'residenteId', 'residenteNombre',
+                      'responsableUid', 'responsableNombre', 'diasAnticipacion', 'estadoAlerta',
+                      'completadaEn', 'completadaPor', 'completadaPorNombre', 'observacionesFinalizacion',
+                      'escaladoNivel', 'historialEscalado', 'updatedAt', 'updatedBy'
+                    ])
+                    && request.resource.data.autorUid == resource.data.autorUid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.residenciaId == resource.data.residenciaId
+                    && (request.resource.data.estadoAlerta != 'Completada'
+                        || request.resource.data.completadaEn is string)
+                    && (request.resource.data.escaladoNivel == resource.data.escaladoNivel
+                        || request.resource.data.escaladoNivel == resource.data.escaladoNivel + 1);
+      allow delete: if false;
+    }
+
+    // Documentación administrativa: legajo digital, contratos, consentimientos, etc.
+    // No se borra; las correcciones agregan historial. 'Confidencial' solo lo leen roles privilegiados.
+    match /documentosLegajo/{id} {
+      allow read: if lecturaPropia()
+                    && (resource.data.nivelAcceso != 'Confidencial'
+                        || rolEn(['Administrador', 'Profesional', 'Administrativo']));
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.cargadoPorUid == request.auth.uid
+                    && request.resource.data.titulo is string
+                    && request.resource.data.titulo.size() > 0
+                    && request.resource.data.tipoDocumento in ['Legajo digital','Contrato','Autorización','Consentimiento informado','Documentación de ingreso','Documentación médica','Certificado','Documentación de familiar responsable','Documentación del personal','Otro']
+                    && request.resource.data.clasificacion in ['Sanitario','Legal','Administrativo','Personal','Familiar','Otro']
+                    && request.resource.data.estado in ['Vigente','Pendiente revisión','Aceptado','Vencido','Sustituido','Inactivo']
+                    && request.resource.data.nivelAcceso in ['Público','Interno','Restringido','Confidencial']
+                    && request.resource.data.diasAnticipacion is number
+                    && request.resource.data.numeroVersion == 1
+                    && request.resource.data.historial is list
+                    && request.resource.data.historial.size() == 1
+                    && request.resource.data.aceptaciones is list
+                    && request.resource.data.aceptaciones.size() == 0
+                    && request.resource.data.adjuntos is list
+                    && request.resource.data.adjuntos.size() <= 5
+                    && request.resource.data.fechaCarga is string
+                    && request.resource.data.ultimaModificacion is string
+                    && request.resource.data.modificadoPorUid == request.auth.uid
+                    && request.resource.data.sujetoTipo in ['residente','personal','familiar','institucional','otro']
+                    && ((request.resource.data.sujetoTipo == 'residente'
+                         && residenteDeMiResidencia(request.resource.data.sujetoId))
+                        || (request.resource.data.sujetoTipo == 'personal'
+                            && personalDeMiResidencia(request.resource.data.sujetoId))
+                        || (request.resource.data.sujetoTipo != 'residente'
+                            && request.resource.data.sujetoTipo != 'personal'));
+      allow update: if actualizacionPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'titulo','tipoDocumento','clasificacion','sujetoNombre','responsableUid','responsableNombre',
+                      'fechaDocumento','fechaVencimiento','diasAnticipacion','estado','nivelAcceso','requiereAceptacion',
+                      'numeroVersion','historial','ultimaModificacion','modificadoPorUid','modificadoPorNombre',
+                      'alertaVencimientoEnviada','aceptaciones'
+                    ])
+                    && request.resource.data.numeroVersion == resource.data.numeroVersion + 1
+                    && request.resource.data.historial is list
+                    && request.resource.data.historial.size() == resource.data.historial.size() + 1
+                    && request.resource.data.ultimaModificacion is string
+                    && request.resource.data.modificadoPorUid == request.auth.uid
+                    && (request.resource.data.aceptaciones.size() == resource.data.aceptaciones.size()
+                        || request.resource.data.aceptaciones.size() == resource.data.aceptaciones.size() + 1);
+      allow delete: if false;
+    }
+
+    // Incidentes: nunca se eliminan. Las correcciones se documentan con una entrada nueva.
+    match /incidentes/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.autorUid == request.auth.uid
+                    && request.resource.data.codigo is string
+                    && request.resource.data.codigo.size() > 0
+                    && request.resource.data.estado == 'Abierto'
+                    && request.resource.data.prioridad in ['Baja', 'Media', 'Alta', 'Crítica']
+                    && request.resource.data.fecha is string
+                    && request.resource.data.hora is string
+                    && request.resource.data.lugar is string
+                    && request.resource.data.descripcion is string
+                    && request.resource.data.medidasTomadas is string
+                    && request.resource.data.notificacionesEnviadas is bool
+                    && request.resource.data.correcciones is list
+                    && request.resource.data.correcciones.size() == 0
+                    && residenteDeMiResidencia(request.resource.data.residenteId);
+      allow update: if actualizacionPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'estado', 'prioridad', 'seguimiento', 'testigos', 'medidasTomadas',
+                      'familiaresNotificados', 'familiaresDetalle', 'familiaresNotificadoPor',
+                      'familiaresNotificadoEn', 'derivacionDetalle', 'derivacionDestino',
+                      'profesionalUid', 'profesionalNombre', 'intervinientes', 'residenteNombre',
+                      'notificacionesEnviadas', 'correcciones', 'updatedAt', 'updatedBy'
+                    ])
+                    && request.resource.data.correcciones is list
+                    && request.resource.data.correcciones.size() == resource.data.correcciones.size() + 1
+                    && request.resource.data.updatedBy == request.auth.uid
+                    && request.resource.data.autorUid == resource.data.autorUid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.codigo == resource.data.codigo
+                    && request.resource.data.residenteId == resource.data.residenteId;
+      allow delete: if false;
+    }
+
+    // Notificaciones internas de incidentes: lectura del personal de la residencia.
+    match /notificaciones/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional', 'Cuidador', 'Administrativo'])
+                    && request.resource.data.leida == false
+                    && request.resource.data.destinatarioRol in ['Administrador', 'Profesional', 'Cuidador', 'Administrativo']
+                    && request.resource.data.incidenteId is string
+                    && request.resource.data.codigo is string;
+      allow update: if actualizacionPropia()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'leida', 'leidaPor', 'leidaEn'
+                    ])
+                    && request.resource.data.leida == true;
+      allow delete: if false;
+    }
+
+    // Portal de familiares. Nunca expone colecciones clínicas ni crudas; solo proyecciones seguras.
+    match /autorizacionesFamiliares/{id} {
+      allow read: if esStaff()
+                    || (familiarPortalActivo()
+                        && resource.data.familiarUid == request.auth.uid
+                        && resource.data.residenciaId == residenciaDelUsuario());
+      allow create: if esStaff()
+                    && esDeMiResidencia(request.resource.data.residenciaId)
+                    && request.resource.data.creadoPorUid == request.auth.uid
+                    && request.resource.data.estado in ['Pendiente', 'Activa', 'Revocada']
+                    && request.resource.data.permisos is list;
+      allow update: if esStaff()
+                    && actualizacionPropia()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'estado','permisos','updatedAt','revocadoPorUid','revocadoPorNombre','revocadoEn',
+                      'motivoRevocacion','familiarNombre','familiarEmail','contactoId'
+                    ]);
+      allow delete: if false;
+    }
+
+    match /documentosAutorizadosFamiliares/{id} {
+      allow read: if esStaff()
+                    || (familiarPortalActivo() && familiarAutorizado(resource.data.residenteId, 'documentos.autorizados'));
+      allow create, update: if esStaff() && actualizacionPropia();
+      allow delete: if false;
+    }
+
+    match /solicitudesVisitas/{id} {
+      allow read: if esStaff()
+                    || (familiarPortalActivo()
+                        && resource.data.familiarUid == request.auth.uid
+                        && familiarAutorizado(resource.data.residenteId, 'visitas.consultar'));
+      allow create: if familiarPortalActivo()
+                    && familiarAutorizado(request.resource.data.residenteId, 'visitas.solicitar')
+                    && request.resource.data.familiarUid == request.auth.uid
+                    && request.resource.data.estado == 'Solicitada'
+                    && esDeMiResidencia(request.resource.data.residenciaId)
+                    && licenciaPermiteEscritura();
+      allow update: if esStaff()
+                    && actualizacionPropia()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado','respuesta','updatedAt']);
+      allow delete: if false;
+    }
+
+    match /comunicacionesFamiliares/{id} {
+      allow read: if esStaff()
+                    || (familiarPortalActivo()
+                        && resource.data.familiarUid == request.auth.uid
+                        && familiarAutorizado(resource.data.residenteId, 'comunicaciones'));
+      allow create: if esStaff()
+                    || (familiarPortalActivo()
+                        && familiarAutorizado(request.resource.data.residenteId, 'comunicaciones')
+                        && request.resource.data.familiarUid == request.auth.uid
+                        && request.resource.data.origen == 'familiar'
+                        && esDeMiResidencia(request.resource.data.residenciaId)
+                        && licenciaPermiteEscritura());
+      allow update: if esStaff() && actualizacionPropia()
+                    || (familiarPortalActivo()
+                        && resource.data.familiarUid == request.auth.uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leidaPorFamiliar'])
+                        && request.resource.data.leidaPorFamiliar == true);
+      allow delete: if false;
+    }
+
+    match /notificacionesFamiliares/{id} {
+      allow read: if esStaff()
+                    || (familiarPortalActivo()
+                        && resource.data.familiarUid == request.auth.uid
+                        && familiarAutorizado(resource.data.residenteId, 'notificaciones'));
+      allow create: if esStaff() && esDeMiResidencia(request.resource.data.residenciaId);
+      allow update: if familiarPortalActivo()
+                    && resource.data.familiarUid == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida','leidaEn'])
+                    && request.resource.data.leida == true;
+      allow delete: if false;
+    }
+
+    match /solicitudesAdministrativasFamiliares/{id} {
+      allow read: if esStaff()
+                    || (familiarPortalActivo()
+                        && resource.data.familiarUid == request.auth.uid
+                        && familiarAutorizado(resource.data.residenteId, 'tramites.administrativos'));
+      allow create: if familiarPortalActivo()
+                    && familiarAutorizado(request.resource.data.residenteId, 'tramites.administrativos')
+                    && request.resource.data.familiarUid == request.auth.uid
+                    && request.resource.data.estado == 'Abierta'
+                    && esDeMiResidencia(request.resource.data.residenciaId)
+                    && licenciaPermiteEscritura();
+      allow update: if esStaff() && actualizacionPropia()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado','respuesta','updatedAt']);
+      allow delete: if false;
+    }
+
+    // Planes individuales de atención: definidos y validados por profesionales responsables.
+    // No se generan diagnósticos ni tratamientos. No se borra; el historial se agrega.
+    match /planesAtencion/{id} {
+      allow read: if lecturaPropia();
+      allow create: if escrituraPropia()
+                    && rolEn(['Administrador', 'Profesional'])
+                    && (request.auth.token.rol == 'Administrador' || request.auth.token.rol == 'Profesional')
+                    && request.resource.data.residenciaId == residenciaDelUsuario()
+                    && residenteDeMiResidencia(request.resource.data.residenteId)
+                    && request.resource.data.estado == 'Borrador'
+                    && request.resource.data.numeroVersion == 1
+                    && request.resource.data.historial is list
+                    && request.resource.data.historial.size() == 1
+                    && request.resource.data.objetivos is list
+                    && request.resource.data.objetivos.size() > 0
+                    && request.resource.data.actividades is list
+                    && request.resource.data.fechaRevision is string
+                    && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if actualizacionPropia()
+                    && rolEn(['Administrador', 'Profesional'])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'titulo','estado','objetivos','actividades','frecuenciaControles','responsables',
+                      'profesionalResponsableUid','profesionalResponsableNombre','observaciones','seguimiento',
+                      'fechaRevision','fechaInicio','numeroVersion','historial','validadoPorUid','validadoPorNombre',
+                      'validadoEn','updatedAt','updatedBy'
+                    ])
+                    && request.resource.data.numeroVersion == resource.data.numeroVersion + 1
+                    && request.resource.data.historial is list
+                    && request.resource.data.historial.size() == resource.data.historial.size() + 1
+                    && request.resource.data.residenteId == resource.data.residenteId
+                    && request.resource.data.updatedBy == request.auth.uid
+                    && (request.resource.data.estado != 'Activo'
+                        || (request.resource.data.validadoPorUid == request.auth.uid
+                            && request.resource.data.validadoEn is string
+                            && request.resource.data.validadoEn.size() > 0
+                            && (request.auth.token.rol == 'Administrador' || request.auth.token.rol == 'Profesional')));
       allow delete: if false;
     }
 

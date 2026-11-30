@@ -47,6 +47,16 @@ describe('sesión construida desde custom claims', () => {
     expect(sesion.permisos).toEqual(['cuidados.ver']);
   });
 
+  it('infiere permisos del rol con lista explícita vacía', () => {
+    const sesion = sesionDesdeClaims({
+      ...base,
+      claims: { ...base.claims, rol: 'Cuidador', permisos: [] },
+    });
+
+    expect(sesion.permisos).toContain('cuidados.editar');
+    expect(sesion.permisos).not.toContain('administracion.ver');
+  });
+
   it('infiero permisos del rol para personal IT con lista explícita vacía', () => {
     const sesion = sesionDesdeClaims({
       ...base,

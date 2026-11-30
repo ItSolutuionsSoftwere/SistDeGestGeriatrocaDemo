@@ -8,6 +8,11 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   return from(authService.sesionLista).pipe(
-    map(() => authService.isLoggedIn() ? true : router.createUrlTree(['/login']))
+    map(() => {
+      if (!authService.isLoggedIn()) return router.createUrlTree(['/login']);
+      // Los familiares no entran al panel administrativo; van al portal independiente.
+      if (authService.usuario()?.rol === 'Familiar') return router.createUrlTree(['/portal-familiares']);
+      return true;
+    })
   );
 };

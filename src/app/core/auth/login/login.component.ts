@@ -3,11 +3,12 @@ import { NgIf } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { WhatsappIcon } from '../../../shared/components/whatsapp-icon/whatsapp-icon';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, NgIf],
+  imports: [ReactiveFormsModule, NgIf, WhatsappIcon],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })

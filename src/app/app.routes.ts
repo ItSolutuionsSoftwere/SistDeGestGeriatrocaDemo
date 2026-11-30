@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { permisoGuard } from './core/permissions/permiso.guard';
+import { portalFamiliaresGuard } from './features/portal-familiares/portal-familiares.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -79,6 +80,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cuidados/cuidados').then((m) => m.Cuidados),
       },
       {
+        path: 'planes-atencion',
+        title: 'Planes individuales de atención · IT Solutions Software',
+        canActivate: [permisoGuard('planes.ver')],
+        loadComponent: () => import('./features/planes-atencion/plan-atencion').then((m) => m.PlanAtencionComponent),
+      },
+      {
         path: 'medicamentos',
         title: 'Medicamentos · IT Solutions Software',
         canActivate: [permisoGuard('medicamentos.ver')],
@@ -96,7 +103,49 @@ export const routes: Routes = [
         canActivate: [permisoGuard('reportes.ver')],
         loadComponent: () => import('./features/informes/informes').then((m) => m.Informes),
       },
+      {
+        path: 'novedades',
+        title: 'Novedades y entrega de turnos · IT Solutions Software',
+        canActivate: [permisoGuard('novedades.ver')],
+        loadComponent: () => import('./features/novedades/novedades').then((m) => m.Novedades),
+      },
+      {
+        path: 'incidentes',
+        title: 'Incidentes, accidentes y emergencias · IT Solutions Software',
+        canActivate: [permisoGuard('incidentes.ver')],
+        loadComponent: () => import('./features/incidentes/incidentes').then((m) => m.Incidentes),
+      },
+      {
+        path: 'agenda',
+        title: 'Agenda integral y alertas · IT Solutions Software',
+        canActivate: [permisoGuard('agenda.ver')],
+        loadComponent: () => import('./features/agenda/agenda').then((m) => m.Agenda),
+      },
+      {
+        path: 'documentos',
+        title: 'Gestión documental · IT Solutions Software',
+        canActivate: [permisoGuard('documentos.ver')],
+        loadComponent: () => import('./features/documental/documental').then((m) => m.Documental),
+      },
+      {
+        path: 'auditoria',
+        title: 'Auditoría y trazabilidad · IT Solutions Software',
+        canActivate: [permisoGuard('auditoria.ver')],
+        loadComponent: () => import('./features/auditoria/auditoria').then((m) => m.Auditoria),
+      },
+      {
+        path: 'portal-familiares-autorizaciones',
+        title: 'Autorizaciones de familiares · IT Solutions Software',
+        canActivate: [permisoGuard('portal-familiares.admin')],
+        loadComponent: () => import('./features/portal-familiares/autorizaciones-familiares').then((m) => m.AutorizacionesFamiliares),
+      },
     ],
+  },
+  {
+    path: 'portal-familiares',
+    title: 'Portal de familiares · IT Solutions Software',
+    canActivate: [portalFamiliaresGuard],
+    loadComponent: () => import('./features/portal-familiares/portal-familiares').then((m) => m.PortalFamiliares),
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

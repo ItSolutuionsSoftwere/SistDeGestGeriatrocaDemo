@@ -6,6 +6,10 @@ describe('exportación CSV', () => {
     expect(escaparCsv('Pérez, "Ana"')).toBe('"Pérez, ""Ana"""');
   });
 
+  it('evita inyección CSV', () => {
+    expect(escaparCsv('=SUM(A1)')).toBe('"\'=SUM(A1)"');
+  });
+
   it('genera encabezado y filas separadas por punto y coma', () => {
     const csv = aCsv(
       [{ clave: 'nombre', titulo: 'Nombre' }, { clave: 'estado', titulo: 'Estado' }],

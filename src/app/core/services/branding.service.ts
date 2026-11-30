@@ -14,6 +14,7 @@ export interface BrandingResidencia {
   email: string;
   direccion: string;
   contacto: string;
+  nombreCompletoAdministrador: string;
 }
 
 export const NOMBRE_SISTEMA_DEFECTO = 'Sistema de gestión y administración para residencias geriátricas';
@@ -36,6 +37,7 @@ const BRANDING_LOCAL: BrandingResidencia = {
   email: '',
   direccion: '',
   contacto: '',
+  nombreCompletoAdministrador: '',
 };
 
 /**

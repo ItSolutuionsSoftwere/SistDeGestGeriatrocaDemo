@@ -1,0 +1,716 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 8030
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 15 Tf
+17.25 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 796.5356692913385359 Td
+(Instructivo resumido - Sistema de gestion para residencias geriatricas) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.216 0.165 0.133 rg
+39.6850393700787407 761.6695275590550409 Td
+(Version 1.12.0 - IT Solutions. Datos ficticios; no usar datos reales/clinicos; no es historia clinica completa; no firma digital) Tj
+T* (certificada; no produccion publicada.) Tj
+ET
+0.98 0.94 0.91 rg
+0.64 0.3 0.2 RG
+1.4173228346456694 w
+46.7716535433070888 729.7514173228346408 m
+548.5083464566928342 729.7514173228346408 l
+552.4221753925015719 729.7514173228346408 555.5949606299211609 726.5786320854150517 555.5949606299211609 722.6648031496062003 c
+555.5949606299211609 617.7829133858267596 l
+555.5949606299211609 613.8690844500179082 551.6811316941124232 610.6962992125983192 548.5083464566928342 610.6962992125983192 c
+46.7716535433070888 610.6962992125983192 l
+42.8578246074983227 610.6962992125983192 39.6850393700787407 614.6101281484071706 39.6850393700787407 617.7829133858267596 c
+39.6850393700787407 722.6648031496062003 l
+39.6850393700787407 726.5786320854150517 43.5988683058875139 729.7514173228346408 46.7716535433070888 729.7514173228346408 c
+h
+B
+0.64 0.3 0.2 rg
+39.6850393700787407 729.7514173228346408 8.5039370078740166 -119.0551181102362364 re
+f
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.529 0.227 0.157 rg
+59.5275590551181182 707.0742519685038587 Td
+(Acceso administrador inicial) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.216 0.165 0.133 rg
+59.5275590551181182 682.9797637795275023 Td
+(Usuario: Greriatrico.Admin.its) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.216 0.165 0.133 rg
+59.5275590551181182 664.5545669291337845 Td
+(Contraseña: Geriatrico2026) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.365 0.267 0.212 rg
+59.5275590551181182 641.8774015748031161 Td
+(También podés ingresar con el email interno: Greriatrico.Admin.its@geriatrico.test \(Firebase lo normaliza a minúsculas\).) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 592.2711023622047151 Td
+(ACCESO INICIAL - ADMINISTRADOR \(DESTACADO\)) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 567.241181102362134 Td
+(- rol: Administrador | activo | residenciaId \(p. ej. residencia-piloto\) | permisos: [] -> tratado como TODOS) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 552.3479527559054532 Td
+(- Firebase Auth usa email internamente. El alias "Greriatrico.Admin.its" se resuelve a un email sintetico @geriatrico.test, p. ej.) Tj
+T* (Greriatrico.Admin.its@geriatrico.test. Podes ingresar con o sin @. El claim "usuario" guarda usuarios.usuario =) Tj
+T* (Greriatrico.Admin.its.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 516.7391338582676781 Td
+(- La contraseña inicial es SOLO para el primer ingreso: CAMBIALA INMEDIATAMENTE. No hay usuarios demo. No existe) Tj
+T* (Demo1234!. La contraseña NO se guarda en Firestore ni en auditoria; la gestiona Firebase Auth. No compartas secretos. No uses) Tj
+T* (datos reales.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 481.1303149606298462 Td
+(- Esta credencial solo funciona si el usuario existe en Firebase Auth del proyecto \(o en el emulador con seed\). Publicar la app NO) Tj
+T* (crea el admin automaticamente.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 455.8792913385826751 Td
+(- Login: pantalla generica; ingresa usuario/email + contraseña. "Recordarme" persiste en navegador; si no, termina al cerrar.) Tj
+T* ("Olvidaste tu contraseña?" envia restablecimiento; mensaje neutral. Si cuenta inactiva, sin residencia o rol invalido -> bloqueo.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 430.6282677165354471 Td
+(- Cerrar sesion: pie del sidebar y encabezado. Nombre/logo de residencia solo dentro del sistema.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 411.4830708661417589 Td
+(ROLES Y PERMISOS) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 386.4531496062992346 Td
+(- Administrador: todo, usuarios, configuracion, aprobaciones. Profesional: residentes, cuidados, indicaciones, medicacion, informes.) Tj
+T* (Cuidador: residentes, cuidados, medicacion indicada. Administrativo: residentes, habitaciones/camas, personal, cargos/pagos,) Tj
+T* (config lectura. Familiar: portal /portal-familiares opcional; NO panel admin; NO clinico/privado sin autorizacion + permiso; no claim) Tj
+T* (itSolutions.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 340.4865354330708556 Td
+(- Permisos reales vienen de custom claims. Cambio de rol -> cerrar e ingresar/recargar. permisos opcional; si falta O es [] se infiere) Tj
+T* (del rol; lista no vacia puede restringir sin inventar permisos. Familiar no infiere permisos del panel. permisos server-validated.) Tj
+T* (Familiar no admin. itSolutions solo IT.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 304.8777165354331373 Td
+(- Sidebar: ... Usuarios \(/usuarios\) ARRIBA, Configuracion, Ayuda ABAJO. Campana de notificaciones internas \(no push\). Marca IT) Tj
+T* (Solutions. Version + fecha.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 275.3747244094488451 Td
+(USUARIOS \(/usuarios, Administrador\)) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 250.344803149606264 Td
+(- Crear usuario: nombre, usuario, email, contraseña \(>=8\), rol, permisos. Editar: nombre, usuario, email, nueva contraseña opcional) Tj
+T* (\(vacio no cambia\), rol, permisos, activo. Admin propio: cambiar propio nombre/usuario/email/contraseña; NO eliminarse a si mismo) Tj
+T* (ni degradarse/desactivarse. Admin otros: crear/editar/eliminar. No borra auditoria.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 214.7359842519684889 Td
+(- Server-side: crearUsuario / actualizarUsuario / eliminarUsuario. Solo Administrador. Verifica residencia. revokeRefreshTokens.) Tj
+T* (registrarAuditoria. usuarios/auditoria server-only. contraseña no persistida. residenciaId del claim.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 189.484960629921261 Td
+(- \(IT Solutions\) Control interno para licencia, no cliente. no relevante para admin comun.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 170.3397637795276296 Td
+(MODULOS \(todo el instructivo resumido\)) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 145.3098425196850485 Td
+(- Residentes /usuarios: alta minima, estado activo/inactivo, ingreso/egreso, busqueda, filtro. Ficha: datos + contactos responsables) Tj
+T* (\(alta/edicion/borrado\). No cargar clinica innecesaria.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 120.0588188976378206 Td
+(- Habitaciones / camas: crear habitacion numero/capacidad/estado; camas alta/estado; asignar/liberar residente. Asignacion) Tj
+T* (ATOMICA. Familiar no.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 94.8077952755904789 Td
+(- Personal: alta agentes datos laborales/rol/estado; turnos fecha/tipo/horario; licencias. Cualquier activo solicita; solo Administrador) Tj
+T* (aprueba/rechaza.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 69.556771653543251 Td
+(- Cuidados /cuidados: por residente tipo, turno, observaciones/evolucion, fecha; quien registra automatico. Registros NO) Tj
+T* (editables/borrables; corregir con nuevo registro aclaratorio. No reemplaza.) Tj
+ET
+BT
+/F1 7.5 Tf
+8.625 TL
+0.463 0.353 0.286 rg
+39.6850393700787407 19.8427559055116944 Td
+(Instructivo resumido - Sistema geriatrico - IT Solutions - 1.12.0 - Pagina 1/3) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 8390
+>>
+stream
+1.4173228346456694 w
+0.64 0.3 0.2 RG
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 796.5356692913385359 Td
+(- Medicamentos: indicacion firmada por profesional \(residente, farmaco, dosis, via, horario, indicador\); sistema NO calcula/modifica.) Tj
+T* (Administracion dosis administrada, resultado, observaciones, quien; confirmacion EXPLICITA; nunca automatica. Baja logica) Tj
+T* (indicacion; contenido clinico no se reescribe. No campo resultado en prompts \(ver nota MVP\). No protocolos automaticos.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 760.9268503937007608 Td
+(- Administracion economica /administracion: cargo por residente concepto/importe/vencimiento; pago vinculado a cargo pendiente;) Tj
+T* (estado atomico; anular pendiente; recibo simple imprimible; solo residencia. compras/stock NO. No factura certificada. \(Nota MVP:) Tj
+T* (vencimiento documentado; modelo puede no tener fechaVencimiento.\)) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 725.3180314960629858 Td
+(- Dashboard: hora real; saludo manana/tarde/noche editable Configuracion; nombre empresa \(razon social o nombre institucion\);) Tj
+T* (nombre sistema; nombre usuario; residentes activos, ocupacion, saldo, cuidados/indicaciones segun permisos; residencia.) Tj
+T* (nombreCompletoAdministrador.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 689.7092125984252107 Td
+(- Informes /informes: filtrar; exportar CSV \(BOM UTF-8 ; anti inyeccion\), Excel .xls, PDF; nombre residencia, logo, fecha, periodo,) Tj
+T* (usuario. Permisos+residencia. compras-stock vacio no existe. PDF simple no certificado.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 664.458188976377869 Td
+(- Novedades /novedades: libro, clasificacion, responsables, pendiente/en seguimiento/resuelta, adjuntos, historial,) Tj
+T* (entrega/recepcion. No borrado silencioso. No sustituye cuidados.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 639.2071653543307548 Td
+(- Incidentes /incidentes: caidas, golpes, lesiones, descompensacion, emergencia, cambio comportamiento, salida no programada;) Tj
+T* (prioridad, notificacion, correcciones, PDF. No protocolos automaticos.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 613.9561417322834131 Td
+(- Agenda /agenda: actividades, vistas, alertas, responsables, finalizacion, escalamiento. Vencimiento documental, Visita, Consulta) Tj
+T* (medica. No push.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 588.7051181102361852 Td
+(- Documental /documentos: documentosLegajo, contratos, autorizaciones, consentimientos, medica, certificados, familiar, personal,) Tj
+T* (adjuntos, vencimiento, acceso, historial, nivel. No firma digital certificada; Aceptacion/Conformidad no es firma electronica. Storage) Tj
+T* (por residencia; no raw Familiar. auditoria acceso.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 553.0962992125984101 Td
+(- Planes individuales /planes-atencion: objetivos, actividades, frecuencia, responsables, seguimiento, revision, historial, validacion) Tj
+T* (profesional, agenda/cuidados, cumplimiento. No diagnosticos/tratamientos automaticos. Cuidador no valida.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 527.8452755905511822 Td
+(- Portal familiar /portal-familiares: rol Familiar, opcional portalFamiliaresHabilitado, autorizacion/revocacion autorizacionesFamiliares,) Tj
+T* (permisos, info institucional, visitas, comunicaciones, notificaciones, documentacion autorizada, tramites.) Tj
+T* (/portal-familiares-autorizaciones. No clinica/privado sin autorizacion+permiso. No firma certificada. Familiar no /dashboard /auditoria) Tj
+T* (/usuarios /documentosLegajo raw. No datos de otra residencia.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 477.6266929133857957 Td
+(CONFIGURACION /configuracion \(Administrador\)) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 452.5967716535432714 Td
+(- nombreSistema, saludos manana/tarde/noche \(vacio=default\), nombre institucion, razonSocial, subtitulo, sitio, telefono, email,) Tj
+T* (direccion, contacto, nombreCompletoAdministrador, logo imagen <=5MB \(Storage\), portalFamiliaresHabilitado, persistencia) Tj
+T* (Firestore. Marca por defecto IT Solutions sin imagen; bloque Logo; Quitar imagen. Panel Datos institucion; version+fecha.) Tj
+T* (Documento siempre residencia claim; no cambiar residencia. Datos en sidebar/encabezado/dashboard.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 406.6301574803148924 Td
+(- Usuarios pantalla propia /usuarios \(no pestana dentro\). Requiere usuarios.ver; crear/editar/eliminar usuarios.editar+Administrador) Tj
+T* (server.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 381.3791338582676644 Td
+(- Licencia modalidad final LICENCIA_FINAL por defecto; sin doc final; demo solo explicita; banner demo solo si) Tj
+T* (modalidad===demo; no banner demo por defecto. No publicar produccion. Control interno solo itSolutions \(no cliente\). Familiar no.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 356.1281102362204365 Td
+(- \(IT\) no se detalla aqui; no es admin comun.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 336.9829133858267483 Td
+(AUDITORIA /auditoria \(Administrador auditoria.ver\)) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 311.952992125984224 Td
+(- No editar/borrar. Inicio/cierre sesion, altas/modificaciones, camas, indicaciones, medicacion, cuidados si update, incidentes,) Tj
+T* (economia, permisos, documentos acceso/modificacion, PIA. antes/despues, usuario, hora, registroAfectado, filtros.) Tj
+T* (contraseña/secretos no se registran. Familiar no. auditoria write false server-only.) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 276.3441732283463352 Td
+(- Notificaciones internas no push.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 257.1989763779527038 Td
+(AYUDA /ayuda) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 232.1690551181101227 Td
+(- Instructivo completo + historial versiones. Contacto soporte IT Solutions - Desarrollo de software, WhatsApp, logo, 3517889788,) Tj
+T* (wa.me/5493517889788. + datos contacto residencia. Admin inicial destacado \(aqui tambien\). No firma certificada. No 100%.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 202.6660629921259442 Td
+(SEGURIDAD RAPIDA) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 177.6361417322833631 Td
+(- Nunca compartas contraseña; no dejes sesion abierta en equipo compartido. No ingreses datos de otra residencia; no abras) Tj
+T* (enlaces de otra cuenta. Ante error de permiso cerrar sesion, ingresar, contactar admin. residenciaId aislamiento A/B.) Tj
+T* (rol/activo/permisos. no hardcoded admin en cliente. no REEMPLAZAR en efecto; firebaseConfigured rechaza vacio/REEMPLAZAR;) Tj
+T* (useEmulators false prod; no produccion publicada; backup verificado pendiente; check:release/check:final; no datos reales/clinicos;) Tj
+T* (no demo por defecto.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.529 0.227 0.157 rg
+39.6850393700787407 117.0597637795274295 Td
+(PENDIENTES HONESTOS \(no 100%\)) Tj
+ET
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 92.0298425196849621 Td
+(- No publicacion produccion; no Firebase real configurado/authorizado; no backup verificado; check:final pendiente produccion. No) Tj
+T* (FCM. No CSP prod. No CSP. No firma digital certificada. No historia clinica completa. No compras/stock. crearUsuario no atomico.) Tj
+T* (registrosCuidados inmutable. camas pendiente. no full E2E/final humo. no certified signature. no P-III. No 100% garantizado.) Tj
+ET
+BT
+/F1 7.5 Tf
+8.625 TL
+0.463 0.353 0.286 rg
+39.6850393700787407 19.8427559055116944 Td
+(Instructivo resumido - Sistema geriatrico - IT Solutions - 1.12.0 - Pagina 2/3) Tj
+ET
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 403
+>>
+stream
+1.4173228346456694 w
+0.64 0.3 0.2 RG
+BT
+/F1 8.7 Tf
+10.004999999999999 TL
+0.216 0.165 0.133 rg
+48.1889763779527627 796.5356692913385359 Td
+(- IT Solutions - Desarrollo de software - WhatsApp 3517889788 - wa.me/5493517889788) Tj
+ET
+BT
+/F1 7.5 Tf
+8.625 TL
+0.463 0.353 0.286 rg
+39.6850393700787407 19.8427559055116944 Td
+(Instructivo resumido - Sistema geriatrico - IT Solutions - 1.12.0 - Pagina 3/3) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R ]
+/Count 3
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 9 0 R
+/F2 10 0 R
+/F3 11 0 R
+/F4 12 0 R
+/F5 13 0 R
+/F6 14 0 R
+/F7 15 0 R
+/F8 16 0 R
+/F9 17 0 R
+/F10 18 0 R
+/F11 19 0 R
+/F12 20 0 R
+/F13 21 0 R
+/F14 22 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+23 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/CreationDate (D:20261130175845-03'00')
+>>
+endobj
+24 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 25
+0000000000 65535 f 
+0000017404 00000 n 
+0000019237 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000008234 00000 n 
+0000008371 00000 n 
+0000016813 00000 n 
+0000016950 00000 n 
+0000017473 00000 n 
+0000017598 00000 n 
+0000017729 00000 n 
+0000017863 00000 n 
+0000018001 00000 n 
+0000018125 00000 n 
+0000018254 00000 n 
+0000018386 00000 n 
+0000018522 00000 n 
+0000018650 00000 n 
+0000018777 00000 n 
+0000018906 00000 n 
+0000019039 00000 n 
+0000019141 00000 n 
+0000019489 00000 n 
+0000019575 00000 n 
+trailer
+<<
+/Size 25
+/Root 24 0 R
+/Info 23 0 R
+/ID [ <9A911669AC575437D629F47A5371F33F> <9A911669AC575437D629F47A5371F33F> ]
+>>
+startxref
+19679
+%%EOF

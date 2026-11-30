@@ -1,0 +1,66 @@
+.titulo { font-size: 26px; margin: 0 0 6px; color: var(--primario-oscuro); }
+.subtitulo { margin: 0 0 18px; font-size: 14px; color: var(--texto-suave); }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--borde); }
+.tabs button {
+  padding: 10px 18px; border: 1px solid transparent; border-bottom: none;
+  border-radius: 10px 10px 0 0; background: transparent; color: var(--texto-suave);
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+.tabs button.activa { background: var(--superficie); border-color: var(--borde); color: var(--primario-oscuro); font-weight: 600; }
+
+.barra { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.pendientes { font-size: 14px; color: var(--texto-suave); }
+.filtro { padding: 9px 12px; border: 1px solid var(--borde-control); border-radius: 8px; font: inherit; font-size: 14px; }
+.filtro.responsable { padding: 5px 8px; font-size: 12px; max-width: 170px; }
+
+button, .filtro {
+  padding: 9px 16px; border: 1px solid var(--borde-control); border-radius: 8px;
+  background: var(--superficie); cursor: pointer; font: inherit; font-size: 13px;
+}
+button.primario {
+  background: var(--accion-relleno); border-radius: 10px; color: #fff;
+  border-color: var(--accion-borde); font-weight: 600;
+  box-shadow: var(--accion-sombra); transition: filter .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+button.primario:hover:not(:disabled) { filter: brightness(1.06); box-shadow: var(--accion-sombra-hover); transform: translateY(-1px); }
+button.primario:active:not(:disabled) { transform: translateY(0); }
+button:disabled { opacity: .6; cursor: not-allowed; }
+
+.panel { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.panel h2 { margin: 0 0 16px; font-size: 18px; color: var(--primario-oscuro); }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
+label.ancho { grid-column: 1 / -1; }
+input, select, textarea {
+  padding: 9px 12px; border: 1px solid var(--borde-control); border-radius: 8px;
+  font: inherit; font-size: 14px; outline: none; background: var(--superficie); color: var(--texto);
+}
+textarea { resize: vertical; }
+.adjuntos { font-size: 12px; color: var(--texto-suave); margin: 0; }
+.acciones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.acciones-fila { white-space: nowrap; }
+.acciones-fila button { padding: 6px 10px; font-size: 12px; margin: 2px; }
+
+.ayuda { font-size: 13px; color: var(--texto-suave); margin: 0 0 8px; }
+.novedades-abiertas { margin: 0 0 16px; padding-left: 20px; font-size: 13px; color: var(--texto-medio); }
+.novedades-abiertas li { margin-bottom: 4px; }
+
+.tabla { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--borde-suave); vertical-align: top; }
+th { background: var(--primario-claro); font-size: 12px; color: var(--texto-suave); text-transform: uppercase; white-space: nowrap; }
+td.texto { max-width: 260px; }
+td small { display: block; font-size: 11px; color: var(--texto-muy-suave); }
+.chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--aviso-fondo); color: var(--aviso-texto); white-space: nowrap; }
+.chip.seguimiento { background: #fdf0d5; color: #8a5a12; }
+.chip.resuelta { background: #e4f3e7; color: #27633a; }
+.tarea { display: inline-block; background: var(--superficie-suave); border-radius: 6px; padding: 2px 7px; margin: 0 4px 4px 0; font-size: 12px; }
+.adjunto { display: block; color: var(--primario-oscuro); font-size: 12px; text-decoration: underline; max-width: 150px; overflow-wrap: anywhere; }
+.error { color: #b03a2e; font-size: 13px; margin: 0 0 12px; }
+
+@media (max-width: 760px) {
+  .tabs button { flex: 1; padding: 10px 8px; }
+  .barra { align-items: stretch; }
+  .barra .filtro, .barra app-search-field { width: 100%; }
+}

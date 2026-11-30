@@ -1,6 +1,6 @@
 # Estrategia de backup y restauración
 
-**Estado: documentada, NO ejecutada.** No se crearon backups, no se restauró nada y no se ejecutaron operaciones destructivas. Los comandos son un procedimiento propuesto para entornos autorizados.
+**Estado: documentada, NO ejecutada. PROMPT 12 no crea backups, no restaura, no modifica producción.** No se crearon backups, no se restauró nada y no se ejecutaron operaciones destructivas. Los comandos son un procedimiento propuesto para entornos autorizados.
 
 ## Principios
 
@@ -77,4 +77,4 @@ La restauración de Auth no se automatizó: depende del algoritmo de hash y de l
 | Semanal en piloto | Export programado con retención definida |
 | Mensual | Restauración de prueba en proyecto desechable |
 
-La retención y la anonimización de datos de salud todavía no están definidas: requieren decisión legal/operativa antes de publicar.
+La retención y la anonimización de datos de salud todavía no están definidas: requieren decisión legal/operativa antes de publicar. **No hay backup probado ni política.**

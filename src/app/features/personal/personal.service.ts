@@ -75,6 +75,14 @@ export class PersonalService {
     return items.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.horaInicio.localeCompare(b.horaInicio));
   }
 
+  /** Reutiliza las subcolecciones de turnos; no crea otra colección. */
+  async listarTodosLosTurnos(): Promise<Turno[]> {
+    const personal = await this.listar();
+    const listas = await Promise.all(personal.map((p) => this.listarTurnos(p.id)));
+    return listas.flat().filter((t) => t.residenciaId === this.residenciaId)
+      .sort((a, b) => `${b.fecha} ${b.horaInicio}`.localeCompare(`${a.fecha} ${a.horaInicio}`));
+  }
+
   private async verificarPersonal(personalId: string): Promise<void> {
     const snap = await getDoc(doc(db, 'personal', personalId));
     confirmarResidencia(snap.data(), this.residenciaId, 'el personal');

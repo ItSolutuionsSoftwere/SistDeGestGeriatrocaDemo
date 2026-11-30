@@ -1,0 +1,216 @@
+<h1 class="titulo">Incidentes, accidentes y emergencias</h1>
+<p class="subtitulo">Registro y seguimiento de caídas, golpes, lesiones, descompensaciones, emergencias y otros acontecimientos relevantes. {{ disclaimer }}</p>
+
+<div class="barra">
+  <app-search-field [value]="texto()" (valueChange)="texto.set($event)"
+                    placeholder="Buscar por código, tipo, residente o descripción"></app-search-field>
+  <select class="filtro" aria-label="Filtrar por tipo" [value]="tipoFiltro()"
+          (change)="tipoFiltro.set($any($event.target).value)">
+    <option value="">Todos los tipos</option>
+    @for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+  </select>
+  <select class="filtro" aria-label="Filtrar por prioridad" [value]="prioridadFiltro()"
+          (change)="prioridadFiltro.set($any($event.target).value)">
+    <option value="">Todas las prioridades</option>
+    @for (prioridad of prioridades; track prioridad) { <option [value]="prioridad">{{ prioridad }}</option> }
+  </select>
+  <select class="filtro" aria-label="Filtrar por estado" [value]="estadoFiltro()"
+          (change)="estadoFiltro.set($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+  </select>
+  <select class="filtro" aria-label="Filtrar por residente" [value]="residenteFiltro()"
+          (change)="residenteFiltro.set($any($event.target).value)">
+    <option value="">Todos los residentes</option>
+    @for (residente of residentes(); track residente.id) {
+      <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+    }
+  </select>
+  @if (puedeRegistrar()) {
+    <button type="button" class="primario" (click)="abrirNuevo()">Nuevo incidente</button>
+  }
+</div>
+
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+@if (formularioAbierto()) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h2>Registro de incidente</h2>
+    <div class="campos">
+      <label>Residente involucrado
+        <select formControlName="residenteId">
+          <option value="">Seleccionar residente…</option>
+          @for (residente of residentes(); track residente.id) {
+            <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>Tipo de incidente
+        <select formControlName="tipo">
+          @for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+        </select>
+      </label>
+      <label>Fecha del incidente<input type="date" formControlName="fecha"></label>
+      <label>Hora del incidente<input type="time" formControlName="hora"></label>
+      <label class="ancho">Lugar<input type="text" formControlName="lugar" maxlength="120"></label>
+      <label>Prioridad
+        <select formControlName="prioridad">
+          @for (prioridad of prioridades; track prioridad) { <option [value]="prioridad">{{ prioridad }}</option> }
+        </select>
+      </label>
+      <label>Estado inicial
+        <select formControlName="estado">
+          @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+        </select>
+      </label>
+      <label class="ancho">Descripción<textarea formControlName="descripcion" rows="3"></textarea></label>
+      <label class="ancho">Personal interviniente (mantener Ctrl para varios)
+        <select formControlName="intervinientes" multiple size="4">
+          @for (persona of personal(); track persona.id) {
+            <option [value]="persona.apellido + ', ' + persona.nombre">{{ persona.apellido }}, {{ persona.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label class="ancho">Testigos (opcional)<input type="text" formControlName="testigos" maxlength="180"></label>
+      <label class="ancho">Medidas tomadas<textarea formControlName="medidasTomadas" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" formControlName="familiaresNotificados"> Familiares notificados</label>
+      <label class="ancho">Detalle de la comunicación con familiares<textarea formControlName="familiaresDetalle" rows="2"></textarea></label>
+      <label>Profesional interviniente
+        <select formControlName="profesionalUid">
+          <option value="">Sin profesional asignado</option>
+          @for (persona of profesionales(); track persona.id) {
+            <option [value]="persona.id">{{ persona.apellido }}, {{ persona.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" formControlName="derivacionMedica"> Derivación médica</label>
+      <label class="ancho">Detalle de la derivación<textarea formControlName="derivacionDetalle" rows="2"></textarea></label>
+      <label class="ancho">Destino de la derivación<input type="text" formControlName="derivacionDestino" maxlength="120"></label>
+      <label class="ancho">Seguimiento (opcional)<textarea formControlName="seguimiento" rows="2"></textarea></label>
+    </div>
+    <p class="aviso">Las prioridades Alta y Crítica generan notificaciones internas automáticas. El registro no se puede eliminar.</p>
+    <div class="acciones">
+      <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">Guardar incidente</button>
+    </div>
+  </form>
+}
+
+@if (seleccionado(); as incidente) {
+  <section class="panel detalle" aria-label="Detalle del incidente">
+    <div class="detalle-cabecera">
+      <div>
+        <h2>{{ incidente.codigo }}</h2>
+        <p>{{ incidente.tipo }} · {{ incidente.residenteNombre || 'Sin residente' }} · {{ incidente.fecha }} {{ incidente.hora }}</p>
+      </div>
+      <div class="acciones">
+        <button type="button" (click)="descargarPdf()">Descargar PDF</button>
+        <button type="button" (click)="seleccionadoId.set('')">Cerrar detalle</button>
+      </div>
+    </div>
+    <div class="resumen">
+      <p><strong>Lugar:</strong> {{ incidente.lugar }}</p>
+      <p><strong>Descripción:</strong> {{ incidente.descripcion }}</p>
+      <p><strong>Personal interviniente:</strong> {{ incidente.intervinientes.join(', ') || '—' }}</p>
+      <p><strong>Testigos:</strong> {{ incidente.testigos || '—' }}</p>
+      <p><strong>Medidas tomadas:</strong> {{ incidente.medidasTomadas }}</p>
+      <p><strong>Comunicación con familiares:</strong>
+        {{ incidente.familiaresNotificados ? incidente.familiaresDetalle : 'No registrada' }}</p>
+      <p><strong>Profesional interviniente:</strong> {{ incidente.profesionalNombre || '—' }}</p>
+      <p><strong>Derivación médica:</strong>
+        {{ incidente.derivacionMedica ? incidente.derivacionDetalle + ' · ' + (incidente.derivacionDestino || '—') : 'No corresponde' }}</p>
+      <p><strong>Seguimiento:</strong> {{ incidente.seguimiento || '—' }}</p>
+      <p><strong>Registrado por:</strong> {{ incidente.autorNombre }} · {{ incidente.createdAt }}</p>
+      @if (incidente.notificacionesEnviadas) {
+        <p><strong>Notificación interna:</strong> enviada al personal de la residencia.</p>
+      }
+    </div>
+
+    @if (puedeRegistrar()) {
+      <form class="panel correccion" [formGroup]="formCorreccion" (ngSubmit)="guardarCorreccion()">
+        <h3>Corregir y actualizar seguimiento</h3>
+        <p class="ayuda">Toda modificación queda registrada con quién la realizó, cuándo y qué valores cambiaron.</p>
+        <div class="campos">
+          <label>Estado
+            <select formControlName="estado">
+              @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+            </select>
+          </label>
+          <label>Prioridad
+            <select formControlName="prioridad">
+              @for (prioridad of prioridades; track prioridad) { <option [value]="prioridad">{{ prioridad }}</option> }
+            </select>
+          </label>
+          <label>Profesional interviniente
+            <select formControlName="profesionalUid">
+              <option value="">Sin profesional asignado</option>
+              @for (persona of profesionales(); track persona.id) {
+                <option [value]="persona.id">{{ persona.apellido }}, {{ persona.nombre }}</option>
+              }
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" formControlName="familiaresNotificados"> Familiares notificados</label>
+          <label class="check"><input type="checkbox" formControlName="derivacionMedica"> Derivación médica</label>
+          <label class="ancho">Seguimiento<textarea formControlName="seguimiento" rows="2"></textarea></label>
+          <label class="ancho">Medidas tomadas<textarea formControlName="medidasTomadas" rows="2"></textarea></label>
+          <label class="ancho">Testigos<input type="text" formControlName="testigos"></label>
+          <label class="ancho">Detalle de comunicación<textarea formControlName="familiaresDetalle" rows="2"></textarea></label>
+          <label class="ancho">Detalle de derivación<textarea formControlName="derivacionDetalle" rows="2"></textarea></label>
+          <label class="ancho">Destino de derivación<input type="text" formControlName="derivacionDestino"></label>
+        </div>
+        <div class="acciones">
+          <button type="submit" class="primario" [disabled]="guardando()">Guardar corrección</button>
+        </div>
+      </form>
+    }
+
+    @if (incidente.correcciones.length) {
+      <div class="correcciones">
+        <h3>Historial de correcciones</h3>
+        <ul>
+          @for (correccion of incidente.correcciones; track $index) {
+            <li>
+              <strong>{{ correccion.fecha }}</strong> · {{ correccion.usuarioNombre }} · {{ correccion.campo }}
+              <span>{{ correccion.antes }} → {{ correccion.despues }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="''" [vacio]="filtrados().length === 0"></app-state-view>
+  @if (!cargando() && filtrados().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>Identificador</th><th>Fecha y hora</th><th>Tipo</th><th>Residente</th>
+          <th>Lugar</th><th>Prioridad</th><th>Estado</th><th>Registrado por</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (incidente of filtrados(); track incidente.id) {
+          <tr [class.seleccionada]="incidente.id === seleccionadoId()">
+            <td><strong>{{ incidente.codigo }}</strong></td>
+            <td>{{ incidente.fecha }}<small>{{ incidente.hora }}</small></td>
+            <td>{{ incidente.tipo }}</td>
+            <td>{{ incidente.residenteNombre }}</td>
+            <td>{{ incidente.lugar }}</td>
+            <td>
+              <span class="chip" [class.alta]="incidente.prioridad === 'Alta'"
+                    [class.critica]="incidente.prioridad === 'Crítica'">{{ incidente.prioridad }}</span>
+            </td>
+            <td>
+              <span class="chip" [class.cerrado]="incidente.estado === 'Cerrado'"
+                    [class.seguimiento]="incidente.estado === 'En seguimiento'">{{ incidente.estado }}</span>
+            </td>
+            <td>{{ incidente.autorNombre }}</td>
+            <td><button type="button" (click)="verDetalle(incidente)">Ver detalle</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

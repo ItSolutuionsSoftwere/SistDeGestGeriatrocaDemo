@@ -21,6 +21,8 @@ export interface ConfiguracionResidencia {
   contacto: string;
   logoUrl: string;
   logoPath: string;
+  portalFamiliaresHabilitado: boolean;
+  nombreCompletoAdministrador: string;
 }
 
 export type DatosConfiguracion = Omit<ConfiguracionResidencia, 'id'>;
@@ -58,6 +60,8 @@ export class ConfiguracionService {
       contacto: String(datos['contacto'] ?? ''),
       logoUrl: String(datos['logoUrl'] ?? ''),
       logoPath: String(datos['logoPath'] ?? ''),
+      portalFamiliaresHabilitado: datos['portalFamiliaresHabilitado'] === true,
+      nombreCompletoAdministrador: String(datos['nombreCompletoAdministrador'] ?? ''),
     };
     this.branding.aplicar(config);
     return config;

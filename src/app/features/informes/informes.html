@@ -1,35 +1,49 @@
-<h1 class="titulo">Informes básicos</h1>
-<p class="subtitulo">Listados de solo lectura generados con los datos de la residencia. Podés exportarlos a CSV.</p>
+<h1 class="titulo">Informes</h1>
+<p class="subtitulo">Listados configurables con datos reales. Exportá PDF, Excel o CSV. Respeta tus permisos y no muestra información sensible sin autorización.</p>
 
 <div class="barra">
-  <label>
-    Informe
+  <label>Informe
     <select aria-label="Tipo de informe" [value]="tipo()" (change)="tipo.set($any($event.target).value)">
-      @for (opcion of opciones(); track opcion.valor) {
-        <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-      }
+      @for (opcion of opciones(); track opcion.valor) { <option [value]="opcion.valor">{{ opcion.etiqueta }}</option> }
     </select>
   </label>
+  <label>Desde<input type="date" [value]="desde()" (change)="desde.set($any($event.target).value)"></label>
+  <label>Hasta<input type="date" [value]="hasta()" (change)="hasta.set($any($event.target).value)"></label>
+  <label>Residente
+    <select [value]="residenteFiltro()" (change)="residenteFiltro.set($any($event.target).value)">
+      <option value="">Todos</option>@for (r of residentes(); track r.id) { <option [value]="r.id">{{ r.apellido }}, {{ r.nombre }}</option> }
+    </select>
+  </label>
+  <label>Empleado<input type="text" [value]="empleadoFiltro()" (change)="empleadoFiltro.set($any($event.target).value)" placeholder="Nombre"></label>
+  <label>Categoría
+    <select [value]="categoriaFiltro()" (change)="categoriaFiltro.set($any($event.target).value)">
+      <option value="">Todas</option>@for (c of categorias(); track c) { <option [value]="c">{{ c }}</option> }
+    </select>
+  </label>
+  <label>Estado
+    <select [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+      <option value="">Todos</option>@for (e of estados(); track e) { <option [value]="e">{{ e }}</option> }
+    </select>
+  </label>
+  <button type="button" (click)="limpiarFiltros()">Limpiar</button>
+  <button type="button" (click)="cargar()">Actualizar</button>
+</div>
+
+<div class="acciones">
+  <button type="button" class="primario" (click)="exportarPdf()" [disabled]="cargando() || filas().length === 0">Exportar PDF</button>
+  <button type="button" class="primario" (click)="exportarExcel()" [disabled]="cargando() || filas().length === 0">Exportar Excel</button>
   <button type="button" class="primario" (click)="exportarCsv()" [disabled]="cargando() || filas().length === 0">Exportar CSV</button>
 </div>
+
+<section class="encabezado-informe">
+  @if (logoUrl()) { <img [src]="logoUrl()" alt="Logo institucional" class="logo"> }
+  <div><strong>{{ nombreResidencia() }}</strong><small>{{ nombreSistema() }}</small></div>
+  <small>Período: {{ desde() || 'inicio' }} a {{ hasta() || 'hoy' }} · Genera: {{ usuarioGenerador() }}</small>
+</section>
 
 <app-state-view [cargando]="cargando()" [error]="error()" [vacio]="filas().length === 0"></app-state-view>
 
 @if (!cargando() && filas().length > 0) {
-  <div class="tabla">
-    <table>
-      <thead>
-        <tr>
-          @for (columna of columnas(); track columna.clave) { <th>{{ columna.titulo }}</th> }
-        </tr>
-      </thead>
-      <tbody>
-        @for (fila of filas(); track $index) {
-          <tr>
-            @for (columna of columnas(); track columna.clave) { <td>{{ fila[columna.clave] || '—' }}</td> }
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+  <div class="tabla"><table><thead><tr>@for (columna of columnas(); track columna.clave) { <th>{{ columna.titulo }}</th> }</tr></thead>
+    <tbody>@for (fila of filas(); track $index) { <tr>@for (columna of columnas(); track columna.clave) { <td>{{ fila[columna.clave] || '—' }}</td> }</tr> }</tbody></table></div>
 }

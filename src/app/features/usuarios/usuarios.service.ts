@@ -27,8 +27,16 @@ export class UsuariosService {
 
   async actualizar(
     uid: string,
-    cambios: { rol: Rol; activo: boolean; permisos: Permiso[] }
+    cambios: {
+      nombre: string; usuario?: string; email?: string; password?: string;
+      rol: Rol; activo: boolean; permisos: Permiso[];
+    }
   ): Promise<void> {
     await httpsCallable(functions, 'actualizarUsuario')({ uid, ...cambios });
+  }
+
+  /** Eliminar usuario server-side. Solo administrador; no se elimina la propia sesión. */
+  async eliminar(uid: string): Promise<void> {
+    await httpsCallable(functions, 'eliminarUsuario')({ uid });
   }
 }

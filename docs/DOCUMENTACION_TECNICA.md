@@ -1,4 +1,4 @@
-# Documentación técnica — MVP
+# Documentación técnica — versión 1.12.0 (PROMPT 12)
 
 ## Arquitectura
 
@@ -22,6 +22,7 @@ src/app/
   features/
     dashboard/ configuracion/ usuarios/ residentes/ habitaciones/
     personal/ cuidados/ medicamentos/ administracion/ informes/
+    novedades/ incidentes/ agenda/ documental/ portal-familiares/ auditoria/ planes-atencion/
   shared/components/  state-view, confirm-dialog, search-field
   layout/            shell responsive
   firebase.ts        inicialización y conexión a emuladores
@@ -46,7 +47,14 @@ Todas las colecciones llevan `residenciaId` excepto `residencias`, cuyo document
 | `indicacionesMedicacion/{id}` | Residente, fármaco, dosis, vía, horario, profesional | Inmutable salvo baja lógica (`activa: false`) |
 | `administracionesMedicacion/{id}` | Indicación, fecha, resultado, administrador, confirmante | Exige `confirmado`, `confirmadoPor`, `administradoPorUid` e indicación activa de la residencia |
 | `cargosYPagos/{id}` | Residente, concepto, importe, vencimiento, estado | Updates solo de `estado`, `updatedBy`, `updatedAt`; pagos vinculan cargo pendiente propio |
-| `auditoria/{id}` | Usuario, acción, entidad, fecha, referencia | Solo lectura de administrador; eventos de usuarios vía Functions |
+| `auditoria/{id}` | `usuario`, `usuarioNombre`, `usuarioEmail`, `accion`, `entidad`, `referencia`, `registroAfectado`, `fecha`, `hora`, `antes`, `despues`, `camposModificados`, `origen` | **`write: if false`; read admin.** server-side `registrarAuditoria`, `registrarAccesoDocumento`, `registrarAuditoriaServer`, `auditar*`. sanitized. |
+| `novedades/{id}` / `entregasTurno/{id}` | Libro de novedades, responsables, estado, adjuntos, correcciones; entrega/recepción | `novedades.*`, `turnos.*`, residencia, no delete, historial |
+| `incidentes/{id}` | Caídas, emergencias, prioridad, medidas, derivación, seguimiento, correcciones | `incidentes.*`, no delete, `auditarIncidentes`, PDF |
+| `actividadesAgenda/{id}` | Agenda, alertas, responsables, completado, escalado | `agenda.*`, `origenPlanId`, `planActividadId`, no delete |
+| `documentosLegajo/{id}` / `documentosAutorizadosFamiliares/{id}` | Documentación, adjuntos, acceso, vencimiento, aceptación, historial, nivel | `documentos.*`, no delete, `registrarAccesoDocumento`, `nivelAcceso`, `Familiar` raw bloqueado; **no firma digital certificada** |
+| `notificaciones/{id}` / `notificacionesFamiliares/{id}` | Notificaciones internas | `no FCM`; `leida`, roles |
+| `autorizacionesFamiliares/{id}` / `solicitudesVisitas` / `comunicacionesFamiliares` / `solicitudesAdministrativasFamiliares` | Portal familiar | `Familiar`, `portalFamiliaresHabilitado`, `familiarAutorizado`, `nivelAcceso`, no clínica raw |
+| `planesAtencion/{id}` | PIA | `planes.*`, profesional, validado, historial, no delete, no diagnóstico/tratamiento automático |
 | `horasDesarrollo/{id}` | Proyecto, fecha, horarios, módulo, actividad, descripción, horas/minutos, estado, autor | Solo personal IT (`itSolutions: true`); `residenciaId` y `autorUid` del claim; borrado permitido solo a IT |
 | `configuracionDesarrollo/referencia` | Valor de referencia por hora, moneda, auditoría | Lectura/escritura exclusiva de personal IT |
 | `licencias/{residenciaId}` | Modalidad demo/final, fechas de demo, activación | Lectura del cliente; creación/renovación solo IT; la activación final la hace una Cloud Function |
@@ -54,9 +62,9 @@ Todas las colecciones llevan `residenciaId` excepto `residencias`, cuyo document
 
 ## Claims y permisos
 
-Claims esperados: `residenciaId` (string no vacío), `rol` (`Administrador`, `Profesional`, `Cuidador`, `Administrativo`), `activo: true`, `permisos` opcional (si falta se infiere del rol) e `itSolutions: true` solo para personal interno de IT Solutions. Los clientes nunca reciben este último claim, por lo que no pueden ver *Configuración → Control interno* ni leer `horasDesarrollo`.
+Claims esperados: `residenciaId` (string no vacío), `rol` (`Administrador`, `Profesional`, `Cuidador`, `Administrativo`, `Familiar`), `activo: true`, `permisos` opcional (si falta **o `[]`** se infiere del rol; `Familiar` no infiere panel) e `itSolutions: true` solo para personal interno de IT Solutions. Los clientes nunca reciben este último claim, por lo que no pueden ver *Configuración → Control interno* ni leer `horasDesarrollo`.
 
-`sesionDesdeClaims()` rechaza sesiones inválidas, filtra permisos contra el catálogo `TODOS` y nunca lee autoridad de `localStorage`. `permisosPorRol()` define los defaults; un claim explícito puede ampliarlos pero no introducir permisos desconocidos.
+`sesionDesdeClaims()` rechaza sesiones inválidas, filtra permisos contra el catálogo `TODOS` y nunca lee autoridad de `localStorage`. `permisosPorRol()` define los defaults; un claim explícito no vacío puede reducir pero no introducir permisos desconocidos. `permisos:[]` no revoca todo.
 
 El módulo `features/control-interno` vive dentro de Configuración como tercera pestaña y no agrega rutas propias. `horas-desarrollo.model.ts` contiene cálculos puros (duración, totales, filtros, estimativo y duplicados); `horas-desarrollo.service.ts` concentra el CRUD y el cronómetro en Firestore; `horas-desarrollo.pdf.ts` genera el informe con `jspdf`. El cronómetro persiste `cronometroInicioMs`, `cronometroAcumuladoMs` y `cronometroPausado` en el propio registro, por lo que una recarga no pierde el estado. Las operaciones de iniciar/pausar/reanudar/finalizar usan transacciones y un centinela en `configuracionDesarrollo/cronometro` para impedir dos tareas activas o cálculos sobre snapshots obsoletos. El valor económico es solo informativo: nunca se escriben colecciones de administración, ventas ni caja.
 
@@ -67,7 +75,7 @@ El módulo `features/control-interno` vive dentro de Configuración como tercera
 - Helpers de integridad: `residenteDeMiResidencia()`, `habitacionDeMiResidencia()`, `personalDeMiResidencia()`, `indicacionValidaParaAdministrar()`, `cargoReferenciadoValido()`.
 - `residentes` valida `habitacionId` también en `create`, no solo en `update`, para impedir referencias cruzadas entre residencias.
 - `licenciaPermiteEscritura()` lee `licencias/{residenciaId}`: permite si no hay documento, si la modalidad es `final`, si no hay `demoHasta` o si `request.time < demoHasta`. Las escrituras del cliente quedan bloqueadas al vencer la demo; la lectura y las colecciones internas de IT no se afectan.
-- Storage: ruta `residencias/{residenciaId}/{...}` debe coincidir con el claim; altas requieren `request.resource != null`, `size > 0`, `contentType` de imagen y tamaño < 5 MB; borrado solo `Administrador`.
+- Storage: ruta `residencias/{residenciaId}/{...}` debe coincidir con el claim; **`rol != 'Familiar'`**; altas `request.resource`, `size`, `contentType`. Logo `image/*` <5 MB; adjuntos `documentos`/`novedades` `image/*` + `application/pdf` <10 MB; borrado solo `Administrador`.
 
 Las reglas están cubiertas por pruebas estáticas (`reglas.spec.ts`) y fueron compiladas y ejercidas en los emuladores locales (incluido el rechazo 403 a un administrador de cliente que intenta leer `horasDesarrollo`).
 
@@ -127,14 +135,14 @@ npm run check:release      build + pruebas + audit
 
 ## Índices
 
-`firestore.indexes.json` está vacío de forma intencional: las consultas actuales filtran por un solo `where('residenciaId', '==', ...)` y ordenan/filtran en memoria. No se crearon índices compuestos para no generar cambios innecesarios en Firebase. Si crece el volumen, el primer candidato es `residenciaId` + fecha en cuidados, administraciones y movimientos.
+`firestore.indexes.json` **no está vacío**: índices `documentosLegajo(residenciaId,nivelAcceso)`, `auditoria(residenciaId,fecha DESC)`. Resto filtra en memoria; `getDocs` sin `limit` es pendiente; `orderBy` requiere índice.
 
 ## Hosting, logs y rendimiento
 
 - `firebase.json` incluye rewrites SPA y headers `no-cache` para `index.html`, cache inmutable para assets y headers de seguridad básicos (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`).
 - CSP restrictivo: pendiente de validar en staging contra Firebase Auth/Firestore/Storage y Google Fonts. No se aplicó un policy que pudiera bloquear el login sin prueba real.
 - Rutas lazy-loaded y presupuesto de build (warning 900 kB / error 1.5 MB). Build actual sin advertencias.
-- Logs de auditoría: colección `auditoria`, hoy solo eventos de usuarios. Ampliar a medicación, pagos y exportaciones en la siguiente iteración.
+- Logs de auditoría `auditoria`, `write:false`, `/auditoria`, `registrarAuditoria`, `registrarAccesoDocumento`, `auditar*`, `antes/despues`, `hora`, `registroAfectado`. **`registrosCuidados` inmutable; no update.** `modificaciones cuidados` trigger si ocurre. **No full E2E Functions PROMPT12.**
 - Monitoreo de errores/rendimiento: no configurado; revisar en la piloto antes de publicar.
 
 ## Accesibilidad y responsive
@@ -145,12 +153,12 @@ npm run check:release      build + pruebas + audit
 
 ## Backups
 
-Estrategia y comandos (no ejecutados) en `docs/RESPALDOS_Y_RESTAURACION.md`. No existe backup probado ni política de retención definida.
+Estrategia y comandos (no ejecutados) en `docs/RESPALDOS_Y_RESTAURACION.md`. **No existe backup probado ni política de retención definida. PROMPT 12 no crea backups ni restaura.**
 
 ## Estado de verificación
 
 - `npm run build` ✅
-- `npm test -- --watch=false` ✅ 62/62 (16 archivos)
+- `npm test -- --watch=false` ✅ **108/108** (26 archivos)
 - `npm audit --audit-level=high` ✅ 0 vulnerabilidades
 - `functions npm run build` ✅
 - Reglas en emulador, A vs B runtime, backup/restauración, CSP y accesibilidad: ⚠️ pendientes

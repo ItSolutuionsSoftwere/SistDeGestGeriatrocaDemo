@@ -156,20 +156,30 @@ body .login-page .login-title {
 body .login-page .login-title span { display: block; }
 .login-detalle { margin: 0; font-size: 13px; color: var(--texto-muy-suave); }
 .login-sistema {
-  margin-top: 8px;
-  padding-top: 18px;
+  /* Bloque de presentación: acento vertical + tipografía sobria del sistema */
+  margin-top: 14px;
+  padding: 16px 0 2px 16px;
   border-top: 1px solid var(--borde);
+  border-left: 3px solid var(--primario);
 }
-.login-sistema h2,
-.login-sistema p {
-  font-family: Georgia, 'Times New Roman', serif;
+.login-sistema h2 {
+  margin: 0 0 7px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: .01em;
-  line-height: 1.35;
-  color: var(--primario-oscuro);
+  letter-spacing: -.005em;
+  line-height: 1.45;
+  color: var(--texto);
 }
-.login-sistema h2 { margin: 0 0 6px; font-size: 17px; }
-.login-sistema p { margin: 2px 0; font-size: 13px; }
+.login-sistema p {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: .01em;
+  line-height: 1.55;
+  color: var(--texto-suave);
+}
 .login-frase {
   position: relative;
   z-index: 1;

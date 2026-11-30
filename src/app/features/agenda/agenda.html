@@ -1,0 +1,258 @@
+<h1 class="titulo">Agenda integral y alertas</h1>
+<p class="subtitulo">Consultas, controles, medicación programada, visitas, actividades, reuniones, vencimientos, mantenimientos y tareas administrativas en un solo lugar.</p>
+
+<div class="tabs" role="tablist" aria-label="Secciones de la agenda">
+  <button type="button" role="tab" [attr.aria-selected]="tab() === 'agenda'"
+          [class.activa]="tab() === 'agenda'" (click)="tab.set('agenda')">Agenda</button>
+  <button type="button" role="tab" [attr.aria-selected]="tab() === 'alertas'"
+          [class.activa]="tab() === 'alertas'" (click)="tab.set('alertas')">
+    Alertas <span class="badge">{{ alertas().length }}</span>
+  </button>
+</div>
+
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+@if (tab() === 'agenda') {
+  <div class="barra">
+    <div class="navegacion">
+      <button type="button" (click)="mover(-1)" aria-label="Período anterior">‹</button>
+      <button type="button" (click)="referencia.set(hoy())">Hoy</button>
+      <button type="button" (click)="mover(1)" aria-label="Período siguiente">›</button>
+      <strong>{{ referencia() }}</strong>
+    </div>
+    <div class="vistas" aria-label="Vista de agenda">
+      @for (opcion of ['dia','semana','mes']; track opcion) {
+        <button type="button" [class.activa]="vista() === opcion" (click)="vista.set($any(opcion))">{{ opcion }}</button>
+      }
+    </div>
+    <app-search-field [value]="texto()" (valueChange)="texto.set($event)"
+                      placeholder="Buscar actividad, residente o responsable"></app-search-field>
+    <select class="filtro" aria-label="Filtrar por tipo" [value]="tipoFiltro()"
+            (change)="tipoFiltro.set($any($event.target).value)">
+      <option value="">Todos los tipos</option>
+      @for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+    </select>
+    <select class="filtro" aria-label="Filtrar por alerta" [value]="estadoFiltro()"
+            (change)="estadoFiltro.set($any($event.target).value)">
+      <option value="">Todas las alertas</option>
+      @for (estado of estadosAlerta; track estado) { <option [value]="estado">{{ estado }}</option> }
+    </select>
+    <select class="filtro" aria-label="Filtrar por responsable" [value]="responsableFiltro()"
+            (change)="responsableFiltro.set($any($event.target).value)">
+      <option value="">Todos los responsables</option>
+      @for (persona of personal(); track persona.id) {
+        <option [value]="persona.id">{{ persona.apellido }}, {{ persona.nombre }}</option>
+      }
+    </select>
+    @if (puedeEditar()) {
+      <button type="button" class="primario" (click)="abrirNuevo()">Nueva actividad</button>
+    }
+  </div>
+
+  @if (formularioAbierto()) {
+    <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+      <h2>Nueva actividad programada</h2>
+      <div class="campos">
+        <label class="ancho">Título<input type="text" formControlName="titulo" maxlength="120"></label>
+        <label>Tipo
+          <select formControlName="tipo">
+            @for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+          </select>
+        </label>
+        <label>Estado inicial de alerta
+          <select formControlName="estadoAlerta">
+            @for (estado of estadosAlerta; track estado) { <option [value]="estado">{{ estado }}</option> }
+          </select>
+        </label>
+        <label>Fecha<input type="date" formControlName="fecha"></label>
+        <label>Hora<input type="time" formControlName="hora"></label>
+        <label>Anticipación (días)<input type="number" min="0" max="90" formControlName="diasAnticipacion"></label>
+        <label>Residente (opcional)
+          <select formControlName="residenteId">
+            <option value="">Sin residente</option>
+            @for (residente of residentes(); track residente.id) {
+              <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>Responsable (opcional)
+          <select formControlName="responsableUid">
+            <option value="">Sin asignar</option>
+            @for (persona of personal(); track persona.id) {
+              <option [value]="persona.id">{{ persona.apellido }}, {{ persona.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label class="ancho">Descripción<textarea formControlName="descripcion" rows="2"></textarea></label>
+      </div>
+      <p class="ayuda">La alerta se calcula sola según la fecha y la anticipación. Podés marcarla como urgente o completarla desde el detalle.</p>
+      <div class="acciones">
+        <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+        <button type="submit" class="primario" [disabled]="guardando()">Guardar actividad</button>
+      </div>
+    </form>
+  }
+
+  <app-state-view [cargando]="cargando()" [error]="''" [vacio]="enVista().length === 0"></app-state-view>
+
+  @if (!cargando() && vista() === 'dia') {
+    <div class="lista">
+      @for (actividad of enVista(); track actividad.id) {
+        <button type="button" class="tarjeta" (click)="verDetalle(actividad)">
+          <strong>{{ actividad.hora }} · {{ actividad.titulo }}</strong>
+          <span>{{ actividad.tipo }} · {{ actividad.responsableNombre || 'Sin responsable' }}</span>
+          <span class="chip" [class.urgente]="estado(actividad) === 'Urgente'"
+                [class.vencida]="estado(actividad) === 'Vencida'"
+                [class.proxima]="estado(actividad) === 'Próxima a vencer'"
+                [class.completada]="estado(actividad) === 'Completada'">{{ estado(actividad) }}</span>
+        </button>
+      }
+    </div>
+  }
+
+  @if (!cargando() && vista() === 'semana') {
+    <div class="semana">
+      @for (dia of diasSemana(); track dia) {
+        <section class="col-dia">
+          <h3>{{ dia }}</h3>
+          @for (actividad of actividadesEn(dia); track actividad.id) {
+            <button type="button" class="tarjeta" (click)="verDetalle(actividad)">
+              <strong>{{ actividad.hora }} {{ actividad.titulo }}</strong>
+              <span class="chip" [class.urgente]="estado(actividad) === 'Urgente'"
+                [class.vencida]="estado(actividad) === 'Vencida'"
+                [class.proxima]="estado(actividad) === 'Próxima a vencer'"
+                [class.completada]="estado(actividad) === 'Completada'">{{ estado(actividad) }}</span>
+            </button>
+          } @empty { <p class="vacio">Sin actividades</p> }
+        </section>
+      }
+    </div>
+  }
+
+  @if (!cargando() && vista() === 'mes') {
+    <div class="calendario">
+      <div class="cabecera">Lun</div><div class="cabecera">Mar</div><div class="cabecera">Mié</div>
+      <div class="cabecera">Jue</div><div class="cabecera">Vie</div><div class="cabecera">Sáb</div><div class="cabecera">Dom</div>
+      @for (dia of diasMes(); track $index) {
+        <div class="celda" [class.vacia]="!dia">
+          @if (dia) {
+            <strong>{{ dia.slice(-2) }}</strong>
+            @for (actividad of actividadesEn(dia); track actividad.id) {
+              <button type="button" (click)="verDetalle(actividad)" [title]="actividad.titulo">
+                {{ actividad.hora }} {{ actividad.titulo }}
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+}
+
+@if (tab() === 'alertas') {
+  <div class="barra">
+    <span>Pendientes de resolución: <strong>{{ alertas().length }}</strong></span>
+    @if (puedeEditar()) { <button type="button" class="primario" (click)="abrirNuevo()">Nueva actividad</button> }
+  </div>
+  <div class="tabla">
+    <app-state-view [cargando]="cargando()" [error]="''" [vacio]="alertas().length === 0"></app-state-view>
+    @if (!cargando() && alertas().length > 0) {
+      <table>
+        <thead>
+          <tr><th>Alerta</th><th>Actividad</th><th>Fecha y hora</th><th>Responsable</th>
+              <th>Escalado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (actividad of alertas(); track actividad.id) {
+            <tr>
+              <td><span class="chip" [class.urgente]="estado(actividad) === 'Urgente'"
+                [class.vencida]="estado(actividad) === 'Vencida'"
+                [class.proxima]="estado(actividad) === 'Próxima a vencer'"
+                [class.completada]="estado(actividad) === 'Completada'">{{ estado(actividad) }}</span></td>
+              <td>{{ actividad.titulo }}<small>{{ actividad.tipo }}</small></td>
+              <td>{{ actividad.fecha }}<small>{{ actividad.hora }}</small></td>
+              <td>{{ actividad.responsableNombre || 'Sin asignar' }}</td>
+              <td>Nivel {{ actividad.escaladoNivel }}</td>
+              <td><button type="button" (click)="verDetalle(actividad)">Gestionar</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+@if (seleccionado(); as actividad) {
+  <section class="panel detalle" aria-label="Detalle de la actividad">
+    <div class="detalle-cabecera">
+      <div>
+        <h2>{{ actividad.titulo }}</h2>
+        <p>{{ actividad.tipo }} · {{ actividad.fecha }} {{ actividad.hora }} ·
+          <span class="chip" [class.urgente]="estado(actividad) === 'Urgente'"
+                [class.vencida]="estado(actividad) === 'Vencida'"
+                [class.proxima]="estado(actividad) === 'Próxima a vencer'"
+                [class.completada]="estado(actividad) === 'Completada'">{{ estado(actividad) }}</span></p>
+      </div>
+      <button type="button" (click)="seleccionadoId.set('')">Cerrar detalle</button>
+    </div>
+    <div class="resumen">
+      @if (actividad.descripcion) { <p><strong>Descripción:</strong> {{ actividad.descripcion }}</p> }
+      @if (actividad.residenteNombre) { <p><strong>Residente:</strong> {{ actividad.residenteNombre }}</p> }
+      <p><strong>Responsable:</strong> {{ actividad.responsableNombre || 'Sin asignar' }}</p>
+      <p><strong>Anticipación configurada:</strong> {{ actividad.diasAnticipacion }} días</p>
+      @if (actividad.estadoAlerta === 'Completada') {
+        <p><strong>Finalizada:</strong> {{ actividad.completadaPorNombre }} · {{ actividad.completadaEn }}</p>
+        <p><strong>Observaciones:</strong> {{ actividad.observacionesFinalizacion || '—' }}</p>
+      }
+    </div>
+
+    @if (puedeEditar()) {
+      <div class="acciones">
+        @if (actividad.estadoAlerta === 'Completada') {
+          <button type="button" (click)="reactivar()">Reabrir alerta</button>
+        } @else {
+          <button type="button" (click)="marcarUrgente()">Marcar urgente</button>
+          <button type="button" (click)="finalizacionAbierta.set(true)">Registrar finalización</button>
+          @if (actividad.escaladoNivel < 2) {
+            <button type="button" (click)="escalamientoAbierto.set(true)">Escalar alerta</button>
+          }
+        }
+      </div>
+
+      @if (finalizacionAbierta()) {
+        <form class="panel" [formGroup]="formFinalizacion" (ngSubmit)="finalizar()">
+          <h3>Registrar finalización</h3>
+          <label class="ancho">Observaciones de cierre<textarea formControlName="observaciones" rows="2"></textarea></label>
+          <div class="acciones">
+            <button type="button" (click)="finalizacionAbierta.set(false)">Cancelar</button>
+            <button type="submit" class="primario" [disabled]="guardando()">Confirmar finalización</button>
+          </div>
+        </form>
+      }
+
+      @if (escalamientoAbierto()) {
+        <form class="panel" [formGroup]="formEscalado" (ngSubmit)="escalar()">
+          <h3>Escalar alerta</h3>
+          <p class="ayuda">Nivel actual: {{ actividad.escaladoNivel }}. La alerta sigue pendiente hasta su resolución.</p>
+          <label class="ancho">Motivo<textarea formControlName="motivo" rows="2"></textarea></label>
+          <div class="acciones">
+            <button type="button" (click)="escalamientoAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="primario" [disabled]="guardando()">Confirmar escalamiento</button>
+          </div>
+        </form>
+      }
+    }
+
+    @if (actividad.historialEscalado.length) {
+      <div class="correcciones">
+        <h3>Historial de escalamiento</h3>
+        <ul>
+          @for (escalado of actividad.historialEscalado; track $index) {
+            <li><strong>Nivel {{ escalado.nivel }} · {{ escalado.fecha }}</strong> · {{ escalado.usuarioNombre }}
+              <span>{{ escalado.motivo }} → {{ escalado.destinatarios.join(', ') }}</span></li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+}

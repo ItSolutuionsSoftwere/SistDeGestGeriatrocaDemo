@@ -20,6 +20,16 @@ export const LICENCIA_DEMO: Licencia = {
   credencialUsuario: '',
 };
 
+export const LICENCIA_FINAL: Licencia = {
+  residenciaId: '',
+  modalidad: 'final',
+  demoDesde: null,
+  demoHasta: null,
+  activadaEn: null,
+  activadaPor: '',
+  credencialUsuario: '',
+};
+
 /** Acepta Timestamp de Firestore, ISO string o epoch al convertir fechas de licencia. */
 export function aMillis(valor: unknown): number | null {
   if (valor === null || valor === undefined) return null;

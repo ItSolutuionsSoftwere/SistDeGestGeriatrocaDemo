@@ -13,7 +13,8 @@ export const storage = getStorage(app);
 export const functions = getFunctions(app);
 
 /** Evita llamadas de red con una configuración ficticia. */
-export const firebaseConfigured = !environment.firebase.apiKey.startsWith('REEMPLAZAR');
+export const firebaseConfigured =
+  Object.values(environment.firebase).every((valor) => valor.trim() !== '' && !valor.startsWith('REEMPLAZAR'));
 
 if (environment.useEmulators) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });

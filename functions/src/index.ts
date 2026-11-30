@@ -2,11 +2,13 @@ import { onCall, HttpsError, CallableRequest } from 'firebase-functions/v2/https
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import * as admin from 'firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { registrarAuditoriaServer } from './auditoria';
+import { auditarEscritura } from './auditoria';
 
-admin.initializeApp();
+if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
 
-const ROLES = ['Administrador', 'Profesional', 'Cuidador', 'Administrativo'] as const;
+const ROLES = ['Administrador', 'Profesional', 'Cuidador', 'Administrativo', 'Familiar'] as const;
 type Rol = (typeof ROLES)[number];
 
 const PERMISOS_VALIDOS = [
@@ -15,11 +17,19 @@ const PERMISOS_VALIDOS = [
   'habitaciones.ver', 'habitaciones.editar',
   'personal.ver', 'personal.editar',
   'cuidados.ver', 'cuidados.editar',
+  'planes.ver', 'planes.editar', 'planes.validar',
   'medicamentos.ver', 'medicamentos.editar', 'medicamentos.administrar',
   'administracion.ver', 'administracion.editar',
   'reportes.ver',
   'configuracion.ver', 'configuracion.editar',
   'usuarios.ver', 'usuarios.editar',
+  'novedades.ver', 'novedades.editar',
+  'agenda.ver', 'agenda.editar',
+  'documentos.ver', 'documentos.editar', 'documentos.administrar',
+  'incidentes.ver', 'incidentes.editar',
+  'portal-familiares.admin',
+  'turnos.entregar', 'turnos.recibir',
+  'auditoria.ver',
 ] as const;
 
 interface Contexto {
@@ -89,6 +99,9 @@ export const crearUsuario = onCall(async (request) => {
 
   const nombre = texto(request.data?.['nombre'], 'Nombre');
   const email = texto(request.data?.['email'], 'Email').toLowerCase();
+  const aliasUsuario = typeof request.data?.['usuario'] === 'string' && request.data['usuario'].trim() !== ''
+    ? request.data['usuario'].trim()
+    : email.split('@')[0];
   const password = texto(request.data?.['password'], 'Contraseña');
   const rol = rolValido(request.data?.['rol']);
   const permisos = permisosValidos(request.data?.['permisos']);
@@ -108,6 +121,7 @@ export const crearUsuario = onCall(async (request) => {
     rol,
     activo: true,
     permisos,
+    usuario: aliasUsuario,
   });
 
   await db.collection('usuarios').doc(usuario.uid).set({
@@ -115,6 +129,7 @@ export const crearUsuario = onCall(async (request) => {
     residenciaId: ctx.residenciaId,
     nombre,
     email,
+    usuario: aliasUsuario,
     rol,
     activo: true,
     permisos,
@@ -122,24 +137,28 @@ export const crearUsuario = onCall(async (request) => {
     createdBy: ctx.uid,
   });
 
-  await db.collection('auditoria').add({
+  await registrarAuditoriaServer({
     residenciaId: ctx.residenciaId,
     usuario: ctx.uid,
+    usuarioNombre: String(request.auth?.token?.['name'] ?? ctx.uid),
+    usuarioEmail: String(request.auth?.token?.['email'] ?? ''),
     accion: 'crear_usuario',
     entidad: 'usuarios',
     referencia: usuario.uid,
-    fecha: FieldValue.serverTimestamp(),
+    registroAfectado: { entidad: 'usuarios', id: usuario.uid, residenciaId: ctx.residenciaId },
+    despues: { uid: usuario.uid, residenciaId: ctx.residenciaId, nombre, email, usuario: aliasUsuario, rol, activo: true, permisos },
   });
 
   return { uid: usuario.uid };
 });
 
-/** Cambio de rol, permisos o estado. Impide que el administrador se desactive a sí mismo. */
+/** Cambio de nombre, usuario, email, contraseña, rol, permisos o estado. Impide auto-degradación del admin. */
 export const actualizarUsuario = onCall(async (request) => {
   const ctx = contexto(request);
   soloAdministrador(ctx);
 
   const uid = texto(request.data?.['uid'], 'UID');
+  const nombre = texto(request.data?.['nombre'], 'Nombre');
   const rol = rolValido(request.data?.['rol']);
   const activo = request.data?.['activo'] === true;
   const permisos = permisosValidos(request.data?.['permisos']);
@@ -157,11 +176,34 @@ export const actualizarUsuario = onCall(async (request) => {
     throw new HttpsError('permission-denied', 'El usuario no pertenece a tu residencia.');
   }
 
+  const email = typeof request.data?.['email'] === 'string' && request.data['email'].trim() !== ''
+    ? texto(request.data?.['email'], 'Email').toLowerCase()
+    : destino.email ?? '';
+  const usuarioAlias = typeof request.data?.['usuario'] === 'string' && request.data['usuario'].trim() !== ''
+    ? request.data['usuario'].trim()
+    : String(destino.customClaims?.['usuario'] ?? destino.email?.split('@')[0] ?? '');
+  const password = typeof request.data?.['password'] === 'string' && request.data['password'].trim() !== ''
+    ? request.data['password'].trim()
+    : undefined;
+  if (password !== undefined && password.length < 8) {
+    throw new HttpsError('invalid-argument', 'La nueva contraseña debe tener al menos 8 caracteres.');
+  }
+
+  const antes = {
+    nombre: destino.displayName ?? null,
+    email: destino.email ?? null,
+    usuario: destino.customClaims?.['usuario'] ?? destino.email?.split('@')[0] ?? null,
+    rol: destino.customClaims?.['rol'] ?? null,
+    activo: destino.customClaims?.['activo'] ?? null,
+    permisos: destino.customClaims?.['permisos'] ?? [],
+  };
+
   await admin.auth().setCustomUserClaims(uid, {
     residenciaId: ctx.residenciaId,
     rol,
     activo,
     permisos,
+    usuario: usuarioAlias,
     // El claim interno no puede otorgarse desde la UI, pero sí debe conservarse.
     itSolutions: destino.customClaims?.['itSolutions'] === true,
     desarrollador: destino.customClaims?.['desarrollador'] === true,
@@ -169,9 +211,15 @@ export const actualizarUsuario = onCall(async (request) => {
 
   // Los tokens ya emitidos siguen vigentes hasta que se revocan: un baja de rol/estado
   // debe surtir efecto inmediato también en las reglas de Firestore.
+  await admin.auth().updateUser(uid, {
+    displayName: nombre, email, ...(password ? { password } : {}),
+  });
   await admin.auth().revokeRefreshTokens(uid);
 
   await db.collection('usuarios').doc(uid).set({
+    nombre,
+    email,
+    usuario: usuarioAlias,
     rol,
     activo,
     permisos,
@@ -179,15 +227,50 @@ export const actualizarUsuario = onCall(async (request) => {
     updatedBy: ctx.uid,
   }, { merge: true });
 
-  await db.collection('auditoria').add({
+  await registrarAuditoriaServer({
     residenciaId: ctx.residenciaId,
     usuario: ctx.uid,
-    accion: activo ? 'actualizar_usuario' : 'desactivar_usuario',
+    usuarioNombre: String(request.auth?.token?.['name'] ?? ctx.uid),
+    usuarioEmail: String(request.auth?.token?.['email'] ?? ''),
+    accion: 'cambio_permisos',
     entidad: 'usuarios',
     referencia: uid,
-    fecha: FieldValue.serverTimestamp(),
+    registroAfectado: { entidad: 'usuarios', id: uid, residenciaId: ctx.residenciaId },
+    antes,
+    despues: { nombre, email, usuario: usuarioAlias, rol, activo, permisos, passwordChanged: password !== undefined },
   });
 
+  return { uid };
+});
+
+/** Administrador elimina un usuario server-side. No se borra auditoría ni se elimina la propia sesión. */
+export const eliminarUsuario = onCall(async (request) => {
+  const ctx = contexto(request);
+  soloAdministrador(ctx);
+  const uid = texto(request.data?.['uid'], 'UID');
+  if (uid === ctx.uid) throw new HttpsError('failed-precondition', 'No podés eliminar tu propio usuario administrador.');
+  const destino = await admin.auth().getUser(uid);
+  const residenciaDestino = destino.customClaims?.['residenciaId'];
+  if (residenciaDestino !== ctx.residenciaId) throw new HttpsError('permission-denied', 'El usuario no pertenece a tu residencia.');
+  await admin.auth().revokeRefreshTokens(uid);
+  await admin.auth().deleteUser(uid);
+  await db.collection('usuarios').doc(uid).delete();
+  await registrarAuditoriaServer({
+    residenciaId: ctx.residenciaId,
+    usuario: ctx.uid,
+    usuarioNombre: String(request.auth?.token?.['name'] ?? ctx.uid),
+    usuarioEmail: String(request.auth?.token?.['email'] ?? ''),
+    accion: 'eliminar_usuario',
+    entidad: 'usuarios',
+    referencia: uid,
+    registroAfectado: { entidad: 'usuarios', id: uid, residenciaId: ctx.residenciaId },
+    antes: {
+      nombre: destino.displayName ?? null, email: destino.email ?? null,
+      usuario: destino.customClaims?.['usuario'] ?? destino.email?.split('@')[0] ?? null,
+      rol: destino.customClaims?.['rol'] ?? null, activo: destino.customClaims?.['activo'] ?? null,
+      permisos: destino.customClaims?.['permisos'] ?? [],
+    },
+  });
   return { uid };
 });
 
@@ -264,13 +347,15 @@ export const activarLicencia = onCall(async (request) => {
     });
   });
 
-  await db.collection('auditoria').add({
+  await registrarAuditoriaServer({
     residenciaId: ctx.residenciaId,
     usuario: ctx.uid,
+    usuarioNombre: String(request.auth?.token?.['name'] ?? ctx.uid),
+    usuarioEmail: String(request.auth?.token?.['email'] ?? ''),
     accion: 'activar_licencia_final',
     entidad: 'licencias',
     referencia: ctx.residenciaId,
-    fecha: FieldValue.serverTimestamp(),
+    registroAfectado: { entidad: 'licencias', id: ctx.residenciaId, residenciaId: ctx.residenciaId },
   });
 
   return { modalidad: 'final' };
@@ -318,13 +403,15 @@ export const crearUsuarioIT = onCall(async (request) => {
     createdBy: ctx.uid,
   });
 
-  await db.collection('auditoria').add({
+  await registrarAuditoriaServer({
     residenciaId: ctx.residenciaId,
     usuario: ctx.uid,
+    usuarioNombre: String(request.auth?.token?.['name'] ?? ctx.uid),
+    usuarioEmail: String(request.auth?.token?.['email'] ?? ''),
     accion: 'crear_usuario_it',
     entidad: 'usuarios',
     referencia: usuario.uid,
-    fecha: FieldValue.serverTimestamp(),
+    registroAfectado: { entidad: 'usuarios', id: usuario.uid, residenciaId: ctx.residenciaId },
   });
 
   return { uid: usuario.uid, email };
@@ -347,5 +434,32 @@ export const marcarDesarrollador = onCall(async (request) => {
     activo: true,
   });
   await admin.auth().revokeRefreshTokens(destino.uid);
+  await registrarAuditoriaServer({
+    residenciaId: ctx.residenciaId,
+    usuario: ctx.uid,
+    usuarioNombre: String(request.auth?.token?.['name'] ?? ctx.uid),
+    usuarioEmail: String(request.auth?.token?.['email'] ?? ''),
+    accion: 'marcar_desarrollador',
+    entidad: 'usuarios',
+    referencia: destino.uid,
+    registroAfectado: { entidad: 'usuarios', id: destino.uid, residenciaId: ctx.residenciaId },
+    antes: claimsAnteriores,
+    despues: { itSolutions: true, desarrollador: true, activo: true },
+  });
   return { uid: destino.uid, email };
 });
+
+export { registrarAuditoria } from './auditoria';
+export { registrarAccesoDocumento } from './auditoria';
+
+// Triggers de Firestore: trazabilidad server-side. `auditoria` es write:false para clientes.
+export const auditarResidentes = auditarEscritura('residentes', 'residente');
+export const auditarHabitaciones = auditarEscritura('habitaciones', 'habitacion');
+export const auditarCamas = auditarEscritura('camas', 'cama');
+export const auditarIndicacionesMedicacion = auditarEscritura('indicacionesMedicacion', 'indicacion_medicacion');
+export const auditarAdministracionesMedicacion = auditarEscritura('administracionesMedicacion', 'medicacion_administrada');
+export const auditarCuidados = auditarEscritura('registrosCuidados', 'cuidado');
+export const auditarPlanesAtencion = auditarEscritura('planesAtencion', 'plan_atencion');
+export const auditarIncidentes = auditarEscritura('incidentes', 'incidente');
+export const auditarCargosYPagos = auditarEscritura('cargosYPagos', 'movimiento_administrativo');
+export const auditarDocumentosLegajo = auditarEscritura('documentosLegajo', 'documento');

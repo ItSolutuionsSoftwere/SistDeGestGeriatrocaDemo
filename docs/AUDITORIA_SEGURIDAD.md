@@ -48,3 +48,8 @@ Fecha: 2026-11-28. Alcance: MVP completo (m√≥dulos 1 a 8), reglas de Firestore/S
 6. **Rollback de Cloud Functions:** `crearUsuario` crea el usuario en Auth antes de escribir en Firestore; si falla la escritura posterior podr√≠a quedar un user sin perfil. No se aplic√≥ borrado autom√°tico para evitar operaciones destructivas no autorizadas.
 7. **GitHub remoto privado y nombre de residencia piloto:** a√∫n no definidos; no hay publicaci√≥n.
 8. **√çndices compuestos:** no se crearon; las consultas actuales usan un solo `where` y ordenan en memoria. Revisar en PROMPT 5 si el volumen crece.
+
+
+## PROMPT 12 ó Cierre
+
+Ver `docs/AUDITORIA_FINAL_PROMPT12.md` y `docs/MATRIZ_PRUEBAS_PROMPT12.md`. `npm test` 108/108; `npm run build`; `npm --prefix functions run build`; `npm audit` 0. **No producciÛn; no backup probado; no full Functions E2E; no accesibilidad fÌsica; no CSP; no `compras/stock`.** CorrecciÛn crÌtica `permisos:[]`.

@@ -1,0 +1,200 @@
+<h1 class="titulo">Gestión documental</h1>
+<p class="subtitulo">Legajo digital, contratos, autorizaciones, consentimientos, documentación médica, certificados, personal y familiares responsables. {{ disclaimerAceptacion }}</p>
+
+<div class="barra">
+  <app-search-field [value]="texto()" (valueChange)="texto.set($event)" placeholder="Buscar por título, tipo o sujeto"></app-search-field>
+  <select class="filtro" aria-label="Tipo" [value]="tipoFiltro()" (change)="tipoFiltro.set($any($event.target).value)">
+    <option value="">Todos los tipos</option>@for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }
+  </select>
+  <select class="filtro" aria-label="Clasificación" [value]="clasificacionFiltro()" (change)="clasificacionFiltro.set($any($event.target).value)">
+    <option value="">Todas las clasificaciones</option>@for (c of clasificaciones; track c) { <option [value]="c">{{ c }}</option> }
+  </select>
+  <select class="filtro" aria-label="Sujeto" [value]="sujetoFiltro()" (change)="sujetoFiltro.set($any($event.target).value)">
+    <option value="">Todos los sujetos</option>@for (s of sujetos; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+  </select>
+  <select class="filtro" aria-label="Nivel de acceso" [value]="nivelFiltro()" (change)="nivelFiltro.set($any($event.target).value)">
+    <option value="">Todos los accesos</option>@for (n of niveles; track n) { <option [value]="n">{{ n }}</option> }
+  </select>
+  <select class="filtro" aria-label="Estado" [value]="estadoFiltro()" (change)="estadoFiltro.set($any($event.target).value)">
+    <option value="">Todos los estados</option>@for (e of estados; track e) { <option [value]="e">{{ e }}</option> }
+  </select>
+  <select class="filtro" aria-label="Vencimiento" [value]="vencimientoFiltro()" (change)="vencimientoFiltro.set($any($event.target).value)">
+    <option value="">Todos los vencimientos</option>
+    <option value="Vencido">Vencido</option><option value="Próximo a vencer">Próximo a vencer</option>
+    <option value="Vigente">Vigente</option><option value="Sin vencimiento">Sin vencimiento</option>
+  </select>
+  @if (puedeEditar()) { <button type="button" class="primario" (click)="abrirNuevo()">Nuevo documento</button> }
+</div>
+
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+@if (alertas().length) {
+  <section class="alertas" aria-label="Alertas documentales">
+    <h2>Alertas anticipadas · {{ alertas().length }}</h2>
+    @for (doc of alertas(); track doc.id) {
+      <button type="button" class="alerta" [class.vencida]="vencimiento(doc) === 'Vencido'" (click)="verDetalle(doc)">
+        <strong>{{ vencimiento(doc) }} · {{ doc.titulo }}</strong>
+        <span>Vencimiento {{ doc.fechaVencimiento }} · {{ doc.sujetoNombre || doc.tipoDocumento }}</span>
+      </button>
+    }
+  </section>
+}
+
+@if (formularioAbierto()) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h2>Nuevo documento</h2>
+    <div class="campos">
+      <label class="ancho">Título<input type="text" formControlName="titulo" maxlength="140"></label>
+      <label>Tipo
+        <select formControlName="tipoDocumento">@for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }</select>
+      </label>
+      <label>Clasificación
+        <select formControlName="clasificacion">@for (c of clasificaciones; track c) { <option [value]="c">{{ c }}</option> }</select>
+      </label>
+      <label>Sujeto
+        <select formControlName="sujetoTipo" (change)="onSujetoTipo()">
+          @for (s of sujetos; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+        </select>
+      </label>
+      @if (form.controls['sujetoTipo'].value === 'residente') {
+        <label>Residente
+          <select (change)="onSujeto($event)"><option value="">Seleccionar…</option>
+            @for (r of residentes(); track r.id) { <option [value]="r.id">{{ r.apellido }}, {{ r.nombre }}</option> }
+          </select>
+        </label>
+      }
+      @if (form.controls['sujetoTipo'].value === 'personal') {
+        <label>Personal
+          <select (change)="onSujeto($event)"><option value="">Seleccionar…</option>
+            @for (p of personal(); track p.id) { <option [value]="p.id">{{ p.apellido }}, {{ p.nombre }}</option> }
+          </select>
+        </label>
+      }
+      @if (form.controls['sujetoTipo'].value === 'familiar') {
+        <label>Familiar responsable<input type="text" formControlName="sujetoNombre" maxlength="120"></label>
+      }
+      <label>Responsable
+        <select (change)="onResponsable($event)"><option value="">Sin asignar</option>
+          @for (p of personal(); track p.id) { <option [value]="p.id">{{ p.apellido }}, {{ p.nombre }}</option> }
+        </select>
+      </label>
+      <label>Fecha del documento<input type="date" formControlName="fechaDocumento"></label>
+      <label>Fecha de vencimiento<input type="date" formControlName="fechaVencimiento"></label>
+      <label>Anticipación (días)<input type="number" min="0" max="90" formControlName="diasAnticipacion"></label>
+      <label>Estado<select formControlName="estado">@for (e of estados; track e) { <option [value]="e">{{ e }}</option> }</select></label>
+      <label>Nivel de acceso<select formControlName="nivelAcceso">@for (n of niveles; track n) { <option [value]="n">{{ n }}</option> }</select></label>
+      <label class="check"><input type="checkbox" formControlName="requiereAceptacion"> Requiere aceptación/conformidad</label>
+      <label class="ancho">Adjuntar PDF o imágenes (hasta {{ maxAdjuntos }}, 10 MB c/u)
+        <input type="file" multiple accept="image/*,application/pdf" (change)="seleccionarArchivos($event)">
+      </label>
+      @if (archivos().length) { <p class="ancho ayuda">{{ archivos().length }} archivo(s) listo(s).</p> }
+    </div>
+    <div class="acciones">
+      <button type="button" (click)="formularioAbierto.set(false)">Cancelar</button>
+      <button type="submit" class="primario" [disabled]="guardando()">Guardar documento</button>
+    </div>
+  </form>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="''" [vacio]="filtrados().length === 0"></app-state-view>
+  @if (!cargando() && filtrados().length > 0) {
+    <table>
+      <thead><tr><th>Documento</th><th>Tipo / clasificación</th><th>Sujeto</th><th>Vencimiento</th>
+        <th>Acceso</th><th>Estado</th><th>Versión</th><th>Acciones</th></tr></thead>
+      <tbody>
+        @for (doc of filtrados(); track doc.id) {
+          <tr [class.seleccionada]="doc.id === seleccionadoId()">
+            <td><strong>{{ doc.titulo }}</strong><small>Cargado {{ doc.fechaCarga }}</small></td>
+            <td>{{ doc.tipoDocumento }}<small>{{ doc.clasificacion }}</small></td>
+            <td>{{ doc.sujetoNombre || '—' }}</td>
+            <td>{{ doc.fechaVencimiento || '—' }}<small>{{ vencimiento(doc) }}</small></td>
+            <td>{{ doc.nivelAcceso }}</td><td>{{ doc.estado }}</td><td>v{{ doc.numeroVersion }}</td>
+            <td><button type="button" (click)="verDetalle(doc)">Ver detalle</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (seleccionado(); as doc) {
+  <section class="panel detalle" aria-label="Detalle del documento">
+    <div class="detalle-cabecera">
+      <div><h2>{{ doc.titulo }}</h2><p>{{ doc.tipoDocumento }} · v{{ doc.numeroVersion }} · {{ doc.nivelAcceso }}</p></div>
+      <button type="button" (click)="seleccionadoId.set('')">Cerrar</button>
+    </div>
+    <div class="resumen">
+      <p><strong>Sujeto:</strong> {{ doc.sujetoNombre || '—' }} · {{ doc.sujetoTipo }}</p>
+      <p><strong>Responsable:</strong> {{ doc.responsableNombre || '—' }}</p>
+      <p><strong>Cargado por:</strong> {{ doc.cargadoPorNombre }} · {{ doc.fechaCarga }}</p>
+      <p><strong>Última modificación:</strong> {{ doc.modificadoPorNombre }} · {{ doc.ultimaModificacion }}</p>
+      <p><strong>Fecha documento:</strong> {{ doc.fechaDocumento || '—' }} · <strong>Vencimiento:</strong> {{ doc.fechaVencimiento || '—' }} · {{ vencimiento(doc) }}</p>
+      <p><strong>Estado:</strong> {{ doc.estado }} · <strong>Requiere aceptación:</strong> {{ doc.requiereAceptacion ? 'Sí' : 'No' }}</p>
+    </div>
+
+    @if (doc.adjuntos.length) {
+      <h3>Archivos</h3>
+      <ul class="adjuntos">@for (a of doc.adjuntos; track a.path) {
+        <li><a [href]="a.url" target="_blank" rel="noopener noreferrer">{{ a.nombre }}</a> <small>{{ a.contentType }}</small></li>
+      }</ul>
+    }
+
+    @if (puedeEditar()) {
+      <div class="acciones">
+        <button type="button" (click)="abrirEdicion()">Editar / corregir</button>
+        @if (doc.requiereAceptacion) { <button type="button" (click)="aceptacionAbierta.set(true)">Registrar aceptación/conformidad</button> }
+      </div>
+    }
+
+    @if (edicionAbierta()) {
+      <form class="panel" [formGroup]="formEdicion" (ngSubmit)="guardarEdicion()">
+        <h3>Corrección documentada</h3>
+        <div class="campos">
+          <label class="ancho">Título<input type="text" formControlName="titulo"></label>
+          <label>Tipo<select formControlName="tipoDocumento">@for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }</select></label>
+          <label>Clasificación<select formControlName="clasificacion">@for (c of clasificaciones; track c) { <option [value]="c">{{ c }}</option> }</select></label>
+          <label class="ancho">Sujeto<input type="text" formControlName="sujetoNombre"></label>
+          <label>Responsable<input type="text" formControlName="responsableNombre"></label>
+          <label>Fecha documento<input type="date" formControlName="fechaDocumento"></label>
+          <label>Vencimiento<input type="date" formControlName="fechaVencimiento"></label>
+          <label>Anticipación<input type="number" min="0" max="90" formControlName="diasAnticipacion"></label>
+          <label>Estado<select formControlName="estado">@for (e of estados; track e) { <option [value]="e">{{ e }}</option> }</select></label>
+          <label>Nivel de acceso<select formControlName="nivelAcceso">@for (n of niveles; track n) { <option [value]="n">{{ n }}</option> }</select></label>
+          <label class="check"><input type="checkbox" formControlName="requiereAceptacion"> Requiere aceptación/conformidad</label>
+        </div>
+        <div class="acciones">
+          <button type="button" (click)="edicionAbierta.set(false)">Cancelar</button>
+          <button type="submit" class="primario" [disabled]="guardando()">Guardar corrección</button>
+        </div>
+      </form>
+    }
+
+    @if (aceptacionAbierta()) {
+      <form class="panel" [formGroup]="formAceptacion" (ngSubmit)="registrarAceptacion()">
+        <h3>Registro de aceptación o conformidad</h3>
+        <p class="ayuda">{{ disclaimerAceptacion }}</p>
+        <label>Tipo<select formControlName="tipo"><option value="Conformidad">Conformidad</option><option value="Aceptación">Aceptación</option></select></label>
+        <label class="ancho">Observaciones<textarea formControlName="observaciones" rows="2"></textarea></label>
+        <div class="acciones">
+          <button type="button" (click)="aceptacionAbierta.set(false)">Cancelar</button>
+          <button type="submit" class="primario" [disabled]="guardando()">Registrar</button>
+        </div>
+      </form>
+    }
+
+    @if (doc.aceptaciones.length) {
+      <h3>Aceptaciones / conformidad</h3>
+      <ul class="adjuntos">@for (a of doc.aceptaciones; track $index) {
+        <li><strong>{{ a.tipo }}</strong> · {{ a.usuarioNombre }} · {{ a.rol }} · {{ a.fecha }}<span>{{ a.observaciones || '—' }}</span></li>
+      }</ul>
+    }
+
+    <h3>Historial</h3>
+    <ul class="historial">
+      @for (h of doc.historial; track $index) {
+        <li><strong>v{{ h.version }} · {{ h.fecha }} · {{ h.usuarioNombre }}</strong><span>{{ h.accion }} — {{ h.detalle }}</span></li>
+      } @empty { <li>Sin registros.</li> }
+    </ul>
+  </section>
+}

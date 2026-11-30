@@ -161,6 +161,17 @@
 .menu-btn { display: none; }
 .sidebar-backdrop { display: none; }
 
+.notificaciones-btn{position:relative;width:40px;height:40px;cursor:pointer;color:var(--primario-oscuro)}
+.notificaciones-badge{position:absolute;right:-4px;top:-4px;background:var(--primario-oscuro);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
+.notificaciones-backdrop{position:fixed;inset:0;z-index:19}
+.notificaciones-panel{position:fixed;z-index:20;top:64px;right:24px;width:340px;max-width:calc(100vw - 32px);background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:16px}
+.notificaciones-panel h2{font-size:15px;color:var(--primario-oscuro);margin:0 0 10px}
+.notificaciones-panel ul{list-style:none;padding:0}
+.notificaciones-panel li button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 0;cursor:pointer}
+.notificaciones-panel strong,.notificaciones-panel span{display:block;font-size:13px}
+.notificaciones-panel small{font-size:10px;color:var(--texto-suave)}
+.notificaciones-cerrar{width:100%;padding:8px}
+
 .aviso-licencia { padding: 8px 24px; background: var(--aviso-fondo); color: var(--aviso-texto); border-bottom: 1px solid var(--borde); font-size: 12px; }
 .aviso-licencia.vencida { background: #b03a2e; color: #fff; border-bottom-color: #b03a2e; }
 

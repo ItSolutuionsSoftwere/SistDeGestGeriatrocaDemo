@@ -79,3 +79,20 @@
 }
 .boton:hover { filter: brightness(1.06); box-shadow: var(--accion-sombra-hover); transform: translateY(-1px); }
 .boton:active { transform: translateY(0); }
+
+
+.filtros{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.filtros .vistas{display:flex;gap:6px}
+.filtros button,.recargar{padding:8px 12px;border:1px solid var(--borde-control);border-radius:8px;background:var(--superficie);cursor:pointer;font:inherit;font-size:12px}
+.filtros button.activa{background:var(--primario-claro);color:var(--primario-oscuro);font-weight:600}
+.filtros label{display:flex;flex-direction:column;gap:4px;font-size:11px}
+.filtros select{padding:8px;border:1px solid var(--borde-control);border-radius:8px;font:inherit;font-size:12px}
+.graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.grafico{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:18px}
+.grafico h2{font-size:15px;margin:0 0 12px;color:var(--primario-oscuro)}
+.barra-grafica{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.etiqueta{flex:0 0 110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{flex:1;height:8px;background:var(--superficie-suave);border-radius:4px;overflow:hidden}
+.fill{display:block;height:100%;background:var(--primario);border-radius:4px}
+.barra-grafica strong{flex:0 0 24px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.filtros{align-items:stretch}.filtros .vistas{flex-wrap:wrap}}

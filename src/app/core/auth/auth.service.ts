@@ -10,7 +10,8 @@ import {
   User,
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { auth, db, firebaseConfigured } from '../../firebase';
+import { httpsCallable } from 'firebase/functions';
+import { auth, db, firebaseConfigured, functions } from '../../firebase';
 import { UsuarioSesion } from '../models/usuario.model';
 import { Permiso } from '../permissions/permisos';
 import { sesionDesdeClaims } from './validar-claims';
@@ -52,8 +53,25 @@ export class AuthService {
 
     try {
       await setPersistence(auth, recordar ? browserLocalPersistence : browserSessionPersistence);
-      const credencial = await signInWithEmailAndPassword(auth, usuario.trim(), password);
-      await this.perfilDe(credencial.user);
+      const ingreso = usuario.trim();
+      // Firebase usa email internamente. Permite alias `Greriatrico.Admin.its` sin @.
+      const identificadores = ingreso.includes('@')
+        ? [ingreso]
+        : [ingreso, `${ingreso}@geriatrico.test`, `${ingreso.toLowerCase()}@geriatrico.test`];
+      for (const identificador of identificadores) {
+        try {
+          const credencial = await signInWithEmailAndPassword(auth, identificador, password);
+          const sesion = await this.perfilDe(credencial.user);
+          this.sesion.set(sesion);
+          await this.registrarAuditoriaSesion('inicio_sesion');
+          return;
+        } catch (error: unknown) {
+          const code = (error as { code?: string })?.code ?? '';
+          if (code.startsWith('auth/')) continue; // probar siguiente alias; no revelar qué existe
+          throw error;
+        }
+      }
+      throw new Error('Usuario o contraseña incorrectos.');
     } catch (error: unknown) {
       const code = (error as { code?: string })?.code ?? '';
       if (code.startsWith('auth/')) {
@@ -64,8 +82,15 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
+    await this.registrarAuditoriaSesion('cierre_sesion');
     await signOut(auth);
     this.sesion.set(null);
+  }
+
+  /** Evento de sesión vía Cloud Function segura; `auditoria` no es escribible desde el cliente. */
+  private async registrarAuditoriaSesion(accion: 'inicio_sesion' | 'cierre_sesion'): Promise<void> {
+    if (!this.sesion()) return;
+    await httpsCallable(functions, 'registrarAuditoria')({ accion });
   }
 
   /** Recuperación de acceso con el proveedor de correo/contraseña de Firebase. */
@@ -110,6 +135,7 @@ export class AuthService {
         uid: user.uid,
         email: user.email ?? '',
         nombre,
+        usuario: String(token.claims['usuario'] ?? ''),
         claims: token.claims,
       });
     } catch (error) {

@@ -19,13 +19,17 @@ export interface RegistroCuidado {
   autorUid: string;
   autorNombre: string;
   createdAt: string;
+  /** Vínculo opcional con un plan de atención individual. */
+  origen?: string;
+  planId?: string;
+  planActividadId?: string;
 }
 
 /** El autor, la fecha de carga y la residencia los fija el servicio, nunca el formulario. */
 export type DatosCuidado = Pick<
   RegistroCuidado,
   'residenteId' | 'tipo' | 'fecha' | 'turno' | 'observaciones' | 'evolucion'
->;
+> & { origen?: string; planId?: string; planActividadId?: string };
 
 export function validarCuidado(datos: DatosCuidado): string | null {
   if (!datos.residenteId) return 'Seleccioná un residente.';

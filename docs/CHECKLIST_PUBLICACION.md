@@ -147,3 +147,17 @@
 3. Ampliar auditorÃ­a y alertas a medicaciÃ³n, pagos, exportaciones y cambios de roles.
 4. Definir polÃ­tica de retenciÃ³n/anonimizaciÃ³n y backup automÃ¡tico con prueba de restauraciÃ³n periÃ³dica.
 5. Revisar CSP, accesibilidad y rendimiento con datos reales autorizados.
+
+
+## PROMPT 12 — Auditoría final (no publicación)
+
+- [ ] `npm test -- --watch=false` **108/108**; `npm run build`; `npm --prefix functions run build`; `npm audit --audit-level=high`.
+- [ ] `npm run check:release` ejecutado en entorno autorizado antes de publicar (en PROMPT 12 no se ejecuta completo; no se publica).
+- [ ] `docs/AUDITORIA_FINAL_PROMPT12.md`, `docs/MATRIZ_PRUEBAS_PROMPT12.md`, `docs/REGISTRO_VERSION_PROMPT12.md`, `CHANGELOG.md`.
+- [ ] Versión **1.12.0** `src/app/core/version.ts`.
+- [ ] `permisos:[]` no revoca todo; `PERMISOS_POR_ROL`; `PERMISOS_VALIDOS`; `Familiar` no panel.
+- [ ] `auditoria` `write:false`; `/auditoria`; `registrarAuditoria`; `registrarAccesoDocumento`; `auditar*`.
+- [ ] `firestore.rules` `storage.rules` `firestore.indexes.json` `functions` aplicados SOLO con autorización en proyecto de prueba/producción.
+- [ ] Emulador independiente `demo-geriatrico`, **datos ficticios, no clínicos reales**.
+- [ ] `backup/restauración` NO ejecutada; `RESPALDOS_Y_RESTAURACION`; **no producción**.
+- [ ] `compras/stock` no implementado; `registrosCuidados` inmutable; no `Familiar` clínica; no firma digital certificada.

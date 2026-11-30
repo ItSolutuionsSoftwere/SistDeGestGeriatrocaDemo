@@ -19,20 +19,23 @@ export interface ContactoSoporte {
   telefono: string;
   telefonoLink: string;
   whatsapp: string;
+  logo?: string;
 }
 
 export const CONTACTO_SOPORTE: ContactoSoporte = {
-  nombre: 'Paez Orellana Jorge Leonardo',
-  descripcion: 'Desarrollos de software a medida',
-  telefono: '351-7889788',
+  nombre: 'IT Solutions - Desarrollo de software',
+  descripcion: 'WhatsApp · logo',
+  telefono: '3517889788',
   telefonoLink: '+543517889788',
   whatsapp: '5493517889788',
+  logo: 'WhatsApp / logo IT Solutions',
 };
 
 export const SECCIONES_MANUAL: readonly SeccionManual[] = [
   {
     titulo: 'Acceso',
     parrafos: [
+      'ADMINISTRADOR INICIAL (ENTORNO FINAL/EMULADOR, DATOS FICTICIOS): Usuario Greriatrico.Admin.its · Contraseña inicial Geriatrico2026 · rol Administrador. Cámbiala inmediatamente; no compartas secretos; la contraseña no se guarda en Firestore ni en auditoría.',
       'Ingresá con correo electrónico y contraseña. Si marcás Recordarme, la sesión permanece en el navegador; si no, termina al cerrar la pestaña.',
       '¿Olvidaste tu contraseña? envía un correo de restablecimiento. Por seguridad, el mensaje es neutral aunque el correo no esté registrado.',
       'El login es genérico: el nombre y el logo de la residencia aparecen recién dentro del sistema. Cerrá sesión desde el pie del sidebar.',
@@ -179,6 +182,17 @@ export const NOVEDADES: readonly Novedad[] = [
   {
     version: VERSION_SISTEMA,
     fecha: FECHA_VERSION_SISTEMA,
+    titulo: 'Auditoría final y preparación comercial (PROMPT 12)',
+    cambios: [
+      'Auditoría integral, matriz de pruebas, documentación técnica y manual actualizados; versión 1.12.0.',
+      'Corrección crítica: `permisos: []` ya no deja sin acceso; se infiere del rol si no hay lista explícita no vacía.',
+      'Informe y evidencias en `docs/AUDITORIA_FINAL_PROMPT12.md`, `docs/MATRIZ_PRUEBAS_PROMPT12.md`, `docs/REGISTRO_VERSION_PROMPT12.md`, `CHANGELOG.md`.',
+      'No se declara sistema completamente terminado; no se publica en producción; backups y pendientes documentados.',
+    ],
+  },
+  {
+    version: '1.11.0',
+    fecha: '28/11/2026',
     titulo: 'Registro de horas de desarrollo',
     cambios: [
       'Nueva sección *Configuración → Control interno → Registro de horas de desarrollo*, de uso exclusivo de IT Solutions.',

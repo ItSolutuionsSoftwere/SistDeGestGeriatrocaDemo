@@ -9,7 +9,7 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - TypeScript 6.0, Node 24.17, npm 11.13
 - CSS propio (sin CoreUI)
 
-## Estado actual — MVP completo + auditoría (PROMPT 4) + preparación de primera versión (PROMPT 5)
+## Estado actual — MVP + módulos PROMPT 02–11 + auditoría final (PROMPT 12, v1.12.0)
 
 - Login adaptado a Firebase Authentication, con recuperación de contraseña y persistencia opcional (*Recordar credenciales*)
 - Guard de sesión y guard por permiso, layout responsive con sidebar/header y logout
@@ -20,11 +20,12 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 - Habitaciones y camas: alta, edición, capacidad, estado y asignación/liberación atómica con `writeBatch`
 - Personal: fichas, turnos y licencias con aprobación/rechazo restringida al administrador
 - Cuidados: registros inmutables con autor automático, sin edición ni borrado
-- Medicamentos: indicaciones firmadas por profesional (sin cálculos automáticos) y administraciones con confirmación explícita; se registran indicador, administrador y confirmante
+- Medicamentos: indicaciones por profesional (sin cálculos automáticos ni firma digital certificada) y administraciones con confirmación explícita; indicador, administrador y confirmante
 - Administración económica: cargos, pagos atomicamente vinculados, anulación de cargos pendientes y recibo imprimible
-- Informes: listados con exportación CSV respetando permisos y residencia de la sesión
+- Informes: listados configurables con exportación **CSV + Excel + PDF**, metadata/logo, permisos y residencia
+- Novedades y turnos, incidentes, agenda/alertas, documentación, portal familiar, auditoría server-side y planes individuales de atención
 - Reglas de Firestore y Storage con aislamiento por `residenciaId`, validación de propiedad anterior/nueva e integridad referencial
-- Cloud Functions con validación de roles/permisos y auditoría de usuarios
+- Cloud Functions con validación de roles/permisos, operaciones críticas y **auditoría server-side**
 - Componentes compartidos: `state-view`, `confirm-dialog` y `search-field`
 - Entornos separados (desarrollo, pruebas/emuladores, local y producción) con file replacements en Angular
 - Hosting con rewrites SPA, cache diferenciado y headers de seguridad básicos
@@ -42,6 +43,10 @@ Proyecto **nuevo e independiente** del sistema de órdenes de trabajo. De aquel 
 | `docs/MANUAL_USUARIO.md` | Manual breve por rol y flujos del MVP |
 | `docs/ALTA_NUEVA_RESIDENCIA.md` | Procedimiento para registrar residencias sin mezclar datos |
 | `docs/RESPALDOS_Y_RESTAURACION.md` | Estrategia de backup/restauración (no ejecutada) |
+| `docs/AUDITORIA_FINAL_PROMPT12.md` | Auditoría integral PROMPT 12, hallazgos, correcciones, pendientes |
+| `docs/MATRIZ_PRUEBAS_PROMPT12.md` | Matriz de pruebas PROMPT 12 |
+| `docs/REGISTRO_VERSION_PROMPT12.md` | Versión 1.12.0 y cambios |
+| `CHANGELOG.md` | Registro de versiones |
 
 ## Configuración inicial (requerida antes de `ng serve`)
 
@@ -63,7 +68,7 @@ await admin.auth().setCustomUserClaims(uid, {
   residenciaId: 'residencia-piloto',
   rol: 'Administrador',
   activo: true,
-  permisos: [] // opcional; si falta se infiere del rol
+  permisos: [] // opcional; si falta o `[]` se infiere del rol
 });
 ```
 
@@ -107,6 +112,7 @@ src/app/
   features/
     dashboard/ configuracion/ usuarios/ residentes/ habitaciones/
     personal/ cuidados/ medicamentos/ administracion/ informes/
+    novedades/ incidentes/ agenda/ documental/ portal-familiares/ auditoria/ planes-atencion/
   shared/components/  state-view, confirm-dialog, search-field
   layout/             sidebar + header responsive
   firebase.ts         inicialización y conexión a emuladores
@@ -119,7 +125,7 @@ functions/src/index.ts
 
 Ver `docs/AUDITORIA_SEGURIDAD.md` para la matriz completa.
 
-- `npm test -- --watch=false`: 62 pruebas automatizadas
+- `npm test -- --watch=false`: **108 pruebas automatizadas**
 - `npm run build`: compilación de producción sin errores
 - `npm audit --audit-level=high`: 0 vulnerabilidades
 - `functions npm run build`: compilación sin errores
@@ -127,13 +133,13 @@ Ver `docs/AUDITORIA_SEGURIDAD.md` para la matriz completa.
 ## Pendiente conocido
 
 - Configuración Firebase real: todos los archivos de entorno versionados conservan valores `REEMPLAZAR_*`.
-- Reglas no validadas aún en emulador; prueba runtime A vs B pendiente.
+- Reglas ejercidas en emulador en pasadas previas; **prueba runtime A vs B completa pendiente en PROMPT 12**.
 - Backup/restauración no ejecutados; política de retención de datos de salud sin definir.
-- Auditoría parcial (solo usuarios); índices compuestos vacíos por ahora.
+- Auditoría server-side; **`registrosCuidados` inmutable**; no full Functions E2E PROMPT 12; **`compras/stock` no implementado**.
 - CSP restrictivo, accesibilidad con lector de pantalla y responsive en dispositivos reales pendientes.
 - Repositorio GitHub remoto privado y nombre de la residencia piloto sin definir.
 - **No se publicó ni se cambió el proyecto Firebase de producción.**
 
 ## Seguridad
 
-Datos personales y de salud: acceso restringido por `residenciaId`, reglas en servidor, claims válidos en cada sesión y auditoría parcial de usuarios. El sistema no reemplaza el criterio profesional sanitario.
+Datos personales y de salud: acceso restringido por `residenciaId`, reglas en servidor, claims válidos, `rol`/`permisos`, `Familiar` sin acceso clínico/privado y **auditoría server-side `write:false`**. El sistema no reemplaza el criterio profesional sanitario.

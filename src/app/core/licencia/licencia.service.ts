@@ -5,6 +5,7 @@ import { db, functions } from '../../firebase';
 import { AuthService } from '../auth/auth.service';
 import {
   LICENCIA_DEMO,
+  LICENCIA_FINAL,
   Licencia,
   aMillis,
   demoVencida,
@@ -15,7 +16,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class LicenciaService {
   private readonly auth = inject(AuthService);
-  private readonly licenciaSignal = signal<Licencia>({ ...LICENCIA_DEMO });
+  private readonly licenciaSignal = signal<Licencia>({ ...LICENCIA_FINAL });
 
   readonly licencia = this.licenciaSignal.asReadonly();
   readonly cargando = signal(true);
@@ -35,7 +36,7 @@ export class LicenciaService {
     try {
       const snap = await getDoc(doc(db, 'licencias', residenciaId));
       const datos = snap.data();
-      this.licenciaSignal.set(datos ? this.desdeFirestore(residenciaId, datos) : { ...LICENCIA_DEMO, residenciaId });
+      this.licenciaSignal.set(datos ? this.desdeFirestore(residenciaId, datos) : { ...LICENCIA_FINAL, residenciaId });
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
@@ -87,7 +88,7 @@ export class LicenciaService {
   private desdeFirestore(residenciaId: string, datos: Record<string, unknown>): Licencia {
     return {
       residenciaId: String(datos['residenciaId'] ?? residenciaId),
-      modalidad: datos['modalidad'] === 'final' ? 'final' : 'demo',
+      modalidad: datos['modalidad'] === 'demo' ? 'demo' : 'final',
       demoDesde: aMillis(datos['demoDesde']),
       demoHasta: aMillis(datos['demoHasta']),
       activadaEn: aMillis(datos['activadaEn']),

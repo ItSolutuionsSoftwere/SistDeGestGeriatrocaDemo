@@ -51,6 +51,13 @@ src/environments/environment.local.ts
 serviceAccount*.json
 **/serviceAccount*.json
 
+# Variables de entorno y claves privadas
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 # System files
 .DS_Store
 Thumbs.db

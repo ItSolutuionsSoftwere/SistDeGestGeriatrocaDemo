@@ -33,6 +33,11 @@
       <a routerLink="/cuidados" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">monitoring</span> Cuidados
       </a>
+      @if (puedeVerPlanes()) {
+        <a routerLink="/planes-atencion" routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">assignment</span> Planes de atención
+        </a>
+      }
       <a routerLink="/medicamentos" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">medication</span> Medicamentos
       </a>
@@ -42,18 +47,47 @@
       <a routerLink="/informes" routerLinkActive="activo" (click)="cerrarMenu()">
         <span class="material-symbols-outlined">analytics</span> Informes
       </a>
-      <a routerLink="/ayuda" routerLinkActive="activo" (click)="cerrarMenu()">
-        <span class="material-symbols-outlined">help</span> Ayuda
-      </a>
-      <a routerLink="/configuracion" routerLinkActive="activo" (click)="cerrarMenu()">
-        <span class="material-symbols-outlined">settings</span> Configuración
-      </a>
+      @if (puedeVerNovedades()) {
+        <a routerLink="/novedades" routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">article</span> Novedades y turnos
+        </a>
+      }
+      @if (puedeVerIncidentes()) {
+        <a routerLink="/incidentes" routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">warning</span> Incidentes y emergencias
+        </a>
+      }
+      @if (puedeVerAgenda()) {
+        <a routerLink="/agenda" routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">calendar_month</span> Agenda y alertas
+        </a>
+      }
+      @if (puedeVerDocumentos()) {
+        <a routerLink="/documentos" routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">folder</span> Documental
+        </a>
+      }
+      @if (puedeVerAuditoria()) {
+        <a routerLink="/auditoria" routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">fact_check</span> Auditoría
+        </a>
+      }
+      @if (puedeAdminPortalFamiliares()) {
+        <a routerLink="/portal-familiares-autorizaciones" routerLinkActive="activo" (click)="cerrarMenu()">
+          <span class="material-symbols-outlined">verified_user</span> Familiares
+        </a>
+      }
       @if (puedeVerUsuarios()) {
-        <a class="nav-sub" routerLink="/configuracion" [queryParams]="{ seccion: 'usuarios' }"
-           routerLinkActive="activo" (click)="cerrarMenu()">
+        <a routerLink="/usuarios" routerLinkActive="activo" (click)="cerrarMenu()">
           <span class="material-symbols-outlined">manage_accounts</span> Usuarios
         </a>
       }
+      <a routerLink="/configuracion" routerLinkActive="activo" (click)="cerrarMenu()">
+        <span class="material-symbols-outlined">settings</span> Configuración
+      </a>
+      <a routerLink="/ayuda" routerLinkActive="activo" (click)="cerrarMenu()">
+        <span class="material-symbols-outlined">help</span> Ayuda
+      </a>
       @if (esPersonalITs()) {
         <a class="nav-sub" routerLink="/configuracion" [queryParams]="{ seccion: 'control-interno' }"
            routerLinkActive="activo" (click)="cerrarMenu()">
@@ -82,6 +116,16 @@
               [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
         <span class="material-symbols-outlined">menu</span>
       </button>
+      @if (puedeVerIncidentes()) {
+        <button class="notificaciones-btn" type="button" (click)="toggleNotificaciones()"
+                [attr.aria-expanded]="panelNotificaciones()"
+                aria-label="Notificaciones internas" title="Notificaciones internas">
+          <span class="material-symbols-outlined">notifications</span>
+          @if (cantidadNotificaciones() > 0) {
+            <span class="notificaciones-badge">{{ cantidadNotificaciones() }}</span>
+          }
+        </button>
+      }
       <div class="header-info">
         <strong>{{ usuario()?.nombre }}</strong>
         <small>{{ usuario()?.rol }} · {{ nombreResidencia() }}</small>
@@ -91,7 +135,7 @@
         <small>Soluciones integrales en informática - Productos de software a medida</small>
         <a class="header-whatsapp" href="https://wa.me/5493517889788" target="_blank" rel="noopener noreferrer"
            aria-label="Contacto por WhatsApp (abre en nueva pestaña)">
-          <app-whatsapp-icon></app-whatsapp-icon> Contacto: 351-7889788
+          <app-whatsapp-icon></app-whatsapp-icon> Contacto: 3517889788
         </a>
         <small class="header-version">Versión {{ versionSistema }} · {{ fechaVersionSistema }}</small>
       </div>
@@ -100,6 +144,29 @@
         <span class="material-symbols-outlined">logout</span> Cerrar sesión
       </button>
     </header>
+
+    @if (panelNotificaciones()) {
+      <div class="notificaciones-backdrop" (click)="panelNotificaciones.set(false)" aria-hidden="true"></div>
+      <div class="notificaciones-panel" role="region" aria-label="Notificaciones internas">
+        <h2>Notificaciones internas</h2>
+        @if (notificaciones().length === 0) {
+          <p>No hay notificaciones pendientes.</p>
+        } @else {
+          <ul>
+            @for (notificacion of notificaciones(); track notificacion.id) {
+              <li>
+                <button type="button" (click)="verNotificacion(notificacion)">
+                  <strong>{{ notificacion.codigo }} · {{ notificacion.prioridad }}</strong>
+                  <span>{{ notificacion.titulo }}</span>
+                  <small>{{ notificacion.createdAt }}</small>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <button class="notificaciones-cerrar" type="button" (click)="panelNotificaciones.set(false)">Cerrar</button>
+      </div>
+    }
 
     @if (!licencia().modalidad || licencia().modalidad === 'demo') {
       <div class="aviso-licencia" [class.vencida]="licenciaVencida()" role="status">

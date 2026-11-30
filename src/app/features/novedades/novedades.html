@@ -1,0 +1,249 @@
+<h1 class="titulo">Libro de novedades y entrega de turnos</h1>
+<p class="subtitulo">Registro institucional de novedades diarias y traspaso formal entre turnos. Cada asiento queda identificado con su autor, fecha y hora.</p>
+
+<div class="tabs" role="tablist" aria-label="Secciones del libro">
+  <button type="button" role="tab" [attr.aria-selected]="vista() === 'novedades'"
+          [class.activa]="vista() === 'novedades'" (click)="vista.set('novedades')">
+    Novedades
+  </button>
+  <button type="button" role="tab" [attr.aria-selected]="vista() === 'turnos'"
+          [class.activa]="vista() === 'turnos'" (click)="vista.set('turnos')">
+    Entrega de turnos
+  </button>
+</div>
+
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+@if (vista() === 'novedades') {
+  <div class="barra">
+    <app-search-field [value]="texto()" (valueChange)="texto.set($event)"
+                      placeholder="Buscar por título, observación, autor o responsable"></app-search-field>
+    <select class="filtro" aria-label="Filtrar por clasificación" [value]="clasificacionFiltro()"
+            (change)="clasificacionFiltro.set($any($event.target).value)">
+      <option value="">Todas las clasificaciones</option>
+      @for (clasificacion of clasificaciones; track clasificacion) {
+        <option [value]="clasificacion">{{ clasificacion }}</option>
+      }
+    </select>
+    <select class="filtro" aria-label="Filtrar por estado" [value]="estadoFiltro()"
+            (change)="estadoFiltro.set($any($event.target).value)">
+      <option value="">Todos los estados</option>
+      @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+    </select>
+    <select class="filtro" aria-label="Filtrar por residente" [value]="residenteFiltro()"
+            (change)="residenteFiltro.set($any($event.target).value)">
+      <option value="">Todos los residentes</option>
+      @for (residente of residentes(); track residente.id) {
+        <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+      }
+    </select>
+    @if (puedeRegistrar()) {
+      <button type="button" class="primario" (click)="abrirNuevaNovedad()">Nueva novedad</button>
+    }
+  </div>
+
+  @if (formularioNovedadAbierto()) {
+    <form class="panel" [formGroup]="formNovedad" (ngSubmit)="guardarNovedad()">
+      <h2>Nueva novedad</h2>
+      <div class="campos">
+        <label class="ancho">Título<input type="text" formControlName="titulo" maxlength="120" placeholder="Ej.: Caída sin consecuencias"></label>
+        <label>Clasificación
+          <select formControlName="clasificacion">
+            @for (clasificacion of clasificaciones; track clasificacion) { <option [value]="clasificacion">{{ clasificacion }}</option> }
+          </select>
+        </label>
+        <label>Residente involucrado (opcional)
+          <select formControlName="residenteId">
+            <option value="">Sin residente asociado</option>
+            @for (residente of residentes(); track residente.id) {
+              <option [value]="residente.id">{{ residente.apellido }}, {{ residente.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>Responsable (opcional)
+          <select formControlName="responsableUid">
+            <option value="">Sin asignar</option>
+            @for (persona of personal(); track persona.id) {
+              <option [value]="persona.id">{{ persona.apellido }}, {{ persona.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>Estado inicial
+          <select formControlName="estado">
+            @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+          </select>
+        </label>
+        <label class="ancho">Observaciones<textarea formControlName="observaciones" rows="3"></textarea></label>
+        <label class="ancho">Fotografías o documentos (imágenes o PDF, hasta 10 MB c/u, máximo {{ maxAdjuntos }})
+          <input type="file" multiple accept="image/*,application/pdf" (change)="seleccionarArchivos($event)">
+        </label>
+        @if (archivos().length) {
+          <p class="ancho adjuntos">{{ archivos().length }} archivo(s) listo(s) para adjuntar.</p>
+        }
+      </div>
+      <div class="acciones">
+        <button type="button" (click)="formularioNovedadAbierto.set(false)">Cancelar</button>
+        <button type="submit" class="primario" [disabled]="guardando()">Guardar novedad</button>
+      </div>
+    </form>
+  }
+
+  <div class="tabla">
+    <app-state-view [cargando]="cargando()" [error]="''" [vacio]="novedadesFiltradas().length === 0"></app-state-view>
+    @if (!cargando() && novedadesFiltradas().length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y hora</th><th>Título</th><th>Clasificación</th><th>Residente</th>
+            <th>Observaciones</th><th>Registrada por</th><th>Responsable</th>
+            <th>Estado</th><th>Adjuntos</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (novedad of novedadesFiltradas(); track novedad.id) {
+            <tr>
+              <td>{{ novedad.fecha }}<small>{{ novedad.hora }}</small></td>
+              <td>{{ novedad.titulo }}</td>
+              <td><span class="chip">{{ novedad.clasificacion }}</span></td>
+              <td>{{ novedad.residenteNombre || '—' }}</td>
+              <td class="texto">{{ novedad.observaciones }}</td>
+              <td>{{ novedad.autorNombre }}</td>
+              <td>
+                @if (puedeRegistrar()) {
+                  <select class="filtro responsable" aria-label="Asignar responsable"
+                          [value]="novedad.responsableUid" (change)="asignarResponsable(novedad, $event)">
+                    <option value="">Sin asignar</option>
+                    @for (persona of personal(); track persona.id) {
+                      <option [value]="persona.id">{{ persona.apellido }}, {{ persona.nombre }}</option>
+                    }
+                  </select>
+                } @else {
+                  {{ novedad.responsableNombre || '—' }}
+                }
+              </td>
+              <td>
+                <span class="chip" [class.resuelta]="novedad.estado === 'Resuelta'"
+                      [class.seguimiento]="novedad.estado === 'En seguimiento'">{{ novedad.estado }}</span>
+              </td>
+              <td>
+                @for (adjunto of novedad.adjuntos; track adjunto.path) {
+                  <a class="adjunto" [href]="adjunto.url" target="_blank" rel="noopener noreferrer"
+                     [attr.aria-label]="'Abrir adjunto ' + adjunto.nombre">{{ adjunto.nombre }}</a>
+                }
+                @if (!novedad.adjuntos.length) { <span>—</span> }
+              </td>
+              <td class="acciones-fila">
+                @if (puedeRegistrar()) {
+                  @if (novedad.estado !== 'En seguimiento' && novedad.estado !== 'Resuelta') {
+                    <button type="button" (click)="cambiarEstado(novedad, 'En seguimiento')">En seguimiento</button>
+                  }
+                  @if (novedad.estado !== 'Resuelta') {
+                    <button type="button" (click)="cambiarEstado(novedad, 'Resuelta')">Resolver</button>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+@if (vista() === 'turnos') {
+  <div class="barra">
+    <span class="pendientes">Entregas pendientes de recepción: <strong>{{ entregasPendientes().length }}</strong></span>
+    @if (puedeEntregar()) {
+      <button type="button" class="primario" (click)="abrirNuevaEntrega()">Registrar entrega de turno</button>
+    }
+  </div>
+
+  @if (formularioEntregaAbierto()) {
+    <form class="panel" [formGroup]="formEntrega" (ngSubmit)="guardarEntrega()">
+      <h2>Entrega de turno</h2>
+      <div class="campos">
+        <label>Turno que entregás
+          <select formControlName="turnoEntregado">
+            @for (turno of turnos; track turno) { <option [value]="turno">{{ turno }}</option> }
+          </select>
+        </label>
+        <label>Turno que recibe
+          <select formControlName="turnoRecibido">
+            @for (turno of turnos; track turno) { <option [value]="turno">{{ turno }}</option> }
+          </select>
+        </label>
+        <label class="ancho">Resumen para el turno entrante<textarea formControlName="resumen" rows="3"></textarea></label>
+        <label class="ancho">Tareas pendientes (una por línea)<textarea formControlName="tareasTexto" rows="3"></textarea></label>
+        <label class="ancho">Observaciones de la entrega<textarea formControlName="observacionesEntrega" rows="2"></textarea></label>
+      </div>
+      <div class="acciones">
+        <button type="button" (click)="formularioEntregaAbierto.set(false)">Cancelar</button>
+        <button type="submit" class="primario" [disabled]="guardando()">Guardar entrega</button>
+      </div>
+    </form>
+  }
+
+  @if (recepcionId()) {
+    <form class="panel recepcion" [formGroup]="formRecepcion" (ngSubmit)="guardarRecepcion()">
+      <h2>Recepción del turno</h2>
+      <p class="ayuda">Novedades abiertas al momento de la recepción:</p>
+      <ul class="novedades-abiertas">
+        @for (novedad of novedadesAbiertas(); track novedad.id) {
+          <li><strong>{{ novedad.titulo }}</strong> · {{ novedad.estado }} · {{ novedad.autorNombre }}</li>
+        } @empty {
+          <li>No hay novedades pendientes ni en seguimiento.</li>
+        }
+      </ul>
+      <div class="campos">
+        <label class="ancho">Tareas pendientes confirmadas (una por línea)<textarea formControlName="tareasTexto" rows="3"></textarea></label>
+        <label class="ancho">Observaciones de recepción<textarea formControlName="observacionesRecepcion" rows="2"></textarea></label>
+      </div>
+      <div class="acciones">
+        <button type="button" (click)="recepcionId.set('')">Cancelar</button>
+        <button type="submit" class="primario" [disabled]="guardando()">Confirmar recepción</button>
+      </div>
+    </form>
+  }
+
+  <div class="tabla">
+    <app-state-view [cargando]="cargando()" [error]="''" [vacio]="entregas().length === 0"></app-state-view>
+    @if (!cargando() && entregas().length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Turnos</th><th>Entregó</th><th>Resumen</th>
+            <th>Tareas pendientes</th><th>Recibió</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entrega of entregas(); track entrega.id) {
+            <tr>
+              <td>{{ entrega.fecha }}<small>{{ entrega.entregadoEn }}</small></td>
+              <td>{{ entrega.turnoEntregado }} → {{ entrega.turnoRecibido }}</td>
+              <td>{{ entrega.entregadoNombre }}</td>
+              <td class="texto">{{ entrega.resumen }}</td>
+              <td class="texto">
+                @for (tarea of entrega.tareasPendientes; track tarea) { <span class="tarea">{{ tarea }}</span> }
+                @if (!entrega.tareasPendientes.length) { <span>—</span> }
+              </td>
+              <td>
+                @if (entrega.confirmada) {
+                  {{ entrega.recibidoNombre }}<small>{{ entrega.recibidoEn }}</small>
+                } @else { <span>Pendiente</span> }
+              </td>
+              <td>
+                <span class="chip" [class.resuelta]="entrega.confirmada"
+                      [class.seguimiento]="!entrega.confirmada">{{ entrega.confirmada ? 'Recibida' : 'Pendiente' }}</span>
+              </td>
+              <td>
+                @if (puedeRecibir() && !entrega.confirmada) {
+                  <button type="button" (click)="abrirRecepcion(entrega)">Confirmar recepción</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}

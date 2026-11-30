@@ -53,6 +53,7 @@ export class Configuracion implements OnInit {
   readonly email = computed(() => this.branding.datos().email);
   readonly direccion = computed(() => this.branding.datos().direccion);
   readonly contacto = computed(() => this.branding.datos().contacto);
+  readonly nombreCompletoAdministrador = computed(() => this.branding.datos().nombreCompletoAdministrador);
 
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
@@ -79,6 +80,8 @@ export class Configuracion implements OnInit {
       contacto: [''],
       logoUrl: [''],
       logoPath: [''],
+      portalFamiliaresHabilitado: [false],
+      nombreCompletoAdministrador: [''],
     });
 
     this.configService.obtener()

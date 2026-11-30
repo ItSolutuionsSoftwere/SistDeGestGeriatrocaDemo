@@ -1,14 +1,16 @@
 import { Permiso } from '../permissions/permisos';
 
-export type Rol = 'Administrador' | 'Profesional' | 'Cuidador' | 'Administrativo';
+export type Rol = 'Administrador' | 'Profesional' | 'Cuidador' | 'Administrativo' | 'Familiar';
 
-export const ROLES: readonly Rol[] = ['Administrador', 'Profesional', 'Cuidador', 'Administrativo'];
+export const ROLES: readonly Rol[] = ['Administrador', 'Profesional', 'Cuidador', 'Administrativo', 'Familiar'];
 
 /** Datos de la sesión. Nunca se usa localStorage como autoridad de permisos. */
 export interface UsuarioSesion {
   uid: string;
   nombre: string;
   email: string;
+  /** Alias de ingreso sin @; el proveedor Firebase usa `email` internamente. */
+  usuario: string;
   residenciaId: string;
   rol: Rol;
   permisos: Permiso[];

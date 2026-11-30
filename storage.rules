@@ -3,20 +3,48 @@ rules_version = '2';
 // Las rutas empiezan con el residenciaId para poder aislar los archivos por residencia.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /residencias/{residenciaId}/{fileName=**} {
-      function logueado() { return request.auth != null; }
-      function esDeMiResidencia() {
-        return logueado()
-          && request.auth.token.activo == true
-          && request.auth.token.residenciaId == residenciaId;
-      }
+    function logueado() {
+      return request.auth != null;
+    }
 
-      allow read: if esDeMiResidencia();
-      // Subir/reemplazar: cualquier miembro activo de la residencia.
-      // Borrar: solo administrador, y nunca se permite sobreescribir otra residencia porque la ruta la fija el claim.
-      allow write: if esDeMiResidencia()
+    function esDeMiResidencia(resId) {
+      return logueado()
+             && request.auth.token.activo == true
+             && request.auth.token.residenciaId == resId
+             && request.auth.token.rol != 'Familiar';
+    }
+
+    // Adjuntos del libro de novedades: imágenes o PDF de hasta 10 MB.
+    // El path lo construye el servicio con el claim de la sesión, nunca con un dato del formulario.
+    match /residencias/{residenciaId}/novedades/{novedadId}/{fileName} {
+      allow read: if esDeMiResidencia(residenciaId);
+      allow write: if esDeMiResidencia(residenciaId)
+                   && request.resource != null
+                   && request.resource.size > 0
+                   && request.resource.size < 10 * 1024 * 1024
+                   && (request.resource.contentType.matches('image/.*')
+                       || request.resource.contentType == 'application/pdf');
+    }
+
+    // Documentación administrativa: imágenes o PDF de hasta 10 MB por documento.
+    match /residencias/{residenciaId}/documentos/{documentoId}/{fileName} {
+      allow read: if esDeMiResidencia(residenciaId);
+      allow write: if esDeMiResidencia(residenciaId)
+                   && request.resource != null
+                   && request.resource.size > 0
+                   && request.resource.size < 10 * 1024 * 1024
+                   && (request.resource.contentType.matches('image/.*')
+                       || request.resource.contentType == 'application/pdf');
+    }
+
+    // Resto de archivos (logo institucional): solo imágenes de hasta 5 MB.
+    // Borrar: solo administrador, y nunca se permite sobreescribir otra residencia porque la ruta la fija el claim.
+    match /residencias/{residenciaId}/{fileName=**} {
+      allow read: if esDeMiResidencia(residenciaId);
+      allow write: if esDeMiResidencia(residenciaId)
                    && (
-                     (request.resource != null && request.resource.size > 0
+                     (request.resource != null
+                      && request.resource.size > 0
                       && request.resource.size < 5 * 1024 * 1024
                       && request.resource.contentType.matches('image/.*'))
                      || (request.resource == null && request.auth.token.rol == 'Administrador')

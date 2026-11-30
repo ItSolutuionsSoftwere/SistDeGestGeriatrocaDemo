@@ -11,5 +11,6 @@
   "telefono": "",
   "email": "",
   "direccion": "",
-  "contacto": ""
+  "contacto": "",
+  "nombreCompletoAdministrador": ""
 }

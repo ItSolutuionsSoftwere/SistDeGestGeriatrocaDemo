@@ -1,6 +1,6 @@
 @if (!incrustado()) {
   <h1 class="titulo">Usuarios y permisos</h1>
-  <p class="subtitulo">Gestión de usuarios de la residencia. Los permisos se validan también en el servidor.</p>
+  <p class="subtitulo">Gestión de usuarios de la residencia. Los permisos se validan también en el servidor. El administrador puede cambiar nombre, usuario, email, contraseña, rol, permisos, activo, eliminar otros usuarios y cambiar su propio usuario/contraseña.</p>
 }
 
 <div class="barra">
@@ -26,18 +26,21 @@
       @if (f['nombre'].invalid && f['nombre'].touched) { <span class="error-campo">El nombre es requerido.</span> }
 
       <label>
-        Email
-        <input type="email" formControlName="email" autocomplete="email" [disabled]="!!editando()">
+        Usuario (para ingresar; puede no tener @)
+        <input type="text" formControlName="usuario" autocomplete="username">
+      </label>
+
+      <label>
+        Email / correo interno Firebase
+        <input type="email" formControlName="email" autocomplete="email">
       </label>
       @if (f['email'].invalid && f['email'].touched) { <span class="error-campo">Ingresá un email válido.</span> }
 
-      @if (!editando()) {
-        <label>
-          Contraseña (mínimo 8 caracteres)
-          <input type="password" formControlName="password" autocomplete="new-password">
-        </label>
-        @if (f['password'].invalid && f['password'].touched) { <span class="error-campo">Mínimo 8 caracteres.</span> }
-      }
+      <label>
+        Contraseña {{ editando() ? '(nueva, opcional, mínimo 8; vacío no cambia)' : '(mínimo 8 caracteres)' }}
+        <input type="password" formControlName="password" autocomplete="new-password">
+      </label>
+      @if (f['password'].invalid && f['password'].touched) { <span class="error-campo">Mínimo 8 caracteres.</span> }
 
       <label>
         Rol
@@ -100,6 +103,7 @@
                 <button type="button" class="enlace" (click)="pedirCambioEstado(usuario)">
                   {{ usuario.activo ? 'Desactivar' : 'Activar' }}
                 </button>
+                <button type="button" class="enlace peligro" (click)="pedirEliminar(usuario)">Eliminar</button>
               }
             </td>
           </tr>
@@ -116,4 +120,13 @@
   [textoConfirmar]="confirmando()?.activo ? 'Desactivar' : 'Activar'"
   (confirmar)="confirmarCambioEstado()"
   (cancelar)="confirmando.set(null)">
+</app-confirm-dialog>
+
+<app-confirm-dialog
+  [abierto]="!!confirmandoEliminacion()"
+  titulo="Eliminar usuario"
+  [mensaje]="'¿Eliminar definitivamente ' + (confirmandoEliminacion()?.nombre || '') + '? Se revocará acceso y se borrará perfil; el historial de auditoría no se elimina.'"
+  textoConfirmar="Eliminar"
+  (confirmar)="confirmarEliminacion()"
+  (cancelar)="confirmandoEliminacion.set(null)">
 </app-confirm-dialog>

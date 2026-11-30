@@ -1,0 +1,37 @@
+<h1 class="titulo">Auditoría y trazabilidad</h1>
+<p class="subtitulo">Registro server-side de operaciones importantes. Solo administradores autorizados pueden leer; nadie puede modificar ni eliminar estos eventos.</p>
+
+<form class="filtros" [formGroup]="form" (ngSubmit)="$event.preventDefault()">
+  <app-search-field [value]="texto()" (valueChange)="texto.set($event)" placeholder="Buscar usuario, acción, entidad o registro"></app-search-field>
+  <select formControlName="accion" aria-label="Acción"><option value="">Todas las acciones</option>@for (a of acciones(); track a) { <option [value]="a">{{ a }}</option> }</select>
+  <select formControlName="entidad" aria-label="Entidad"><option value="">Todas las entidades</option>@for (e of entidades(); track e) { <option [value]="e">{{ e }}</option> }</select>
+  <select formControlName="usuario" aria-label="Usuario"><option value="">Todos los usuarios</option>@for (u of usuarios(); track u) { <option [value]="u">{{ u }}</option> }</select>
+  <label>Desde<input type="date" formControlName="desde"></label>
+  <label>Hasta<input type="date" formControlName="hasta"></label>
+  <button type="button" (click)="limpiarFiltros()">Limpiar</button>
+  <button type="button" (click)="cargar()">Actualizar</button>
+</form>
+
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="''" [vacio]="filtrados().length === 0"></app-state-view>
+  @if (!cargando() && filtrados().length > 0) {
+    <table>
+      <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Registro afectado</th><th>Campos</th><th>Antes / después</th></tr></thead>
+      <tbody>
+        @for (e of filtrados(); track e.id) {
+          <tr>
+            <td>{{ fechaTexto(e) }}</td>
+            <td>{{ e.usuarioNombre || e.usuario }}<small>{{ e.usuarioEmail || e.usuario }}</small></td>
+            <td><span class="chip">{{ e.accion }}</span></td>
+            <td>{{ e.entidad }}</td>
+            <td>{{ e.referencia }}<small>{{ e.registroAfectado?.entidad }} · {{ e.registroAfectado?.id }}</small></td>
+            <td class="small">{{ e.camposModificados?.join(', ') || '—' }}</td>
+            <td class="small"><span>{{ resumen(e.antes) }}</span><span>{{ resumen(e.despues) }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

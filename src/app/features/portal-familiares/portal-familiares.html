@@ -1,0 +1,109 @@
+<div class="portal">
+  <header class="portal-header">
+    <div><strong>{{ infoInstitucional()['nombre'] || 'Residencia geriátrica' }}</strong><small>Portal de familiares</small></div>
+    <div class="derecha"><span>{{ usuarioNombre() }}</span><button type="button" (click)="cerrarSesion()">Salir</button>
+      <a routerLink="/login">Cambiar usuario</a></div>
+  </header>
+
+  <main class="portal-main">
+    <h1>Mi espacio familiar</h1>
+    <p class="subtitulo">Accedés únicamente a los residentes para los que la institución te autorizó. No se muestra información clínica ni privada sin autorización expresa y permisos específicos.</p>
+
+    @if (!habilitado()) { <p class="aviso">El portal de familiares está deshabilitado por la institución.</p> }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    <app-state-view [cargando]="cargando()" [error]="''" [vacio]="habilitado() && residentes().length === 0"></app-state-view>
+
+    @if (habilitado() && !cargando()) {
+      <section class="card">
+        <h2>Información institucional autorizada</h2>
+        <p>{{ infoInstitucional()['subtitulo'] || '—' }}</p>
+        <p><strong>Teléfono:</strong> {{ infoInstitucional()['telefono'] || '—' }} ·
+          <strong>Email:</strong> {{ infoInstitucional()['email'] || '—' }}</p>
+        <p><strong>Dirección:</strong> {{ infoInstitucional()['direccion'] || '—' }}</p>
+        <p><strong>Contacto:</strong> {{ infoInstitucional()['contacto'] || '—' }}</p>
+      </section>
+
+      @if (residentes().length > 1) {
+        <label class="residente-select">Residente
+          <select [value]="residenteSeleccionado()" (change)="seleccionarResidente($any($event.target).value)">
+            @for (r of residentes(); track r.residenteId) { <option [value]="r.residenteId">{{ r.nombreCompleto }}</option> }
+          </select>
+        </label>
+      }
+
+      @if (residente(); as r) {
+        <section class="card">
+          <h2>Residente autorizado</h2>
+          <p><strong>{{ r.nombreCompleto }}</strong> · {{ r.estado }}</p>
+          <p>{{ r.infoAutorizada || 'Información institucional autorizada.' }}</p>
+          <small>Permisos: {{ permisosActuales().join(', ') }}</small>
+        </section>
+
+        @if (puede('documentos.autorizados')) {
+          <section class="card"><h2>Documentación autorizada</h2>
+            <app-state-view [cargando]="false" [error]="''" [vacio]="documentos().length === 0"></app-state-view>
+            <ul>@for (d of documentos(); track d.id) { <li><strong>{{ d.titulo }}</strong> · {{ d.tipoDocumento }}<span>{{ d.contenidoAutorizado }}</span></li> }</ul>
+            <small>Solo documentación publicada expresamente por la institución. No hay acceso a documentos clínicos ni privados.</small>
+          </section>
+        }
+
+        @if (puede('visitas.solicitar') || puede('visitas.consultar')) {
+          <section class="card"><h2>Visitas</h2>
+            @if (puede('visitas.consultar')) {
+              <app-state-view [cargando]="false" [error]="''" [vacio]="visitas().length === 0"></app-state-view>
+              <ul>@for (v of visitas(); track v.id) {
+                <li><strong>{{ v.fecha }} {{ v.horaInicio }}–{{ v.horaFin }}</strong> · {{ v.estado }}<span>{{ v.respuesta || v.motivo }}</span></li>
+              }</ul>
+            }
+            @if (puede('visitas.solicitar')) {
+              <form [formGroup]="formVisita" (ngSubmit)="solicitarVisita()" class="form-grid">
+                <h3>Solicitar visita</h3>
+                <label>Fecha<input type="date" formControlName="fecha"></label>
+                <label>Desde<input type="time" formControlName="horaInicio"></label>
+                <label>Hasta<input type="time" formControlName="horaFin"></label>
+                <label class="ancho">Motivo<textarea formControlName="motivo" rows="2"></textarea></label>
+                <button type="submit" [disabled]="guardando()">Enviar solicitud</button>
+              </form>
+            }
+          </section>
+        }
+
+        @if (puede('comunicaciones')) {
+          <section class="card"><h2>Comunicaciones con la residencia</h2>
+            <app-state-view [cargando]="false" [error]="''" [vacio]="comunicaciones().length === 0"></app-state-view>
+            <ul>@for (c of comunicaciones(); track c.id) { <li><strong>{{ c.asunto }}</strong> · {{ c.origen }}<span>{{ c.mensaje }}</span></li> }</ul>
+            <form [formGroup]="formMensaje" (ngSubmit)="enviarMensaje()" class="form-grid">
+              <label>Asunto<input type="text" formControlName="asunto"></label>
+              <label class="ancho">Mensaje<textarea formControlName="mensaje" rows="2"></textarea></label>
+              <button type="submit" [disabled]="guardando()">Enviar</button>
+            </form>
+          </section>
+        }
+
+        @if (puede('notificaciones')) {
+          <section class="card"><h2>Notificaciones institucionales</h2>
+            <app-state-view [cargando]="false" [error]="''" [vacio]="notificaciones().length === 0"></app-state-view>
+            <ul>@for (n of notificaciones(); track n.id) {
+              <li><strong>{{ n.titulo }}</strong> · {{ n.createdAt }}<span>{{ n.mensaje }}</span>
+                @if (!n.leida) { <button type="button" (click)="marcarLeida(n)">Marcar leída</button> }
+              </li>
+            }</ul>
+          </section>
+        }
+
+        @if (puede('tramites.administrativos')) {
+          <section class="card"><h2>Solicitudes y consultas administrativas</h2>
+            <app-state-view [cargando]="false" [error]="''" [vacio]="tramites().length === 0"></app-state-view>
+            <ul>@for (t of tramites(); track t.id) { <li><strong>{{ t.asunto }}</strong> · {{ t.estado }}<span>{{ t.respuesta || t.mensaje }}</span></li> }</ul>
+            <form [formGroup]="formTramite" (ngSubmit)="crearTramite()" class="form-grid">
+              <label>Tipo<input type="text" formControlName="tipo"></label>
+              <label>Asunto<input type="text" formControlName="asunto"></label>
+              <label class="ancho">Consulta<textarea formControlName="mensaje" rows="2"></textarea></label>
+              <button type="submit" [disabled]="guardando()">Registrar</button>
+            </form>
+          </section>
+        }
+      }
+    }
+  </main>
+</div>

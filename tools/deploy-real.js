@@ -1,11 +1,10 @@
-// Despliegue real en Firebase usando un service account.
-// No siembra ni sobrescribe datos de Firestore: solo rules, Functions, Hosting y usuarios demo.
+// Producción final segura. NO crea usuarios demo. NO publica sin autorización explícita.
+// Requiere backup verificado + CONFIRM_PRODUCTION + CONFIRM_BACKUP_VERIFIED.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const RAIZ = path.resolve(__dirname, '..');
 const { JWT } = require(path.join(RAIZ, 'functions/node_modules/google-auth-library'));
-const admin = require(path.join(RAIZ, 'functions/node_modules/firebase-admin'));
 
 const saPath = process.argv[2] || process.env.SA_PATH;
 if (!saPath || !fs.existsSync(saPath)) {
@@ -20,17 +19,30 @@ if (!projectId) {
   process.exit(1);
 }
 
+// Doble confirmación explícita: no desplegar a producción por accidente.
+if (process.env.CONFIRM_PRODUCTION !== projectId) {
+  console.error(`Falta CONFIRM_PRODUCTION=${projectId}. No se publica.`);
+  process.exit(1);
+}
+
+// Backup verificado antes de tocar producción.
+const backupDir = process.env.BACKUPS_DIR || '';
+const firestoreBackup = process.env.FIRESTORE_BACKUP || path.join(backupDir, 'firestore');
+const storageBackup = process.env.STORAGE_BACKUP || path.join(backupDir, 'storage');
+const authBackup = process.env.AUTH_BACKUP || path.join(backupDir, 'auth');
+const backupsOk = fs.existsSync(firestoreBackup) && fs.existsSync(storageBackup) && fs.existsSync(authBackup);
+if (!backupsOk || process.env.CONFIRM_BACKUP_VERIFIED !== '1') {
+  console.error('Falta backup verificado. Definí FIRESTORE_BACKUP, STORAGE_BACKUP, AUTH_BACKUP (existentes) y CONFIRM_BACKUP_VERIFIED=1.');
+  console.error('Ver docs/RESPALDOS_Y_RESTAURACION.md. No se publica.');
+  process.exit(1);
+}
+
 function ejecutar(comando, args, opciones = {}) {
   const resultado = spawnSync(comando, args, {
-    cwd: RAIZ,
-    shell: true,
-    encoding: 'utf8',
-    env: { ...process.env, ...opciones.env },
-    maxBuffer: 20 * 1024 * 1024,
+    cwd: RAIZ, shell: true, encoding: 'utf8', env: { ...process.env, ...opciones.env }, maxBuffer: 20 * 1024 * 1024,
   });
   if (resultado.status !== 0) {
-    console.error(resultado.stdout || '');
-    console.error(resultado.stderr || '');
+    console.error(resultado.stdout || ''); console.error(resultado.stderr || '');
     throw new Error(`Falló: ${comando} ${args.join(' ')}`);
   }
   return resultado.stdout;
@@ -38,12 +50,8 @@ function ejecutar(comando, args, opciones = {}) {
 
 async function tokenGoogle() {
   const cliente = new JWT({
-    email: sa.client_email,
-    key: sa.private_key,
-    scopes: [
-      'https://www.googleapis.com/auth/cloud-platform',
-      'https://www.googleapis.com/auth/firebase.readonly',
-    ],
+    email: sa.client_email, key: sa.private_key,
+    scopes: ['https://www.googleapis.com/auth/cloud-platform', 'https://www.googleapis.com/auth/firebase.readonly'],
   });
   const token = await cliente.getAccessToken();
   return token.token || token;
@@ -58,23 +66,20 @@ async function obtenerConfigWeb(token) {
   let app = (datos.webApps || [])[0];
   if (!app) {
     const creada = await fetch(base, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ displayName: 'geriatrico-web' }),
     });
     if (!creada.ok) throw new Error(`No se pudo crear web app: ${creada.status}`);
     app = await creada.json();
   }
-  const configResp = await fetch(`${base}/${app.appId}/config`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const configResp = await fetch(`${base}/${app.appId}/config`, { headers: { Authorization: `Bearer ${token}` } });
   if (!configResp.ok) throw new Error(`No se pudo leer config web: ${configResp.status}`);
   return configResp.json();
 }
 
 function escribirEnvironment(config) {
   const destino = path.join(RAIZ, 'src/environments/environment.production.ts');
-  const contenido = `// Generado por tools/deploy-real.js para el proyecto ${projectId}.
+  const contenido = `// PRODUCTO FINAL. Generado por tools/deploy-real.js para ${projectId}. No contiene service account.
 export const environment = {
   production: true,
   useEmulators: false,
@@ -89,50 +94,7 @@ export const environment = {
 };
 `;
   fs.writeFileSync(destino, contenido);
-  console.log('Environment de producción escrito:', destino);
-}
-
-async function crearUsuariosDemo() {
-  admin.initializeApp({
-    credential: admin.credential.cert(sa),
-    projectId,
-  });
-  const auth = admin.auth();
-  const usuarios = [
-    {
-      email: 'demo@geriatrico.test',
-      password: 'Demo1234!',
-      claims: { residenciaId: 'residencia-demo', rol: 'Administrador', activo: true, permisos: [] },
-    },
-    {
-      email: 'it@geriatrico.test',
-      password: 'Demo1234!',
-      claims: {
-        residenciaId: 'residencia-demo', rol: 'Administrador', activo: true,
-        permisos: [], itSolutions: true,
-      },
-    },
-    {
-      email: 'desarrollador@geriatrico.test',
-      password: 'DemoDev2026!',
-      claims: {
-        residenciaId: 'residencia-demo', rol: 'Administrador', activo: true,
-        permisos: [], itSolutions: true, desarrollador: true,
-      },
-    },
-  ];
-  for (const u of usuarios) {
-    let usuario;
-    try {
-      usuario = await auth.getUserByEmail(u.email);
-    } catch {
-      usuario = await auth.createUser({ email: u.email, password: u.password, displayName: u.email });
-    }
-    await auth.setCustomUserClaims(usuario.uid, u.claims);
-    await auth.revokeRefreshTokens(usuario.uid);
-    console.log(`Usuario listo: ${u.email}`);
-  }
-  console.log('Credencial final: cliente-demo / DemoFinal2026! (si no existe, crearla desde Control interno)');
+  console.log('Environment de producción final escrito:', destino);
 }
 
 (async () => {
@@ -141,20 +103,16 @@ async function crearUsuariosDemo() {
   const config = await obtenerConfigWeb(token);
   escribirEnvironment(config);
 
-  console.log('Build de producción…');
+  ejecutar('npm', ['test', '--', '--watch=false']);
   ejecutar('npm', ['run', 'build']);
-
-  console.log('Deploy de reglas, Functions y Hosting…');
+  ejecutar('npm', ['audit', '--audit-level=high']);
+  ejecutar('npm', ['--prefix', 'functions', 'run', 'build']);
+  ejecutar('npm', ['run', 'check:final']);
   ejecutar('npx', [
     '--yes', 'firebase-tools@14', 'deploy',
-    '--only', 'firestore:rules,storage,functions,hosting',
-    '--project', projectId,
-    '--non-interactive',
+    '--only', 'firestore:rules,firestore:indexes,storage,functions,hosting',
+    '--project', projectId, '--non-interactive',
   ], { env: { GOOGLE_APPLICATION_CREDENTIALS: saPath } });
 
-  await crearUsuariosDemo();
-  console.log('LISTO. URL: https://' + projectId + '.web.app');
-})().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+  console.log('PUBLICADO CON AUTORIZACIÓN EXPLÍCITA. No se crearon usuarios demo. URL: https://' + projectId + '.web.app');
+})().catch((error) => { console.error(error); process.exit(1); });

@@ -3,7 +3,7 @@
   <div class="bienvenida-texto">
     <p class="saludo">{{ saludoCompleto() }}</p>
     <strong class="nombre-sistema">{{ nombreSistema() }}</strong>
-    <p class="detalle">{{ usuario()?.nombre }} · Resumen operativo · {{ fecha() }}</p>
+    <p class="detalle">{{ usuario()?.nombre }} · {{ rol() || 'Resumen operativo' }} · {{ fecha() }}</p>
     <p class="version-sistema">Versión {{ versionSistema }} · {{ fechaVersionSistema }}</p>
   </div>
   <div class="reloj">
@@ -18,89 +18,138 @@
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else {
+  <section class="filtros" aria-label="Filtros del panel">
+    <div class="vistas" aria-label="Período">
+      @for (p of ['hoy','semana','mes','todo']; track p) {
+        <button type="button" [class.activa]="periodo() === p" (click)="periodo.set($any(p))">{{ p }}</button>
+      }
+    </div>
+    @if (sectores().length > 1) {
+      <label>Sector / habitación
+        <select [value]="sectorFiltro()" (change)="sectorFiltro.set($any($event.target).value)">
+          <option value="">Todos</option>
+          @for (s of sectores(); track s.id) { <option [value]="s.id">{{ s.nombre }}</option> }
+        </select>
+      </label>
+    }
+    <button type="button" class="recargar" (click)="cargar()">Actualizar datos</button>
+  </section>
+
   <section class="tarjetas">
     @if (verResidentes()) {
-      <article class="tarjeta">
-        <span class="material-symbols-outlined">groups</span>
-        <h2>Residentes activos</h2>
-        <p class="dato">{{ activos() }}</p>
-        <a routerLink="/residentes" class="enlace">Ver residentes</a>
-      </article>
+      <article class="tarjeta"><span class="material-symbols-outlined">groups</span><h2>Residentes activos</h2>
+        <p class="dato">{{ activos() }}</p><a routerLink="/residentes" class="enlace">Ver residentes</a></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">person_add</span><h2>Ingresos recientes</h2>
+        <p class="dato">{{ ingresosRecientes() }}</p><small>Período: {{ periodo() }}</small></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">logout</span><h2>Egresos recientes</h2>
+        <p class="dato">{{ egresosRecientes() }}</p><small>Período: {{ periodo() }}</small></article>
     }
-
     @if (verHabitaciones()) {
-      <article class="tarjeta">
-        <span class="material-symbols-outlined">bed</span>
-        <h2>Ocupación de camas</h2>
-        <p class="dato">{{ porcentajeOcupacion() }}%</p>
-        <small>{{ ocupadas() }} de {{ totalCamas() }} camas ocupadas</small>
-        <a routerLink="/habitaciones" class="enlace">Ver habitaciones</a>
-      </article>
+      <article class="tarjeta"><span class="material-symbols-outlined">bed</span><h2>Ocupación de camas</h2>
+        <p class="dato">{{ porcentajeOcupacion() }}%</p><small>{{ ocupadas() }} de {{ totalCamas() }} ocupadas</small>
+        <a routerLink="/habitaciones" class="enlace">Ver habitaciones</a></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">check_circle</span><h2>Camas disponibles</h2>
+        <p class="dato">{{ camasDisponibles() }}</p></article>
     }
-
     @if (verAdministracion()) {
-      <article class="tarjeta">
-        <span class="material-symbols-outlined">payments</span>
-        <h2>Saldo pendiente</h2>
-        <p class="dato">{{ monto(saldoPendiente()) }}</p>
-        <small>{{ cargosPendientes() }} cargos pendientes</small>
-        <a routerLink="/administracion" class="enlace">Ver administración</a>
-      </article>
+      <article class="tarjeta"><span class="material-symbols-outlined">payments</span><h2>Saldo pendiente</h2>
+        <p class="dato">{{ monto(saldoPendiente()) }}</p><small>{{ cargosPendientes() }} cargos pendientes</small>
+        <a routerLink="/administracion" class="enlace">Ver administración</a></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">trending_up</span><h2>Ingresos económicos</h2>
+        <p class="dato">{{ monto(ingresosEconomicos()) }}</p><small>Pagos aplicados en el período</small></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">trending_down</span><h2>Egresos económicos</h2>
+        <p class="dato">{{ monto(egresosEconomicos()) }}</p><small>Cargos no anulados en el período</small></article>
     }
-
     @if (verCuidados()) {
-      <article class="tarjeta">
-        <span class="material-symbols-outlined">monitoring</span>
-        <h2>Cuidados de hoy</h2>
-        <p class="dato">{{ cuidadosHoy() }}</p>
-        <a routerLink="/cuidados" class="enlace">Ver cuidados</a>
+      <article class="tarjeta"><span class="material-symbols-outlined">monitoring</span><h2>Cuidados de hoy</h2>
+        <p class="dato">{{ cuidadosHoy() }}</p><a routerLink="/cuidados" class="enlace">Ver cuidados</a></article>
+    }
+    @if (verMedicamentos()) {
+      <article class="tarjeta"><span class="material-symbols-outlined">medication</span><h2>Indicaciones activas</h2>
+        <p class="dato">{{ indicacionesActivas() }}</p><small>{{ administracionesHoy() }} administraciones hoy</small>
+        <a routerLink="/medicamentos" class="enlace">Ver medicamentos</a></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">medication_liquid</span><h2>Medicación pendiente hoy</h2>
+        <p class="dato">{{ medicacionPendienteHoy() }}</p><small>Horarios sin administración registrada</small></article>
+    }
+    @if (verPersonal()) {
+      <article class="tarjeta"><span class="material-symbols-outlined">badge</span><h2>Personal activo</h2>
+        <p class="dato">{{ personalActivo() }}</p><a routerLink="/personal" class="enlace">Ver personal</a></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">schedule</span><h2>Turnos actuales</h2>
+        <p class="dato">{{ turnosActuales() }}</p></article>
+    }
+    @if (verIncidentes()) {
+      <article class="tarjeta"><span class="material-symbols-outlined">warning</span><h2>Incidentes abiertos</h2>
+        <p class="dato">{{ incidentesAbiertos() }}</p><a routerLink="/incidentes" class="enlace">Ver incidentes</a></article>
+    }
+    @if (verAgenda()) {
+      <article class="tarjeta"><span class="material-symbols-outlined">event_available</span><h2>Controles pendientes</h2>
+        <p class="dato">{{ controlesPendientes() }}</p><a routerLink="/agenda" class="enlace">Ver agenda</a></article>
+      <article class="tarjeta"><span class="material-symbols-outlined">stethoscope</span><h2>Consultas médicas próximas</h2>
+        <p class="dato">{{ consultasProximas() }}</p></article>
+    }
+    @if (verPortalAdmin()) {
+      <article class="tarjeta"><span class="material-symbols-outlined">diversity_3</span><h2>Visitas programadas</h2>
+        <p class="dato">{{ visitasProgramadas() }}</p></article>
+    }
+    @if (verDocumentos()) {
+      <article class="tarjeta"><span class="material-symbols-outlined">folder_off"></span><h2>Documentación vencida</h2>
+        <p class="dato">{{ documentosVencidos() }}</p><a routerLink="/documentos" class="enlace">Ver documental</a></article>
+    }
+  </section>
+
+  <section class="graficos" aria-label="Gráficos y estadísticas">
+    @if (verHabitaciones()) {
+      <article class="grafico"><h2>Ocupación por estado</h2>
+        @for (item of graficoOcupacion(); track item.label) {
+          <div class="barra-grafica"><span class="etiqueta">{{ item.label }}</span>
+            <span class="track"><span class="fill" [style.width.%]="item.value / maximo(graficoOcupacion()) * 100"></span></span>
+            <strong>{{ item.value }}</strong></div>
+        }
       </article>
     }
-
-    @if (verMedicamentos()) {
-      <article class="tarjeta">
-        <span class="material-symbols-outlined">medication</span>
-        <h2>Indicaciones activas</h2>
-        <p class="dato">{{ indicacionesActivas() }}</p>
-        <small>{{ administracionesHoy() }} administraciones registradas hoy</small>
-        <a routerLink="/medicamentos" class="enlace">Ver medicamentos</a>
+    @if (verPersonal()) {
+      <article class="grafico"><h2>Personal activo por rol</h2>
+        @for (item of graficoPersonal(); track item.label) {
+          <div class="barra-grafica"><span class="etiqueta">{{ item.label }}</span>
+            <span class="track"><span class="fill" [style.width.%]="item.value / maximo(graficoPersonal()) * 100"></span></span>
+            <strong>{{ item.value }}</strong></div>
+        } @empty { <p class="estado">Sin personal.</p> }
+      </article>
+      <article class="grafico"><h2>Turnos actuales</h2>
+        @for (item of graficoTurnos(); track item.label) {
+          <div class="barra-grafica"><span class="etiqueta">{{ item.label }}</span>
+            <span class="track"><span class="fill" [style.width.%]="item.value / maximo(graficoTurnos()) * 100"></span></span>
+            <strong>{{ item.value }}</strong></div>
+        }
+      </article>
+    }
+    @if (verIncidentes()) {
+      <article class="grafico"><h2>Incidentes por estado</h2>
+        @for (item of graficoIncidencias(); track item.label) {
+          <div class="barra-grafica"><span class="etiqueta">{{ item.label }}</span>
+            <span class="track"><span class="fill" [style.width.%]="item.value / maximo(graficoIncidencias()) * 100"></span></span>
+            <strong>{{ item.value }}</strong></div>
+        } @empty { <p class="estado">Sin incidentes.</p> }
       </article>
     }
   </section>
 
   <section class="listados">
     @if (verCuidados()) {
-      <article>
-        <h2>Últimos cuidados</h2>
-        @if (ultimosCuidados().length === 0) {
-          <p class="estado">Sin registros todavía.</p>
-        } @else {
-          <ul>
-            @for (registro of ultimosCuidados(); track registro.id) {
-              <li>
-                <strong>{{ registro.residenteNombre }}</strong>
-                <span>{{ registro.tipo }} · {{ registro.fecha }}</span>
-              </li>
-            }
-          </ul>
+      <article><h2>Últimos cuidados</h2>
+        @if (ultimosCuidados().length === 0) { <p class="estado">Sin registros todavía.</p> } @else {
+          <ul>@for (registro of ultimosCuidados(); track registro.id) {
+            <li><strong>{{ registro.residenteNombre }}</strong><span>{{ registro.tipo }} · {{ registro.fecha }}</span></li>
+          }</ul>
         }
       </article>
     }
-
     @if (verAdministracion()) {
-      <article>
-        <h2>Últimos movimientos</h2>
-        @if (ultimosMovimientos().length === 0) {
-          <p class="estado">Sin movimientos todavía.</p>
-        } @else {
-          <ul>
-            @for (movimiento of ultimosMovimientos(); track movimiento.id) {
-              <li>
-                <strong>{{ movimiento.residenteNombre }}</strong>
-                <span>{{ movimiento.tipo }} · {{ monto(movimiento.monto) }} · {{ movimiento.fecha }}</span>
-              </li>
-            }
-          </ul>
+      <article><h2>Últimos movimientos</h2>
+        @if (ultimosMovimientos().length === 0) { <p class="estado">Sin movimientos todavía.</p> } @else {
+          <ul>@for (movimiento of ultimosMovimientos(); track movimiento.id) {
+            <li><strong>{{ movimiento.residenteNombre }}</strong><span>{{ movimiento.tipo }} · {{ monto(movimiento.monto) }} · {{ movimiento.fecha }}</span></li>
+          }</ul>
         }
       </article>
     }
@@ -108,7 +157,11 @@
 
   <section class="accesos">
     <h2>Accesos rápidos</h2>
-    <a routerLink="/informes" class="boton">Ver informes básicos</a>
-    <a routerLink="/configuracion" class="boton">Configuración</a>
+    @if (auth.tienePermiso('reportes.ver')) { <a routerLink="/informes" class="boton">Ver informes</a> }
+    @if (verIncidentes()) { <a routerLink="/incidentes" class="boton">Incidentes</a> }
+    @if (verAgenda()) { <a routerLink="/agenda" class="boton">Agenda</a> }
+    @if (verDocumentos()) { <a routerLink="/documentos" class="boton">Documental</a> }
+    @if (auth.tienePermiso('configuracion.ver')) { <a routerLink="/configuracion" class="boton">Configuración</a> }
+    @if (verPortalAdmin()) { <a routerLink="/portal-familiares-autorizaciones" class="boton">Familiares</a> }
   </section>
 }

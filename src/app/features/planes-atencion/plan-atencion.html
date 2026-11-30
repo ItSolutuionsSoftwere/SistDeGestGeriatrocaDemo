@@ -1,0 +1,81 @@
+<h1 class="titulo">Planes individuales de atención</h1>
+<p class="subtitulo">{{ disclaimer }}</p>
+
+<div class="barra">
+  <app-search-field [value]="texto()" (valueChange)="texto.set($event)" placeholder="Buscar residente, plan o profesional"></app-search-field>
+  @if (puedeGestionar()) { <button type="button" class="primario" (click)="abrirNuevo()">Nuevo plan</button> }
+</div>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+@if (formularioAbierto()) {
+  <form class="panel" [formGroup]="form" (ngSubmit)="guardar()">
+    <h2>Nuevo plan de atención</h2>
+    <div class="campos">
+      <label>Residente
+        <select formControlName="residenteId"><option value="">Seleccionar…</option>
+          @for (r of residentes(); track r.id) { <option [value]="r.id">{{ r.apellido }}, {{ r.nombre }}</option> }
+        </select>
+      </label>
+      <label>Título<input type="text" formControlName="titulo"></label>
+      <label>Profesional responsable
+        <select formControlName="profesionalResponsableUid"><option value="">Seleccionar…</option>
+          @for (p of profesionales(); track p.id) { <option [value]="p.id">{{ p.apellido }}, {{ p.nombre }} · {{ p.rolInterno }}</option> }
+        </select>
+      </label>
+      <label>Frecuencia de controles<input type="text" formControlName="frecuenciaControles" placeholder="Diaria, semanal, mensual…"></label>
+      <label>Fecha de revisión<input type="date" formControlName="fechaRevision"></label>
+      <label>Fecha de inicio<input type="date" formControlName="fechaInicio"></label>
+      <label class="ancho">Objetivos (uno por línea)<textarea formControlName="objetivosTexto" rows="3"></textarea></label>
+      <label class="ancho">Actividades de asistencia (una por línea)<textarea formControlName="actividadesTexto" rows="3"></textarea></label>
+      <label class="ancho">Observaciones<textarea formControlName="observaciones" rows="2"></textarea></label>
+      <label class="ancho">Seguimiento<textarea formControlName="seguimiento" rows="2"></textarea></label>
+    </div>
+    <p class="ayuda">No se generan diagnósticos ni tratamientos. El profesional responsable define y valida el contenido.</p>
+    <div class="acciones"><button type="button" (click)="formularioAbierto.set(false)">Cancelar</button><button type="submit" class="primario" [disabled]="guardando()">Guardar plan</button></div>
+  </form>
+}
+
+<div class="tabla">
+  <app-state-view [cargando]="cargando()" [error]="''" [vacio]="filtrados().length === 0"></app-state-view>
+  @if (!cargando() && filtrados().length > 0) {
+    <table><thead><tr><th>Residente</th><th>Plan</th><th>Profesional</th><th>Frecuencia</th><th>Revisión</th><th>Estado</th><th>Cumplimiento</th><th>Acción</th></tr></thead>
+      <tbody>@for (p of filtrados(); track p.id) {
+        <tr [class.seleccionada]="p.id === seleccionadoId()">
+          <td>{{ p.residenteNombre }}</td><td><strong>{{ p.titulo }}</strong><small>v{{ p.numeroVersion }}</small></td>
+          <td>{{ p.profesionalResponsableNombre || '—' }}</td><td>{{ p.frecuenciaControles }}</td>
+          <td>{{ p.fechaRevision }}</td><td><span class="chip">{{ p.estado }}</span></td>
+          <td>{{ cumplimientoGeneral(p) }}</td><td><button type="button" (click)="verDetalle(p)">Ver plan</button></td>
+        </tr>
+      }</tbody></table>
+  }
+</div>
+
+@if (seleccionado(); as p) {
+  <section class="panel detalle">
+    <div class="detalle-cabecera"><div><h2>{{ p.titulo }}</h2><p>{{ p.residenteNombre }} · {{ p.estado }} · v{{ p.numeroVersion }}</p></div><button type="button" (click)="seleccionadoId.set('')">Cerrar</button></div>
+    <div class="resumen"><p><strong>Profesional responsable:</strong> {{ p.profesionalResponsableNombre }}</p>
+      <p><strong>Responsables:</strong> {{ p.responsables.map(r => r.nombre).join(', ') || '—' }}</p>
+      <p><strong>Frecuencia de controles:</strong> {{ p.frecuenciaControles }} · <strong>Revisión:</strong> {{ p.fechaRevision }}</p>
+      <p><strong>Observaciones:</strong> {{ p.observaciones || '—' }} · <strong>Seguimiento:</strong> {{ p.seguimiento || '—' }}</p>
+      @if (p.validadoPorNombre) { <p><strong>Validado por:</strong> {{ p.validadoPorNombre }} · {{ p.validadoEn }}</p> }
+    </div>
+    <div class="acciones">
+      @if (puedeGestionar() && p.estado === 'Borrador') { <button type="button" (click)="validar(p)">Validar plan</button> }
+      @if (puedeGestionar()) { <button type="button" (click)="generarAgenda(p)">Generar tareas en agenda</button> }
+    </div>
+
+    <h3>Objetivos</h3>
+    <ul>@for (o of p.objetivos; track o.id) { <li><strong>{{ o.titulo }}</strong><span>{{ o.estado }} · {{ o.descripcion || '—' }}</span></li> }</ul>
+
+    <h3>Actividades y cumplimiento</h3>
+    <table><thead><tr><th>Actividad</th><th>Frecuencia</th><th>Responsable</th><th>Agenda</th><th>Cumplimiento</th><th>Acción</th></tr></thead>
+      <tbody>@for (a of p.actividades; track a.id) {
+        <tr><td><strong>{{ a.titulo }}</strong><span>{{ a.descripcion || '—' }}</span></td><td>{{ a.frecuencia }}</td><td>{{ a.responsableNombre || p.profesionalResponsableNombre || '—' }}</td>
+          <td>{{ a.agendaActividadId ? 'Vinculada' : 'No generada' }}</td><td>{{ cumplimiento(p, a).etiqueta }}<small>{{ cumplimiento(p, a).registros }} registros · {{ cumplimiento(p, a).tareasCompletadas }}/{{ cumplimiento(p, a).tareas }} tareas</small></td>
+          <td><button type="button" (click)="registrarCumplimiento(p, a)">Registrar cumplimiento</button></td></tr>
+      } @empty { <tr><td colspan="6">Sin actividades.</td></tr> }</tbody></table>
+
+    <h3>Historial de modificaciones</h3>
+    <ul class="historial">@for (h of p.historial; track $index) { <li><strong>{{ h.fecha }} · {{ h.usuarioNombre }} · {{ h.accion }}</strong><span>{{ h.detalle }}</span></li> }</ul>
+  </section>
+}

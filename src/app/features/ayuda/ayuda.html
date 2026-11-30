@@ -8,7 +8,7 @@
       <app-whatsapp-icon></app-whatsapp-icon>
       <span>
         <strong>{{ contacto.telefono }}</strong>
-        <small>{{ contacto.nombre }} · {{ contacto.descripcion }}</small>
+        <small>{{ contacto.nombre }} · {{ contacto.descripcion }} · WhatsApp · logo</small>
       </span>
     </a>
   </header>
@@ -23,8 +23,23 @@
     </section>
   }
 
+  <section class="bloque" aria-label="Datos de contacto de la residencia">
+    <h2>Datos de contacto de la residencia</h2>
+    <p class="nota"><strong>{{ contactoResidencia().nombre }}</strong> · {{ contactoResidencia().subtitulo || 'Residencia geriátrica' }}</p>
+    <p class="nota"><strong>Nombre del sistema:</strong> {{ contactoResidencia().nombreSistema }}</p>
+    @if (contactoResidencia().nombreCompletoAdministrador) { <p class="nota"><strong>Administrador:</strong> {{ contactoResidencia().nombreCompletoAdministrador }}</p> }
+    @if (contactoResidencia().telefono) { <p class="nota"><strong>Teléfono:</strong> {{ contactoResidencia().telefono }}</p> }
+    @if (contactoResidencia().email) { <p class="nota"><strong>Email:</strong> <a [href]="'mailto:' + contactoResidencia().email">{{ contactoResidencia().email }}</a></p> }
+    @if (contactoResidencia().direccion) { <p class="nota"><strong>Dirección:</strong> {{ contactoResidencia().direccion }}</p> }
+    @if (contactoResidencia().contacto) { <p class="nota"><strong>Contacto:</strong> {{ contactoResidencia().contacto }}</p> }
+    @if (contactoResidencia().sitioWeb) { <p class="nota"><strong>Web:</strong> {{ contactoResidencia().sitioWeb }}</p> }
+    @if (contactoResidencia().razonSocial) { <p class="nota"><strong>Razón social:</strong> {{ contactoResidencia().razonSocial }}</p> }
+    <p class="nota">Los datos editables se cargan en Configuración → Datos de la residencia.</p>
+  </section>
+
   <section class="bloque">
-    <h2>Instructivo del sistema</h2>
+    <h2>Manual de usuario</h2>
+    <p class="nota">Instructivo completo del sistema. Versión administrativa en docs/MANUAL_USUARIO.md.</p>
     <div class="secciones">
       @for (seccion of secciones; track seccion.titulo) {
         <article class="seccion">

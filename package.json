@@ -1,6 +1,6 @@
 {
   "name": "gestion-geriatrica",
-  "version": "0.0.0",
+  "version": "1.12.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -13,7 +13,9 @@
     "test": "ng test",
     "serve:test": "ng serve --configuration testing",
     "serve:local": "ng serve --configuration local",
-    "check:release": "npm run build && npm test -- --watch=false && npm audit --audit-level=high"
+    "check:release": "npm run build && npm test -- --watch=false && npm audit --audit-level=high && npm --prefix functions run build && npm run check:final",
+    "check:final": "node tools/check-final.js",
+    "seed:admin-emulator": "node tools/seed-admin-emulator.js"
   },
   "private": true,
   "packageManager": "npm@11.13.0",

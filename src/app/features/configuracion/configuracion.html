@@ -59,6 +59,9 @@
         @if (contacto()) {
           <p><span>Contacto</span>{{ contacto() }}</p>
         }
+        @if (nombreCompletoAdministrador()) {
+          <p><span>Administrador</span>{{ nombreCompletoAdministrador() }}</p>
+        }
       </div>
     </section>
 
@@ -100,6 +103,12 @@
       @if (f['nombre'].invalid && f['nombre'].touched) {
         <span class="error-campo">El nombre es requerido.</span>
       }
+
+      <label>
+        Nombre completo del administrador
+        <input type="text" formControlName="nombreCompletoAdministrador" autocomplete="name"
+               placeholder="Nombre completo de quien administra la residencia">
+      </label>
 
       <label>
         Razón social
@@ -173,6 +182,11 @@
         Persona de contacto
         <input type="text" formControlName="contacto" autocomplete="name"
                placeholder="Nombre del responsable de la institución">
+      </label>
+
+      <label class="check" style="flex-direction:row;align-items:center;gap:8px;font-weight:500">
+        <input type="checkbox" formControlName="portalFamiliaresHabilitado">
+        Habilitar portal de familiares (módulo opcional, independiente del panel administrativo)
       </label>
 
       <div class="carga-logo">

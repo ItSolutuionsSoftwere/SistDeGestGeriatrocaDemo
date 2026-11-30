@@ -66,11 +66,36 @@
 }
 
 .login-subtitle {
-  margin: 0;
-  max-width: 340px;
+  /* Subtítulo más profesional + centrado */
+  margin: 10px auto 0;
+  align-self: stretch;
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .015em;
+  line-height: 1.7;
+  color: var(--texto-suave);
+  text-transform: none;
+}
+
+.login-subtitle-detalle {
+  /* Segunda línea del título, encuadrada y alineada con el subtítulo */
+  margin: 4px auto 0;
+  align-self: stretch;
+  width: 100%;
+  max-width: 520px;
+  padding-top: 4px;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .08em;
   line-height: 1.6;
   color: var(--texto-suave);
+  text-transform: none;
 }
 
 /* ── Columna derecha: formulario ───────────────────────── */
@@ -236,5 +261,21 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin .8s linear infinite; font-size: 18px; }
+
+/* Firma login: pequeño logo WhatsApp acorde al sistema */
+.login-firma {
+  margin: 18px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--texto-suave);
+  text-align: center;
+}
+.login-firma app-whatsapp-icon,
+.login-firma .login-whatsapp-icon {
+  color: var(--primario);
+  font-size: 15px;
+  vertical-align: -3px;
+  margin: 0 2px;
+}
 
 
