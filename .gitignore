@@ -48,6 +48,7 @@ __screenshots__/
 # Configuración local con valores reales: NUNCA versionar
 src/environments/environment.local.ts
 .firebaserc
+.firebase/
 serviceAccount*.json
 **/serviceAccount*.json
 
