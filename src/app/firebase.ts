@@ -8,7 +8,8 @@ import { environment } from '../environments/environment';
 export const app = initializeApp(environment.firebase);
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// La base se creó con ID `default` (no el `(default)` que asume el SDK por defecto).
+export const db = getFirestore(app, 'default');
 export const storage = getStorage(app);
 export const functions = getFunctions(app);
 
